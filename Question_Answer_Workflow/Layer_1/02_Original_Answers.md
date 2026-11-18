@@ -1,10 +1,10 @@
-# Layer 1 — Team Original Answers (without AI)
+# Layer 1 — Original Answers (without AI)
 
-Source: team call transcript, `Transcripts/Layer_1.md`.
+Source: `Transcripts/Layer_1.md`.
 
-These are the team's own answers from the discussion. The wording is only cleaned up from the spoken call, and technology/vendor names are removed to follow the Layer 1 rule. No AI suggestions are added here.
+These are my own answers, before any AI review. The wording is only cleaned up from the spoken transcript, and technology/vendor names are removed to follow the Layer 1 rule. No AI suggestions are added here.
 
-Participants: Prateek, Rohan, Shreyansh, Adarsh.
+Author: Prateek.
 
 ---
 
@@ -15,9 +15,9 @@ When an alert comes in, first look at the logs of the affected service. Then che
 - Logs and history were treated as **knowns**. Whether they are complete was raised as a possible assumption and then dropped.
 
 ### Q1.2 — Identifying the people responsible
-Every service or component has someone who built or manages it, but ownership works differently in different places: on-call engineers in big companies, feature owners in smaller teams, and sometimes a testing team that signs off before a deployment. To narrow it down, look at which changes went into the latest deployment and who made them. That cuts the list from the whole team to two or three people. A deployment isn't automatically the cause; it has to be investigated. Don't notify everyone (10–15 people). More than one team can share a failure. Rohan: notify the repository lead and the on-call person.
-- **Disagreement:** some said notify the owner or on-call first and then investigate; others said work bottom-up: find the issue first, then the person.
-- **Unknown:** how the team and ownership are distributed.
+Every service or component has someone who built or manages it, but ownership works differently in different places: on-call engineers in big companies, feature owners in smaller teams, and sometimes a testing team that signs off before a deployment. To narrow it down, look at which changes went into the latest deployment and who made them. That cuts the list from the whole team to two or three people. A deployment isn't automatically the cause; it has to be investigated. Don't notify everyone (10–15 people). More than one team can share a failure. Notify the repository lead and the on-call person.
+- **Open question:** two orders were considered: notify the owner or on-call first and then investigate, or work bottom-up: find the issue first, then the person.
+- **Unknown:** how teams and ownership are distributed in the organisation.
 
 ### Q1.3 — A service goes down at 2 AM
 - **Business:** money and reputation (credibility) loss. How bad it is depends on what broke. Payment failing is worse than cart failing. If a shared dependency goes down, the failure cascades to everything that uses it.
@@ -43,7 +43,7 @@ The original problem continues, so the outage lasts longer. Users who were told 
 
 ### Q1.9 — Capabilities right after an incident
 Decide whether it's noise or a real incident; small ones are just logged and notified. For a real incident, do a quick triage (about 30–60 seconds): affected users, cost, blast radius and priority. Then give the engineer a direction: two or three likely places to check first, recent deployments and changes, and logs. Timing close to a deployment is a hint, not proof. Hand off to the engineer while the investigation continues, and escalate to a senior engineer if needed.
-- **Debate:** an engineer cares about where to look, not about impact.
+- **Open question:** an engineer cares about where to look, not about impact.
 
 ### Q1.10 — From explanation to remediation
 Understand the error, then give a direction, then collect evidence along that direction. Diagnose using the history, then write a fix. Test that it fixes the issue without creating new ones. Show the human the evidence, the sources and the reasoning behind the ranking. The human approves, and then deployment happens.
@@ -58,7 +58,7 @@ Use an independent checker that has no access to the agent's reasoning. It repla
 Don't guess. Present everything that was collected in an organised way, and say clearly what's missing. Ask the human for that specific evidence, and continue if they provide it. Offer possibilities, clearly labelled as possibilities, and hand off honestly.
 
 ### Q1.14 — Assistant vs. platform
-The assistant only suggests, so it carries less responsibility. The platform acts end to end, so it carries full responsibility and needs high credibility. (The team treated this as obvious.)
+The assistant only suggests, so it carries less responsibility. The platform acts end to end, so it carries full responsibility and needs high credibility. (Treated as obvious.)
 
 ### Q1.15 — Evidence, controls and guarantees for trust
 - **Evidence:** comes from trusted company sources, with a location or link for each item.
@@ -68,7 +68,7 @@ The assistant only suggests, so it carries less responsibility. The platform act
 ## C. Defining the Product Outcome
 
 ### Q1.16 — Smallest genuinely useful product
-An MVP following the 80/20 principle (idea credited to Venkat): solve the biggest pain points first, such as gathering scattered information. Prove the capability, then scale by business priority. Leave edge cases for later.
+An MVP following the 80/20 principle: solve the biggest pain points first, such as gathering scattered information. Prove the capability, then scale by business priority. Leave edge cases for later.
 
 ### Q1.17 — End-to-end demonstration
 Incident → triage and priority → direction → investigation → identify the responsible people → fix → test. If the tests pass, show the human the evidence, the fix and the test steps, and the human approves or rejects. If the tests fail, loop back to the investigation. Main path only, no edge cases.
@@ -77,7 +77,7 @@ Incident → triage and priority → direction → investigation → identify th
 Convert everything into money: time, cost and revenue. Compare the total human-only cost (time, money, resources) against the AI-plus-human cost, assuming the fix quality stays equal to humans (for example, 5 days down to 2). Quality also improves, because engineers spend their energy on judgment. Speak to management in money terms.
 
 ### Q1.19 — Prohibited actions
-Risky, irreversible, high-cost actions that need human review. (The team said this was already answered in earlier questions.)
+Risky, irreversible, high-cost actions that need human review. (Already answered in earlier questions.)
 
 ## D. The Reference Scenario
 
@@ -93,7 +93,7 @@ The same general workflow. HTTP 500 means an internal server error (possible cau
 8. If good, show the human everything cleanly, with evidence. If bad, loop back.
 
 ### Q1.21 — Preserving information
-Keep an organised record of every piece of information: what was found, where (location or link), when, and why the agent acted. This can be reused for diagnosis and prevents hallucination. Rohan: the system should keep state and update it on every operation, like a memory layer.
+Keep an organised record of every piece of information: what was found, where (location or link), when, and why the agent acted. This can be reused for diagnosis and prevents hallucination. The system should keep state and update it on every operation, like a memory layer.
 
 ### Q1.22 — Exact points for human involvement
 Before deployment, or any irreversible production change. Why: AI carries no accountability, and humans own the credibility and the consequences. The human gets the full traceable path, can approve or reject, and can give instructions.

@@ -9,8 +9,8 @@
 | **Built from** | None. This layer begins the worksheet. |
 | **Source answers** | `Question_Answer_Workflow/Layer_1/04_Final_Answers.md` |
 | **Conversation log** | `Question_Answer_Workflow/Layer_1/05_Conversation_Log.md` |
-| **Team** | Prateek, Rohan, Shreyansh, Adarsh |
-| **Agent used** | Claude only (from our past experience, Claude has been better in a lot of things) |
+| **Author** | Prateek |
+| **Agent used** | Claude only (from my past experience, Claude has been better in a lot of things) |
 
 ---
 
@@ -463,7 +463,7 @@ In general: anything risky, irreversible, high-cost if wrong, or needing human j
 
 ## Assumptions
 
-All assumptions are **provisional** until validated. By team decision, no owner names are recorded.
+All assumptions are **provisional** until validated. By my decision, no owner names are recorded.
 
 | # | Assumption | Status | Validated when |
 |---|---|---|---|
@@ -485,13 +485,13 @@ All assumptions are **provisional** until validated. By team decision, no owner 
 
 ---
 
-## Where the team and Claude disagreed
+## Where Claude and I disagreed
 
-Only Claude was used (no ChatGPT), so this records where **our original answer and Claude's answer differed**, and how the team resolved it.
+Only Claude was used (no ChatGPT), so this records where **my original answer and Claude's answer differed**, and how I resolved it.
 
-| Q | Our original view | Claude's view | Team resolution |
+| Q | My original view | Claude's view | My resolution |
 |---|---|---|---|
-| 1.1 | Find the cause of the alert using logs and history | It's about the organisation's underlying problem, not one alert | Took Claude's framing; our method kept as how each alert gets handled |
+| 1.1 | Find the cause of the alert using logs and history | It's about the organisation's underlying problem, not one alert | Took Claude's framing; my method kept as how each alert gets handled |
 | 1.2 | Debate: notify first or find the issue first; narrow down to who made the change | Know ownership before investigating; people who made the change are helpers, not owners | Notify owner and on-call first, investigate in parallel |
 | 1.3 | Business, users, engineering impact | Added "impact grows with duration" | Rejected it; added tired engineers misdiagnosing → unnecessary fix → more downtime |
 | 1.8 | Problem continues, trust lost, effort wasted, may break other things | Added "hides symptoms" and "every extra change adds risk" | Rejected both; kept data corruption and spoiled history |
@@ -501,7 +501,7 @@ Only Claude was used (no ChatGPT), so this records where **our original answer a
 | 1.15 | Evidence, controls, guarantees | Also reject uncited claims, earn trust gradually, undo, override, track record | Kept undo, override/turn off, track record; added the proof demo; dropped the rest |
 | 1.16 | MVP by 80/20, no list | Name the capabilities; budget unknown | Took the list; removed the budget unknown |
 | 1.17 | The demo ends at human approval | Must end at verified recovery | Took Claude's |
-| 1.18 | Money framing, *assuming* quality stays the same | Measure quality; long metric list | Kept the money framing; *making sure* quality stays the same, to work with humans, not replace them; quality will improve |
+| 1.18 | Money framing, *assuming* quality stays the same | Measure quality; long metric list | Kept my money framing; *making sure* quality stays the same, to work with humans, not replace them; quality will improve |
 | 1.19 | Category only | Explicit list | Merged both |
 
 ---

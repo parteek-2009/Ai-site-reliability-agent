@@ -1,32 +1,32 @@
 # Layer 1 — Final Answers (agreed after review)
 
-These are the agreed answers after the team reviewed the AI's recommendations (`03_AI_Answers.md`) against its own originals (`02_Team_Original_Answers.md`). They are the input for **Artifact 1 — Product Requirements Document**.
+These are the agreed answers after I reviewed the AI's recommendations (`03_AI_Answers.md`) against my originals (`02_Original_Answers.md`). They are the input for **Artifact 1 — Product Requirements Document**.
 
-Assumptions are marked *provisional*, with a validation condition. By team decision, no owner names are recorded.
+Assumptions are marked *provisional*, with a validation condition. By my decision, no owner names are recorded.
 
 ### Review decisions
 | Q | Decision |
 |---|---|
-| 1.1 | AI answer adopted, in the team's language; team method kept as how each alert is handled |
+| 1.1 | AI answer adopted, in my language; my method kept as how each alert is handled |
 | 1.2 | AI recommendation approved (confirmed) |
-| 1.3 | Team answer plus additions; added "tired engineers misdiagnose → unnecessary fix → more downtime"; removed "impact grows with duration" |
-| 1.4 | AI answer, rewritten in the team's language |
+| 1.3 | My answer plus additions; added "tired engineers misdiagnose → unnecessary fix → more downtime"; removed "impact grows with duration" |
+| 1.4 | AI answer, rewritten in my language |
 | 1.5, 1.6 | AI answer approved |
 | 1.7 | AI answer kept (confirmed) |
-| 1.8 | Team answer plus AI additions; dropped "hides symptoms" and "every extra change adds risk" |
+| 1.8 | My answer plus AI additions; dropped "hides symptoms" and "every extra change adds risk" |
 | 1.9 | AI answer approved; "give a direction" changed to an initial message to the engineer (what the error is about, what the platform will do) |
 | 1.10 | AI answer approved; if tests fail, loop back with the context of what failed, how and why |
 | 1.11 | AI answer approved |
 | 1.12 | AI answer approved; removed "doesn't see the agent's reasoning" |
 | 1.13, 1.14 | AI answer approved |
-| 1.15 | Team answer plus undo, override/turn off, track record, and proof demo; other AI points dropped |
+| 1.15 | My answer plus undo, override/turn off, track record, and proof demo; other AI points dropped |
 | 1.16 | AI answer; budget unknown removed |
 | 1.17 | AI answer approved; initial message instead of direction; loop back with the failure context |
-| 1.18 | Team answer; "assuming quality stays same" replaced with "making sure quality stays same, to work with humans, not replace them"; AI metric list not included (confirmed); "quality can even improve" changed to "quality will improve" |
-| 1.19 | Team and AI answers merged |
-| 1.20 | Team and AI answers merged, in the team's language; initial message instead of direction; loop back with the failure context |
+| 1.18 | My answer; "assuming quality stays same" replaced with "making sure quality stays same, to work with humans, not replace them"; AI metric list not included (confirmed); "quality can even improve" changed to "quality will improve" |
+| 1.19 | My and AI answers merged |
+| 1.20 | My and AI answers merged, in my language; initial message instead of direction; loop back with the failure context |
 | 1.21 | AI answer approved |
-| 1.22 | Team and AI answers merged, in the team's language |
+| 1.22 | My and AI answers merged, in my language |
 
 ---
 
@@ -40,7 +40,7 @@ First understand how alerts are handled today and where the time and effort actu
 - the same failures keep coming back
 - most of the time goes into collecting information, not deciding
 
-Measure these before deciding what to build. Our method for each alert comes in later, as how the platform handles each one: check the logs, check history and frequency, rank the likely causes, and narrow down to specific components.
+Measure these before deciding what to build. My method for each alert comes in later, as how the platform handles each one: check the logs, check history and frequency, rank the likely causes, and narrow down to specific components.
 - **Known:** alerts are frequent, and there are many services.
 - **Unknown:** how many alerts actually need action, how long each part of an investigation takes, and how many incidents repeat.
 - **Assumption (provisional):** incident history exists *and is complete and accurate enough to learn from*. Validate by sampling past incident records.

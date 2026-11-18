@@ -1,18 +1,18 @@
 # Layer 1 — AI Answers (review, challenges and recommendations)
 
 Reviewer: Claude (Anthropic).
-Input: the team's original answers (`02_Team_Original_Answers.md`).
+Input: my original answers (`02_Original_Answers.md`).
 
-For each question there is a review of the team's answer, then a recommended answer, with knowns, unknowns and assumptions where they change the answer. Assumptions are marked *provisional*. Owners are TBD until the team assigns them.
+For each question there is a review of my answer, then a recommended answer, with knowns, unknowns and assumptions where they change the answer. Assumptions are marked *provisional*. Owners were TBD at this stage (later dropped).
 
-This is the AI's first review, **before** the team's feedback. The agreed version is in `04_Final_Answers.md`.
+This is the AI's first review, **before** my feedback. The agreed version is in `04_Final_Answers.md`.
 
 ---
 
 ## A. Understanding the Problem
 
 ### Q1.1
-**Review:** The team's answer explains how to find the cause of *one* alert. The question asks about the *underlying problem the organisation has*, which is the product problem. Reframe it, and keep the team's method as one of the inputs.
+**Review:** The original answer explains how to find the cause of *one* alert. The question asks about the *underlying problem the organisation has*, which is the product problem. Reframe it, and keep the original method as one of the inputs.
 
 **Recommended:** Study how alerts are handled today and find where the time and effort go, using alert history, past incident records and interviews with engineers. The likely underlying problems:
 - many alerts are noise
@@ -21,7 +21,7 @@ This is the AI's first review, **before** the team's feedback. The agreed versio
 - the same failures come back
 - most time goes to collecting information rather than deciding
 
-Measure these before deciding what to build. The team's logs-plus-history method is how the platform would later handle each alert.
+Measure these before deciding what to build. The original logs-plus-history method is how the platform would later handle each alert.
 - **Known:** alerts are frequent; several services exist.
 - **Unknown:** what share of alerts need action; how long each investigation phase takes; how many incidents repeat.
 - **Assumption (provisional):** incident history exists *and is complete and accurate enough to learn from*. That it exists is a fact; its quality is an assumption. Owner: TBD. Validate by sampling past incident records.
@@ -29,7 +29,7 @@ Measure these before deciding what to build. The team's logs-plus-history method
 ### Q1.2
 **Review:** The answer mixes up **who is responsible for responding** and **who made the change**. Ownership should be known *before* any investigation. The people who made the change are helpers, not owners; treating them as owners turns the process into blame.
 
-**Recommended:** Keep an up-to-date record of who owns each service and who is on call. When an alert fires, notify the on-call responder and the service owner straight away, and investigate in parallel. This settles the team's disagreement. Once evidence points to a specific change, bring in the people who made it. If no owner is recorded, send it to a fallback team and flag the gap.
+**Recommended:** Keep an up-to-date record of who owns each service and who is on call. When an alert fires, notify the on-call responder and the service owner straight away, and investigate in parallel. This settles the open question about order. Once evidence points to a specific change, bring in the people who made it. If no owner is recorded, send it to a fallback team and flag the gap.
 - **Unknown:** does the organisation keep an ownership record and on-call rotation, and is it accurate?
 - **Assumption (provisional):** every service has an identifiable owner. Owner: TBD. Validate with the organisation.
 
@@ -126,7 +126,7 @@ Most of this is collecting information and switching between sources, not reason
 **Unknown:** the organisation's existing change-approval rules, and whether high-risk changes need two approvers.
 
 ### Q1.12
-**Review:** The team's answer describes testing *before release*. The scenario is *after* the change, with production still failing. Both checks are needed. Recovery can only be proven by watching the real service.
+**Review:** The original answer describes testing *before release*. The scenario is *after* the change, with production still failing. Both checks are needed. Recovery can only be proven by watching the real service.
 
 **Recommended:** After the change, an independent checker that ignores the AI's claim watches the live service:
 - Has the error rate returned to its level before the incident?

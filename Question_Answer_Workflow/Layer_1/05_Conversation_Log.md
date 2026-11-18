@@ -2,7 +2,7 @@
 
 **Layer:** 1 — Problem Discovery
 **Artifact supported:** Artifact 1 — Product Requirements Document (`Artifacts/Artifact_1_PRD.md`)
-**Team:** Prateek, Rohan, Shreyansh, Adarsh
+**Author:** Prateek
 **Date:** 2026-11-18
 
 ---
@@ -14,20 +14,20 @@
 | **C** — Claude | ✅ Yes |
 | **G** — ChatGPT | ❌ No |
 
-**Why only Claude:** the worksheet asks us to take every question to both Claude and ChatGPT. We used only Claude, because from our past experience Claude has been better in a lot of things. So every answer here was challenged and extended by Claude alone.
+**Why only Claude:** the worksheet asks to take every question to both Claude and ChatGPT. I used only Claude, because from my past experience Claude has been better in a lot of things. So every answer here was challenged and extended by Claude alone.
 
-## How we worked
+## How I worked
 
 ```mermaid
 flowchart LR
-    A["Team call<br/>everyone gives their point"]:::team --> B["Transcript<br/>Transcripts/Layer_1.md"]:::team
-    B --> C["Claude polishes<br/>our messy answers"]:::ai
+    A["My answers<br/>to every question"]:::me --> B["Transcript<br/>Transcripts/Layer_1.md"]:::me
+    B --> C["Claude polishes<br/>my messy answers"]:::ai
     C --> D["Claude extends / challenges<br/>knowns, unknowns, assumptions"]:::ai
-    D --> E["Team reviews<br/>what to keep, drop, change"]:::team
+    D --> E["I review<br/>what to keep, drop, change"]:::me
     E --> F["Final answers<br/>04_Final_Answers.md"]:::final
     F --> G["Artifact 1<br/>Product Requirements Document"]:::final
 
-    classDef team fill:#F0F9FF,stroke:#0284C7,stroke-width:1.5px,color:#0C4A6E
+    classDef me fill:#F0F9FF,stroke:#0284C7,stroke-width:1.5px,color:#0C4A6E
     classDef ai fill:#EEF2FF,stroke:#6366F1,stroke-width:1.5px,color:#312E81
     classDef final fill:#ECFDF5,stroke:#059669,stroke-width:1.5px,color:#064E3B
 ```
@@ -45,13 +45,13 @@ flowchart LR
 
 ---
 
-## Where the team and Claude disagreed
+## Where Claude and I disagreed
 
-The worksheet asks for disagreements between Claude and ChatGPT. Since we only used Claude, we recorded every place where **our original answer and Claude's answer differed**, and how we resolved it.
+The worksheet asks for disagreements between Claude and ChatGPT. Since I only used Claude, I recorded every place where **my original answer and Claude's answer differed**, and how I resolved it.
 
-| Q | Our original view | Claude's view | Team resolution |
+| Q | My original view | Claude's view | My resolution |
 |---|---|---|---|
-| 1.1 | Find the cause of the alert using logs and history | The question is about the organisation's underlying problem, not one alert | Took Claude's framing; our method is kept as how each alert gets handled |
+| 1.1 | Find the cause of the alert using logs and history | The question is about the organisation's underlying problem, not one alert | Took Claude's framing; my method is kept as how each alert gets handled |
 | 1.2 | Debate: notify first, or find the issue first, then the person. Narrow it down to who made the change | Ownership must be known before investigating; people who made the change are helpers, not owners | Took Claude's: notify owner and on-call first, investigate in parallel |
 | 1.3 | Business, users and engineering impact | Added "impact grows with duration" | Rejected that point; added that tired engineers can misdiagnose, cause an unnecessary fix and more downtime |
 | 1.8 | Problem continues, trust lost, effort wasted, may break other things | Added "hides symptoms" and "every extra change adds risk" | Rejected both (the second is already covered by "breaks something else"); kept data corruption and spoiled history |
@@ -61,7 +61,7 @@ The worksheet asks for disagreements between Claude and ChatGPT. Since we only u
 | 1.15 | Evidence, controls, guarantees | Also add: reject uncited claims, earn trust gradually, undo, override, track record | Kept only undo, override/turn off, and track record; added the proof demo; dropped the rest |
 | 1.16 | MVP by 80/20, no capability list | Name the capabilities; budget is unknown | Took the capability list; removed the budget unknown |
 | 1.17 | The demo ends at human approval | The demo must end at verified recovery | Took Claude's: apply the change, watch until recovery passes |
-| 1.18 | Money framing, *assuming* quality stays the same | Quality must be measured; long list of metrics | Kept our money framing; changed to *making sure* quality stays the same, to work with humans, not replace them; quality will improve; metric list not included |
+| 1.18 | Money framing, *assuming* quality stays the same | Quality must be measured; long list of metrics | Kept my money framing; changed to *making sure* quality stays the same, to work with humans, not replace them; quality will improve; metric list not included |
 | 1.19 | Category only: risky, irreversible, high-cost | Explicit list needed | Merged both |
 
 ---

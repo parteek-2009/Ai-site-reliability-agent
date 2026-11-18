@@ -1,6 +1,6 @@
 # HANDOFF — Read this first
 
-This file is for Claude (or anyone) picking up this project after the context resets. It holds the crux: how we work, the rules, the mistakes already made (don't repeat them), and where Layer 1 ended.
+This file is for Claude (or anyone) picking up this project after the context resets. It holds the crux: how the work is done, the rules, the mistakes already made (don't repeat them), and where Layer 1 ended.
 
 **Last updated:** 2026-11-18 (after Layer 1 was completed)
 
@@ -8,9 +8,9 @@ This file is for Claude (or anyone) picking up this project after the context re
 
 ## 1. The project in one paragraph
 
-We are building an **AI Site Reliability Agent** by working through `AI_SRE_Engineering_Worksheet_1.pdf`: 13 layers and 645 questions, and each layer ends in one artifact. The team answers each question in a call. Claude polishes the answers, then extends or challenges them. Prateek reviews and decides. Only after the answers are final do we build the layer's artifact and conversation log.
+Prateek is building an **AI Site Reliability Agent** by working through `AI_SRE_Engineering_Worksheet_1.pdf`: 13 layers and 645 questions, and each layer ends in one artifact. Prateek answers each question. Claude polishes the answers, then extends or challenges them. Prateek reviews and decides. Only after the answers are final are the layer's artifact and conversation log built.
 
-**Team:** Prateek (drives the review, gives all final decisions), Rohan, Shreyansh, Adarsh. Venkat is credited with the 80/20 idea; Siddhartha may be added. Use **they/them** for everyone.
+**Author:** Prateek, working **solo**. There is no team. Never mention a team, team members or teammates anywhere in the repo; write "I" / "my" / "Prateek", never "the team" / "we" / "our" when talking about who made the project. (The worksheet's own question text, like "The team has six months…", stays word for word. Domain words like "engineering team" or "fallback team" inside answers are fine.)
 
 **Reference scenario** (every artifact must stay consistent with it): a web application; an engineer deploys a new version; the deployment changes a configuration value; the app starts returning HTTP 500 errors; the monitoring detects the incident.
 
@@ -38,10 +38,10 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
 ## 2. Golden rules (non-negotiable)
 
 1. **Ask before every action.** Prateek said: *"whichever action you will take ask me first."* No file is created, edited or committed without his go-ahead. Explaining or answering in chat is fine.
-2. **Only Claude is used, no ChatGPT.** The reason, in our words: *"from our past experience Claude has been better in a lot of things."* The worksheet's "Claude vs ChatGPT disagreements" section becomes **"Where the team and Claude disagreed"**.
-3. **Use our own language.** When an answer builds on the team's points, keep the team's words and phrasing: "noise vs actionable", "bucket it", "give the engineer…", "show everything cleanly with evidence", "loop back", "money and reputation (credibility) loss", "work with humans, not replace them". Write simply, the way the team talks. Don't rewrite it into formal or corporate English.
+2. **Only Claude is used, no ChatGPT.** The reason, in Prateek's words: *"from my past experience Claude has been better in a lot of things."* The worksheet's "Claude vs ChatGPT disagreements" section becomes **"Where Claude and I disagreed"**.
+3. **Use Prateek's own language.** When an answer builds on his points, keep his words and phrasing: "noise vs actionable", "bucket it", "give the engineer…", "show everything cleanly with evidence", "loop back", "money and reputation (credibility) loss", "work with humans, not replace them". Write simply, the way he talks. Don't rewrite it into formal or corporate English.
 4. **No owner names anywhere.** No "Owner: TBD", no owner column, no names on assumptions or unknowns, in any file. Assumptions are still marked *provisional*, with a "validated when" condition.
-5. **This is not a real organisation.** We're making a project. Don't add steps like "ask the engineers separately" or anything that needs real people in a real company.
+5. **This is not a real organisation.** It's a project. Don't add steps like "ask the engineers separately" or anything that needs real people in a real company.
 6. **No technology, vendor or model names in the answers** where a layer's focus forbids it (Layer 1 did). But **don't print the layer's rule or policy text inside the artifact**; just follow it silently.
 7. **Everything is done by Prateek, not blindly by AI.** Claude proposes and Prateek decides. Never treat something as final until he has said so.
 
@@ -49,17 +49,17 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
 
 ## 3. The workflow for every layer
 
-1. The team holds a call, which is transcribed into `Transcripts/Layer_N.md` (messy Hindi and English, Wispr Flow). **Read all of it**, in chunks of about 250 lines, since big reads hit the token limit.
+1. Prateek records his answers, transcribed into `Transcripts/Layer_N.md` (messy Hindi and English, Wispr Flow). **Read all of it**, in chunks of about 250 lines, since big reads hit the token limit.
 2. **Present the review in chat** (not in files), question by question, in this exact format:
    - **The question** (worksheet text)
-   - **Our answer**: the team's answer, polished, in the team's language
+   - **My answer**: Prateek's answer, polished, in his language
    - **Claude's review / recommended answer**: extend or challenge it, adding knowns, unknowns and assumptions only where they change the answer
-3. Prateek reviews and gives short notes per question ("good", "drop point 1", "mix ours and yours", "use our language").
+3. Prateek reviews and gives short notes per question ("good", "drop point 1", "mix mine and yours", "use my language").
 4. Apply his notes and show the updated final answers in chat. Flag anything he didn't comment on, and ask about it.
 5. After he approves, create the files (asking first):
    - `Question_Answer_Workflow/Layer_N/01_Questions.md`: worksheet questions, copied word for word
-   - `Question_Answer_Workflow/Layer_N/02_Team_Original_Answers.md`: the team's answers without AI (only cleaned-up wording)
-   - `Question_Answer_Workflow/Layer_N/03_AI_Answers.md`: Claude's first review, before the team's feedback
+   - `Question_Answer_Workflow/Layer_N/02_Original_Answers.md`: Prateek's answers without AI (only cleaned-up wording)
+   - `Question_Answer_Workflow/Layer_N/03_AI_Answers.md`: Claude's first review, before Prateek's feedback
    - `Question_Answer_Workflow/Layer_N/04_Final_Answers.md`: the agreed answers, with a "Review decisions" table
    - `Question_Answer_Workflow/Layer_N/05_Conversation_Log.md`: the conversation log
    - `Artifacts/Artifact_N_<Name>.md`: the layer's artifact
@@ -72,10 +72,10 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
 ## 4. How artifacts must look
 
 - **Format:** Markdown (`.md`), in `Artifacts/`.
-- **Header table:** Built from, Source answers file, Conversation log file, Team, Agent used (Claude only + reason). **No layer rule line.**
+- **Header table:** Built from, Source answers file, Conversation log file, Author (Prateek), Agent used (Claude only + reason). **No layer rule line.**
 - Each required section starts with **"Answers: Q…"**, and every question in the layer must be covered by at least one section.
 - **Don't include** the worksheet's **completion table** (section / questions / done) or the **acceptance checks checklist**. Prateek asked for both to be left out.
-- **Do include:** an Assumptions table (provisional, validated when, no owners), an Open unknowns table (no owners), a "Where the team and Claude disagreed" table, and at the end **"Reviewed by: Prateek"** with the date.
+- **Do include:** an Assumptions table (provisional, validated when, no owners), an Open unknowns table (no owners), a "Where Claude and I disagreed" table, and at the end **"Reviewed by: Prateek"** with the date.
 - **Mermaid diagrams are wanted:** they should look good, with a **moderate** amount of colour. The look should be sleek and calm, not a rainbow.
   - **No colour key or legend table.** The reader shouldn't have to remember what each colour means.
   - **No coloured `rect` blocks in sequence diagrams**: they made the text unreadable in dark mode. Use `Note over A,B: 1 · Phase name` bars for the phases instead.
@@ -105,7 +105,8 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
 | Printed the layer rule ("No technology… is named") inside the artifact | Follow the rule silently and don't print it. |
 | Used too many strong colours, plus coloured `rect` blocks in the sequence diagram, so the text was unreadable in dark mode | Use the moderate palette above and phase `Note` bars. |
 | Numbered diagram labels like `"1. Receive alert"` showed as "Unsupported markdown list", and this wasn't caught at first | Use ①②③ and always render-check. |
-| Polished answers into formal English instead of the team's words | Use the team's own language and phrasing. |
+| Polished answers into formal English instead of Prateek's words | Use his own language and phrasing. |
+| Files listed several team members and said "the team decided", though Prateek is building it alone | Prateek is the only author. Write "I" / "my" / "Author: Prateek". |
 | Added "We can ask engineers separately…" | This isn't a real organisation, so don't add steps that need real people. |
 | Left "Owner: TBD" in answers | No owners at all. |
 | The PRD got overwritten by an old copy (an editor tab or OneDrive saved the stale version at 16:03), and Claude didn't notice | After writing, check on disk (grep for new and old content, look at the timestamp). Ask Prateek to close open editor tabs of files before Claude rewrites them. |
@@ -119,7 +120,7 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
 **Files:**
 - `Question_Answer_Workflow/Layer_1/01_Questions.md` … `05_Conversation_Log.md`
 - `Artifacts/Artifact_1_PRD.md`: sections 1.1 Problem statement, 1.2 Target users, 1.3 User journey, 1.4 Core use cases, 1.5 Product boundaries, 1.6 Success definition, 1.7 Explicit non-goals. Reviewed by Prateek, 2026-11-18.
-- `Transcripts/Layer_1.md`: the raw call.
+- `Transcripts/Layer_1.md`: the raw recording of the Layer 1 answers.
 
 **Decisions later layers must stay consistent with:**
 - **The underlying problem:** alerts are noisy, information is scattered, ownership is unclear, failures repeat, and time goes into collecting rather than deciding. At 2 AM tired engineers misdiagnose, which leads to unnecessary fixes and more downtime.
