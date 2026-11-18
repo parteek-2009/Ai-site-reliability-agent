@@ -2,7 +2,7 @@
 
 This file is for Claude (or anyone) picking up this project after the context resets. It holds the crux: how the work is done, the rules, the mistakes already made (don't repeat them), and where Layer 1 ended.
 
-**Last updated:** 2026-11-18 (after Layer 1 was completed)
+**Last updated:** 2026-11-19 (after Layer 2 was completed)
 
 ---
 
@@ -18,7 +18,7 @@ Prateek is building an **AI Site Reliability Agent** by working through `AI_SRE_
 | Layer | Name | Qs | Artifact |
 |---|---|---|---|
 | 1 | Problem Discovery | 22 | Product Requirements Document ✅ **done** |
-| 2 | Scope and Constraints | 23 | Scope and Constraints Document (built from A1) |
+| 2 | Scope and Constraints | 23 | Scope and Constraints Document (built from A1) ✅ **done** |
 | 3 | SRE Fundamentals | 37 | Incident and Evidence Catalog (A1, A2) |
 | 4 | Requirements | 34 | Requirements Specification (A1–A3) |
 | 5 | Threat Modeling | 28 | Threat Model (A3, A4) |
@@ -63,6 +63,7 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
    - `Question_Answer_Workflow/Layer_N/04_Final_Answers.md`: the agreed answers, with a "Review decisions" table
    - `Question_Answer_Workflow/Layer_N/05_Conversation_Log.md`: the conversation log
    - `Artifacts/Artifact_N_<Name>.md`: the layer's artifact
+   - **Update `Decision_Log.md`** (repo root, one log for the whole project): add the layer's new requirements (R-), decisions (D-) and assumptions (A-), with rationale, depends on, status, validated when, source and date. Never delete entries; mark changed ones "Changed" and add a new entry. No owner column.
 6. **02 and 03 are history and are never edited later.** When a decision changes, update **04, 05 and the artifact together**, and keep them in sync. After any change, grep all three to confirm.
 
 **Tip to save time:** review one section at a time (A, B, C…) instead of all questions at once. Layer 1 took 2.5 hours, mostly on setup that is now decided.
@@ -143,5 +144,6 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
 
 ## 7. Where things stand and what's next
 
-- Layer 1 is **complete**. Nothing is committed to git yet (the repo has `.git`). Ask Prateek before committing.
-- **Next:** Layer 2, Scope and Constraints (23 questions, built from Artifact 1). Wait for `Transcripts/Layer_2.md`, then follow section 3.
+- Layers 1 and 2 are **complete**: `Artifacts/Artifact_1_PRD.md`, `Artifacts/Artifact_2_Scope_and_Constraints.md`, `Question_Answer_Workflow/Layer_1–2/`, and `Decision_Log.md` (R-1…R-18, D-1…D-26, A-1…A-15). Layer 1 is committed and pushed. Ask Prateek before committing anything.
+- **Layer 2 key decisions:** v1 = one organisation, Python only, one environment, CLI + HTTP API only, one program (no microservices, no Kubernetes), an existing general model (no custom model, no own GPUs), sanitized synthetic fixtures first, primary + backup provider (always switch to the backup first), hard budget with warnings and a hand-off. The project = an imaginary organisation (the reference scenario's company); v1 is proven for one organisation and could become a product later.
+- **Next:** Layer 3, SRE Fundamentals (37 questions, built from Artifacts 1 and 2). Give Prateek the questions only; explain meanings when asked, without answering. Wait for `Transcripts/Layer_3.md`, then follow section 3. Present the review in chat first, then write 04 only after he approves; never add his notes or extra intro text into 04.
