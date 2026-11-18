@@ -62,7 +62,7 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
    - `Question_Answer_Workflow/Layer_N/03_AI_Answers.md`: Claude's first review, before Prateek's feedback
    - `Question_Answer_Workflow/Layer_N/04_Final_Answers.md`: the agreed answers, with a "Review decisions" table
    - `Question_Answer_Workflow/Layer_N/05_Conversation_Log.md`: the conversation log
-   - `Artifacts/Artifact_N_<Name>.md`: the layer's artifact
+   - `Artifacts/Artifact_N_<Full_Official_Name>.md`: the layer's artifact. **Naming rule:** use the worksheet's full official artifact name, words joined by `_`, no short forms. E.g. `Artifact_1_Product_Requirements_Document.md`, `Artifact_2_Scope_and_Constraints_Document.md`, `Artifact_3_Incident_and_Evidence_Catalog.md`.
    - **Update `Decision_Log.md`** (repo root, one log for the whole project): add the layer's new requirements (R-), decisions (D-) and assumptions (A-), with rationale, depends on, status, validated when, source and date. Never delete entries; mark changed ones "Changed" and add a new entry. No owner column.
 6. **02 and 03 are history and are never edited later.** When a decision changes, update **04, 05 and the artifact together**, and keep them in sync. After any change, grep all three to confirm.
 
@@ -92,6 +92,8 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
     style SUBGRAPH fill:transparent,stroke:#6366F1,stroke-width:1px,stroke-dasharray:4 4
     ```
   - **Mermaid gotcha:** a label that starts with `1. ` renders as **"Unsupported markdown list"**. Use `①②③` or `Step 1:` instead.
+  - **GitHub clipping fix (always):** start every `flowchart` block with `%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%` on its first line. Without it, GitHub cuts off the end of longer labels (it sizes boxes with one font and draws with another). Both keys are needed: newer Mermaid reads the top-level one, older reads the `flowchart` one.
+  - **Boxes with no arrows** in a subgraph get laid out in one long tiny row. Add invisible links (`A ~~~ B ~~~ C`) to stack them.
   - Put labels with special characters in quotes: `A["text (with brackets)"]`. Avoid `;` in sequence-diagram messages.
   - **Render-check every diagram before saying it's done.** Build a page in the scratchpad that loads `https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js`, render each ```` ```mermaid ```` block with `theme:'dark'`, serve it with `python -m http.server` on 127.0.0.1, open it in the built-in browser, and check that there are no errors and no "Unsupported" text. `file://` pages can't run JS in the browser pane, so a local server is needed. Stop the server afterwards.
 
@@ -120,7 +122,7 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
 
 **Files:**
 - `Question_Answer_Workflow/Layer_1/01_Questions.md` … `05_Conversation_Log.md`
-- `Artifacts/Artifact_1_PRD.md`: sections 1.1 Problem statement, 1.2 Target users, 1.3 User journey, 1.4 Core use cases, 1.5 Product boundaries, 1.6 Success definition, 1.7 Explicit non-goals. Reviewed by Prateek, 2026-11-18.
+- `Artifacts/Artifact_1_Product_Requirements_Document.md`: sections 1.1 Problem statement, 1.2 Target users, 1.3 User journey, 1.4 Core use cases, 1.5 Product boundaries, 1.6 Success definition, 1.7 Explicit non-goals. Reviewed by Prateek, 2026-11-18.
 - `Transcripts/Layer_1.md`: the raw recording of the Layer 1 answers.
 
 **Decisions later layers must stay consistent with:**
@@ -144,6 +146,6 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
 
 ## 7. Where things stand and what's next
 
-- Layers 1 and 2 are **complete**: `Artifacts/Artifact_1_PRD.md`, `Artifacts/Artifact_2_Scope_and_Constraints.md`, `Question_Answer_Workflow/Layer_1–2/`, and `Decision_Log.md` (R-1…R-18, D-1…D-26, A-1…A-15). Layer 1 is committed and pushed. Ask Prateek before committing anything.
+- Layers 1 and 2 are **complete**: `Artifacts/Artifact_1_Product_Requirements_Document.md`, `Artifacts/Artifact_2_Scope_and_Constraints_Document.md`, `Question_Answer_Workflow/Layer_1–2/`, and `Decision_Log.md` (R-1…R-18, D-1…D-26, A-1…A-15). Layer 1 is committed and pushed. Ask Prateek before committing anything.
 - **Layer 2 key decisions:** v1 = one organisation, Python only, one environment, CLI + HTTP API only, one program (no microservices, no Kubernetes), an existing general model (no custom model, no own GPUs), sanitized synthetic fixtures first, primary + backup provider (always switch to the backup first), hard budget with warnings and a hand-off. The project = an imaginary organisation (the reference scenario's company); v1 is proven for one organisation and could become a product later.
 - **Next:** Layer 3, SRE Fundamentals (37 questions, built from Artifacts 1 and 2). Give Prateek the questions only; explain meanings when asked, without answering. Wait for `Transcripts/Layer_3.md`, then follow section 3. Present the review in chat first, then write 04 only after he approves; never add his notes or extra intro text into 04.
