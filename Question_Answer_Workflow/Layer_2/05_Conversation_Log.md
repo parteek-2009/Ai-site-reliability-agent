@@ -1,7 +1,7 @@
 # Layer 2 — Conversation Log
 
 **Layer:** 2 — Scope and Constraints
-**Artifact supported:** Artifact 2 — Scope and Constraints Document (`Artifacts/Artifact_2_Scope_and_Constraints.md`)
+**Artifact supported:** Artifact 2 — Scope and Constraints Document (`Artifacts/Artifact_2_Scope_and_Constraints_Document.md`)
 **Built from:** Artifact 1 — Product Requirements Document
 **Author:** Prateek
 **Date:** 2026-11-18
@@ -20,6 +20,7 @@
 ## How I worked
 
 ```mermaid
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
 flowchart LR
     A["My answers<br/>to every question"]:::me --> B["Transcript<br/>Transcripts/Layer_2.md"]:::me
     B --> C["Claude polishes<br/>my messy answers"]:::ai
