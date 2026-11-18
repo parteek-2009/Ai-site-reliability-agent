@@ -1,7 +1,7 @@
 # Layer 2 — AI Answers (review, challenges and recommendations)
 
 Reviewer: Claude (Anthropic).
-Input: my original answers (`02_Original_Answers.md`) and Artifact 1 (`Artifacts/Artifact_1_PRD.md`).
+Input: my original answers (`02_Original_Answers.md`) and Artifact 1 (`Artifacts/Artifact_1_Product_Requirements_Document.md`).
 
 For each question there is a review of the original answer, then a recommended answer, with knowns, unknowns and assumptions where they change the answer. Assumptions are marked *provisional*.
 
