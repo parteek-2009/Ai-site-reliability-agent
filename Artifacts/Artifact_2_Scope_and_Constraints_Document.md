@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| **Built from** | Artifact 1 — Product Requirements Document (`Artifacts/Artifact_1_PRD.md`) |
+| **Built from** | Artifact 1 — Product Requirements Document (`Artifacts/Artifact_1_Product_Requirements_Document.md`) |
 | **Source answers** | `Question_Answer_Workflow/Layer_2/04_Final_Answers.md` |
 | **Conversation log** | `Question_Answer_Workflow/Layer_2/05_Conversation_Log.md` |
 | **Author** | Prateek |
@@ -27,6 +27,7 @@ v1 supports **one environment**: whichever of cloud or private infrastructure ho
 ### How it connects to what already exists
 
 ```mermaid
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
 flowchart LR
     subgraph ORG["The organisation's existing systems"]
         direction TB
@@ -67,6 +68,7 @@ flowchart LR
 ### Data access: two cases
 
 ```mermaid
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
 flowchart TB
     NEED(["Investigation needs data"]):::agent --> Q{"Which kind of data?"}:::check
     Q -- "Case 1: everyday data<br/>logs, metrics, traces" --> C1["Granted up front,<br/>never a bottleneck"]:::step
@@ -109,6 +111,7 @@ flowchart TB
 v1 supports **web applications written in one language: Python**, the reference scenario's language. The next languages come by one rule: **the applications sending the most regular and biggest alerts, not just noise, come first.**
 
 ```mermaid
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
 flowchart LR
     subgraph ANY["Works for every application from day one"]
         direction TB
@@ -145,6 +148,7 @@ Only reading the errors and understanding the code depend on the language. Those
 ### What v1 is, and what it is not
 
 ```mermaid
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
 flowchart LR
     subgraph V1["v1"]
         direction TB
@@ -180,6 +184,7 @@ flowchart LR
 ### Repairs stay in a disposable sandbox
 
 ```mermaid
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
 flowchart LR
     FIX["AI generates a repair"]:::agent --> SB
 
@@ -210,6 +215,7 @@ The AI has **no permission to change production at all**. The only way to produc
 ### How much work at once, and for how long
 
 ```mermaid
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
 flowchart LR
     SPIKE(["Traffic spike:<br/>many alerts"]):::bad --> GROUP["Group alerts that share<br/>one cause into one incident"]:::agent
     GROUP --> SLOTS{"Free slot?<br/>small fixed number,<br/>set from history's peak"}:::check
@@ -240,6 +246,7 @@ flowchart LR
 There will be a **hard limit** on infrastructure spending, for example 50,000 rupees per 30 days (the exact budget is still unknown). It gives a **warning at 50% and 80%**, not only when the limit is reached. Spending is **tracked by part** (servers, storage, model) so I can see what is growing, and evidence is kept only as long as it's needed.
 
 ```mermaid
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
 flowchart TB
     SPEND["Spending tracked by part:<br/>servers, storage, model"]:::step --> W50{"50% reached"}:::check
     W50 --> WARN1["Warning"]:::step
@@ -282,6 +289,7 @@ v1 uses an **existing general model** from a provider. A custom model is justifi
 ### When the provider goes down
 
 ```mermaid
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
 flowchart TB
     DOWN(["Primary provider down"]):::bad --> BACK["Always switch to the backup first,<br/>every priority, P0 included,<br/>with full context from the incident record"]:::agent
     BACK --> UP{"Backup working?"}:::check
@@ -306,6 +314,7 @@ flowchart TB
 ### Assumptions that can and can't change
 
 ```mermaid
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
 flowchart LR
     subgraph SWAP["Only the brand changes, design stays the same"]
         direction TB
@@ -325,6 +334,10 @@ flowchart LR
         K7["One organisation only"]:::bad
         K8["The workload is small"]:::bad
     end
+
+    S1 ~~~ S2 ~~~ S3
+    K1 ~~~ K2 ~~~ K3 ~~~ K4 ~~~ K5 ~~~ K6 ~~~ K7 ~~~ K8
+    SWAP ~~~ BREAK
 
     classDef step fill:#F8FAFC,stroke:#94A3B8,stroke-width:1.5px,color:#0F172A
     classDef bad fill:#FEF2F2,stroke:#DC2626,stroke-width:1.5px,color:#7F1D1D
@@ -368,6 +381,7 @@ Not in v1:
 ### How decisions are recorded
 
 ```mermaid
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
 flowchart LR
     D["Decision D-n<br/>e.g. use database X<br/>Status: provisional"]:::agent -- "depends on" --> A["Assumption A-n<br/>e.g. data volume stays below N"]:::check
     A --> V{"Validated when:<br/>real volume measured"}:::check
