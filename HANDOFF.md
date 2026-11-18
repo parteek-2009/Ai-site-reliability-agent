@@ -1,0 +1,146 @@
+# HANDOFF — Read this first
+
+This file is for Claude (or anyone) picking up this project after the context resets. It holds the crux: how we work, the rules, the mistakes already made (don't repeat them), and where Layer 1 ended.
+
+**Last updated:** 2026-11-18 (after Layer 1 was completed)
+
+---
+
+## 1. The project in one paragraph
+
+We are building an **AI Site Reliability Agent** by working through `AI_SRE_Engineering_Worksheet_1.pdf`: 13 layers and 645 questions, and each layer ends in one artifact. The team answers each question in a call. Claude polishes the answers, then extends or challenges them. Prateek reviews and decides. Only after the answers are final do we build the layer's artifact and conversation log.
+
+**Team:** Prateek (drives the review, gives all final decisions), Rohan, Shreyansh, Adarsh. Venkat is credited with the 80/20 idea; Siddhartha may be added. Use **they/them** for everyone.
+
+**Reference scenario** (every artifact must stay consistent with it): a web application; an engineer deploys a new version; the deployment changes a configuration value; the app starts returning HTTP 500 errors; the monitoring detects the incident.
+
+### Layer sizes
+| Layer | Name | Qs | Artifact |
+|---|---|---|---|
+| 1 | Problem Discovery | 22 | Product Requirements Document ✅ **done** |
+| 2 | Scope and Constraints | 23 | Scope and Constraints Document (built from A1) |
+| 3 | SRE Fundamentals | 37 | Incident and Evidence Catalog (A1, A2) |
+| 4 | Requirements | 34 | Requirements Specification (A1–A3) |
+| 5 | Threat Modeling | 28 | Threat Model (A3, A4) |
+| 6 | System Architecture | 39 | System Architecture Document (A4, A5) |
+| 7 | Data, APIs and Events | 64 | Data and Interface Specification (A4, A6) |
+| 8 | Workflows and State Machines | 48 | Workflow Specification (A6, A7) |
+| 9 | Agent Architecture | 53 | Agent Design Specification (A3, A7, A8) |
+| 10 | Inference and Retrieval | 64 | Inference and Retrieval Spec (A2, A9) |
+| 11 | Safe Remediation | 92 | Safe Remediation Specification (A5, A8, A9) |
+| 12 | Reliability and Evaluation | 83 | Reliability and Evaluation Spec (A3, A4, A10, A11) |
+| 13 | Implementation Planning | 58 | Complete Implementation Plan (A1–A12) |
+
+The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Worksheet_1.pdf -` (pdftotext is installed).
+
+---
+
+## 2. Golden rules (non-negotiable)
+
+1. **Ask before every action.** Prateek said: *"whichever action you will take ask me first."* No file is created, edited or committed without his go-ahead. Explaining or answering in chat is fine.
+2. **Only Claude is used, no ChatGPT.** The reason, in our words: *"from our past experience Claude has been better in a lot of things."* The worksheet's "Claude vs ChatGPT disagreements" section becomes **"Where the team and Claude disagreed"**.
+3. **Use our own language.** When an answer builds on the team's points, keep the team's words and phrasing: "noise vs actionable", "bucket it", "give the engineer…", "show everything cleanly with evidence", "loop back", "money and reputation (credibility) loss", "work with humans, not replace them". Write simply, the way the team talks. Don't rewrite it into formal or corporate English.
+4. **No owner names anywhere.** No "Owner: TBD", no owner column, no names on assumptions or unknowns, in any file. Assumptions are still marked *provisional*, with a "validated when" condition.
+5. **This is not a real organisation.** We're making a project. Don't add steps like "ask the engineers separately" or anything that needs real people in a real company.
+6. **No technology, vendor or model names in the answers** where a layer's focus forbids it (Layer 1 did). But **don't print the layer's rule or policy text inside the artifact**; just follow it silently.
+7. **Everything is done by Prateek, not blindly by AI.** Claude proposes and Prateek decides. Never treat something as final until he has said so.
+
+---
+
+## 3. The workflow for every layer
+
+1. The team holds a call, which is transcribed into `Transcripts/Layer_N.md` (messy Hindi and English, Wispr Flow). **Read all of it**, in chunks of about 250 lines, since big reads hit the token limit.
+2. **Present the review in chat** (not in files), question by question, in this exact format:
+   - **The question** (worksheet text)
+   - **Our answer**: the team's answer, polished, in the team's language
+   - **Claude's review / recommended answer**: extend or challenge it, adding knowns, unknowns and assumptions only where they change the answer
+3. Prateek reviews and gives short notes per question ("good", "drop point 1", "mix ours and yours", "use our language").
+4. Apply his notes and show the updated final answers in chat. Flag anything he didn't comment on, and ask about it.
+5. After he approves, create the files (asking first):
+   - `Question_Answer_Workflow/Layer_N/01_Questions.md`: worksheet questions, copied word for word
+   - `Question_Answer_Workflow/Layer_N/02_Team_Original_Answers.md`: the team's answers without AI (only cleaned-up wording)
+   - `Question_Answer_Workflow/Layer_N/03_AI_Answers.md`: Claude's first review, before the team's feedback
+   - `Question_Answer_Workflow/Layer_N/04_Final_Answers.md`: the agreed answers, with a "Review decisions" table
+   - `Question_Answer_Workflow/Layer_N/05_Conversation_Log.md`: the conversation log
+   - `Artifacts/Artifact_N_<Name>.md`: the layer's artifact
+6. **02 and 03 are history and are never edited later.** When a decision changes, update **04, 05 and the artifact together**, and keep them in sync. After any change, grep all three to confirm.
+
+**Tip to save time:** review one section at a time (A, B, C…) instead of all questions at once. Layer 1 took 2.5 hours, mostly on setup that is now decided.
+
+---
+
+## 4. How artifacts must look
+
+- **Format:** Markdown (`.md`), in `Artifacts/`.
+- **Header table:** Built from, Source answers file, Conversation log file, Team, Agent used (Claude only + reason). **No layer rule line.**
+- Each required section starts with **"Answers: Q…"**, and every question in the layer must be covered by at least one section.
+- **Don't include** the worksheet's **completion table** (section / questions / done) or the **acceptance checks checklist**. Prateek asked for both to be left out.
+- **Do include:** an Assumptions table (provisional, validated when, no owners), an Open unknowns table (no owners), a "Where the team and Claude disagreed" table, and at the end **"Reviewed by: Prateek"** with the date.
+- **Mermaid diagrams are wanted:** they should look good, with a **moderate** amount of colour. The look should be sleek and calm, not a rainbow.
+  - **No colour key or legend table.** The reader shouldn't have to remember what each colour means.
+  - **No coloured `rect` blocks in sequence diagrams**: they made the text unreadable in dark mode. Use `Note over A,B: 1 · Phase name` bars for the phases instead.
+  - **No emojis in diagram labels.**
+  - Palette (pale fill, thin stroke, dark text; works in light and dark mode):
+    ```
+    classDef step  fill:#F8FAFC,stroke:#94A3B8,stroke-width:1.5px,color:#0F172A   %% neutral steps
+    classDef agent fill:#EEF2FF,stroke:#6366F1,stroke-width:1.5px,color:#312E81   %% what the agent does
+    classDef human fill:#F0F9FF,stroke:#0284C7,stroke-width:1.5px,color:#0C4A6E   %% humans
+    classDef check fill:#FFFBEB,stroke:#D97706,stroke-width:1.5px,color:#78350F   %% decisions / checks
+    classDef good  fill:#ECFDF5,stroke:#059669,stroke-width:1.5px,color:#064E3B   %% final good outcome only
+    classDef bad   fill:#FEF2F2,stroke:#DC2626,stroke-width:1.5px,color:#7F1D1D   %% failure / NEVER only
+    style SUBGRAPH fill:transparent,stroke:#6366F1,stroke-width:1px,stroke-dasharray:4 4
+    ```
+  - **Mermaid gotcha:** a label that starts with `1. ` renders as **"Unsupported markdown list"**. Use `①②③` or `Step 1:` instead.
+  - Put labels with special characters in quotes: `A["text (with brackets)"]`. Avoid `;` in sequence-diagram messages.
+  - **Render-check every diagram before saying it's done.** Build a page in the scratchpad that loads `https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js`, render each ```` ```mermaid ```` block with `theme:'dark'`, serve it with `python -m http.server` on 127.0.0.1, open it in the built-in browser, and check that there are no errors and no "Unsupported" text. `file://` pages can't run JS in the browser pane, so a local server is needed. Stop the server afterwards.
+
+---
+
+## 5. Mistakes Claude made in Layer 1 (don't repeat them)
+
+| Mistake | What to do instead |
+|---|---|
+| Kept the acceptance checklist and removed the completion table when Prateek said to leave out the table (he wanted both out) | Neither goes in the artifact. If an instruction is ambiguous, ask which item he means. |
+| Added a colour key/legend table to the PRD | No legends. Diagrams must be readable on their own. |
+| Printed the layer rule ("No technology… is named") inside the artifact | Follow the rule silently and don't print it. |
+| Used too many strong colours, plus coloured `rect` blocks in the sequence diagram, so the text was unreadable in dark mode | Use the moderate palette above and phase `Note` bars. |
+| Numbered diagram labels like `"1. Receive alert"` showed as "Unsupported markdown list", and this wasn't caught at first | Use ①②③ and always render-check. |
+| Polished answers into formal English instead of the team's words | Use the team's own language and phrasing. |
+| Added "We can ask engineers separately…" | This isn't a real organisation, so don't add steps that need real people. |
+| Left "Owner: TBD" in answers | No owners at all. |
+| The PRD got overwritten by an old copy (an editor tab or OneDrive saved the stale version at 16:03), and Claude didn't notice | After writing, check on disk (grep for new and old content, look at the timestamp). Ask Prateek to close open editor tabs of files before Claude rewrites them. |
+| Updated one file but not the others that contain the same content | After any change, update 04, 05 and the artifact together, then grep all three. |
+| Wrote "Quality can even improve" | Prateek wants confident wording: "Quality will improve." |
+
+---
+
+## 6. Layer 1: final state and key decisions
+
+**Files:**
+- `Question_Answer_Workflow/Layer_1/01_Questions.md` … `05_Conversation_Log.md`
+- `Artifacts/Artifact_1_PRD.md`: sections 1.1 Problem statement, 1.2 Target users, 1.3 User journey, 1.4 Core use cases, 1.5 Product boundaries, 1.6 Success definition, 1.7 Explicit non-goals. Reviewed by Prateek, 2026-11-18.
+- `Transcripts/Layer_1.md`: the raw call.
+
+**Decisions later layers must stay consistent with:**
+- **The underlying problem:** alerts are noisy, information is scattered, ownership is unclear, failures repeat, and time goes into collecting rather than deciding. At 2 AM tired engineers misdiagnose, which leads to unnecessary fixes and more downtime.
+- **Ownership:** keep a record of owners and on-call. Notify the owner and on-call first and investigate in parallel. People who made the change are helpers, not blamed. If there's no owner, use a fallback team.
+- **Right after an incident:** noise vs actionable, group duplicates, impact and priority within 30–60 s, notify, snapshot the evidence, then an **initial message to the engineer** saying what the error is about and what the platform will do, so the engineer isn't sitting blank. (Exactly what goes in it is still unknown. This replaced "give direction / 2–3 places to check".)
+- **Full chain:** investigate, then diagnose, then fix, then test in a **safe copy**. **If the tests fail, loop back with the context of the failure** (what failed, how and why). Then show the human everything cleanly with evidence, get human approval of the exact change, apply it, independently verify recovery on the live service (recovered / not recovered / can't tell), and undo if needed.
+- **Approver:** the service or code owner, or on-call acting for them. The system never approves itself, and an approval covers only the exact change.
+- **Humans come in at four points:** before any production change (including undo), when evidence isn't enough, when recovery checks fail, and when it's outside scope or high severity or a new kind of failure.
+- **Incomplete evidence:** don't guess, ask for the specific missing evidence, propose no change, record the gap, stop within a time limit.
+- **Trust:** evidence with links; controls (no irreversible actions alone, every change can be undone, engineers can override and turn it off); no guessing; documented steps; a track record on past incidents; and a proof demo (the reference scenario plus a second run that escalates instead of guessing).
+- **MVP (80/20):** intake and dedupe, bring scattered info together, ranked causes with evidence, notify the owner, full record, and one narrow fix path (undo a recent change). Later: general code repair and edge cases.
+- **Success:** verified recovery (not claimed), the end-to-end demo, and money (human-only cost vs AI + human, e.g. 5 days → 2), **making sure quality stays the same — work with humans, not replace them. Quality will improve.**
+- **Never:** a production change without approval, self-approval, deleting or overwriting data, changing access, permissions or secrets, turning off monitoring, editing its own tests or rules, acting outside scope, following instructions inside logs or data, exposing sensitive info, repeating a change whose outcome is unknown.
+- **Record:** one organised, never-edited record of what, where (link), when, why, and who or what. Keep copies of the original evidence. It survives restarts and works like a memory layer.
+
+**Assumptions (provisional):** A1: history is complete and accurate; A2: every service has an owner; A3: scattered information is the biggest pain point.
+**Open unknowns:** alert action rate, phase timings, repeat rate, whether an ownership record exists, blast radius and availability commitments, initial-message content, approval rules / two approvers.
+
+---
+
+## 7. Where things stand and what's next
+
+- Layer 1 is **complete**. Nothing is committed to git yet (the repo has `.git`). Ask Prateek before committing.
+- **Next:** Layer 2, Scope and Constraints (23 questions, built from Artifact 1). Wait for `Transcripts/Layer_2.md`, then follow section 3.
