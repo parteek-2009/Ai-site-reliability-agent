@@ -29,6 +29,7 @@ The organisation runs many services and engineers keep getting alerts. The real 
 Before an engineer even finds the cause, they get woken up, decide noise vs. actionable, set the priority (P0/P1/P2), tell others, collect logs from many places, check recent deployments and configuration changes, check dependencies, look through past documentation and fixes, find other people who know the system, and make guesses until something fits.
 
 ```mermaid
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
 flowchart LR
     ALERT(["Alert fires"]):::bad
 
@@ -79,6 +80,7 @@ flowchart LR
 **Answers:** Q1.2, Q1.3, Q1.11, Q1.15, Q1.18
 
 ```mermaid
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
 flowchart LR
     PLAT{{"AI Site Reliability Agent"}}:::agent
 
@@ -121,6 +123,7 @@ flowchart LR
 ### Today vs. with the platform
 
 ```mermaid
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
 flowchart LR
     subgraph TODAY["Today: engineer does everything"]
         direction TB
@@ -162,6 +165,7 @@ There can be other things in it as well. Exactly what goes into this message is 
 ### The full journey, from alert to verified recovery
 
 ```mermaid
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
 flowchart TB
     A(["Incident alert"]):::bad --> B{"Noise or<br/>actionable?"}:::check
     B -- "Noise" --> B1["Log it and notify"]:::agent
@@ -258,6 +262,7 @@ sequenceDiagram
 ### The MVP: smallest genuinely useful product (80/20)
 
 ```mermaid
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
 flowchart LR
     subgraph MVP["MVP: 20% effort, 80% value"]
         direction TB
@@ -293,6 +298,7 @@ flowchart LR
 ### What the agent does vs. what the human decides
 
 ```mermaid
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
 flowchart LR
     subgraph AGENT["Agent does: repetitive investigation"]
         direction TB
@@ -328,6 +334,7 @@ A human who currently has authority over that specific service: the **service or
 ### The four exact points where a human comes in
 
 ```mermaid
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
 flowchart LR
     H1["① Before deployment or any<br/>irreversible production change<br/>(undoing a change is also a change)"]:::human
     H2["② When the evidence<br/>isn't enough to diagnose"]:::human
@@ -377,6 +384,7 @@ The assistant only suggests, so a wrong suggestion costs no one anything. The pl
 ### 1. Recovery is verified, not claimed
 
 ```mermaid
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
 flowchart LR
     CLAIM["AI says 'fixed'<br/>counts for nothing"]:::muted
     CHANGE["Change applied"]:::agent --> CHK{"Independent checker<br/>watches the live service<br/>for a set period"}:::check
@@ -406,6 +414,7 @@ Then a **second run where the evidence is insufficient and the system escalates 
 ### 3. It's worth the money
 
 ```mermaid
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
 flowchart LR
     HUMANS["Humans alone<br/>time + money + resources<br/>e.g. 5 days"]:::step
     TOGETHER["AI + humans<br/>time + money + resources<br/>e.g. 2 days"]:::agent
@@ -432,6 +441,7 @@ Convert everything into money: cost saved plus revenue gained, with time turned 
 ### The platform must never
 
 ```mermaid
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
 flowchart LR
     NEVER{{"The platform must NEVER"}}:::stop
     NEVER --> N1["Make a production change<br/>without human approval"]:::no
