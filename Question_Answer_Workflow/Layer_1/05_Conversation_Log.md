@@ -1,7 +1,7 @@
 # Layer 1 — Conversation Log
 
 **Layer:** 1 — Problem Discovery
-**Artifact supported:** Artifact 1 — Product Requirements Document (`Artifacts/Artifact_1_PRD.md`)
+**Artifact supported:** Artifact 1 — Product Requirements Document (`Artifacts/Artifact_1_Product_Requirements_Document.md`)
 **Author:** Prateek
 **Date:** 2026-11-18
 
@@ -19,6 +19,7 @@
 ## How I worked
 
 ```mermaid
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
 flowchart LR
     A["My answers<br/>to every question"]:::me --> B["Transcript<br/>Transcripts/Layer_1.md"]:::me
     B --> C["Claude polishes<br/>my messy answers"]:::ai
