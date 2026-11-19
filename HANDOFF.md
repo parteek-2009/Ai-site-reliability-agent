@@ -2,7 +2,7 @@
 
 This file is for Claude (or anyone) picking up this project after the context resets. It holds the crux: how the work is done, the rules, the mistakes already made (don't repeat them), and where Layer 1 ended.
 
-**Last updated:** 2026-11-19 (after Layer 2 was completed)
+**Last updated:** 2026-11-19 (after Layer 3 was completed)
 
 ---
 
@@ -19,7 +19,7 @@ Prateek is building an **AI Site Reliability Agent** by working through `AI_SRE_
 |---|---|---|---|
 | 1 | Problem Discovery | 22 | Product Requirements Document ✅ **done** |
 | 2 | Scope and Constraints | 23 | Scope and Constraints Document (built from A1) ✅ **done** |
-| 3 | SRE Fundamentals | 37 | Incident and Evidence Catalog (A1, A2) |
+| 3 | SRE Fundamentals | 37 | Incident and Evidence Catalog (A1, A2) ✅ **done** |
 | 4 | Requirements | 34 | Requirements Specification (A1–A3) |
 | 5 | Threat Modeling | 28 | Threat Model (A3, A4) |
 | 6 | System Architecture | 39 | System Architecture Document (A4, A5) |
@@ -56,6 +56,8 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
    - **Claude's review / recommended answer**: extend or challenge it, adding knowns, unknowns and assumptions only where they change the answer
 3. Prateek reviews and gives short notes per question ("good", "drop point 1", "mix mine and yours", "use my language").
 4. Apply his notes and show the updated final answers in chat. Flag anything he didn't comment on, and ask about it.
+   - **Merge rule (from Layer 3):** where his point is correct and Claude extends it, the final answer **mixes both** (his correct points + Claude's additions). Points Claude flagged as wrong are **dropped**, not kept. Final answers in 04 don't say "your point" or "Claude's point"; they just read as one answer.
+   - "His language" means his **vocabulary/wording** only, not his original answers verbatim and not extra content.
 5. After he approves, create the files (asking first):
    - `Question_Answer_Workflow/Layer_N/01_Questions.md`: worksheet questions, copied word for word
    - `Question_Answer_Workflow/Layer_N/02_Original_Answers.md`: Prateek's answers without AI (only cleaned-up wording)
@@ -146,6 +148,20 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
 
 ## 7. Where things stand and what's next
 
-- Layers 1 and 2 are **complete**: `Artifacts/Artifact_1_Product_Requirements_Document.md`, `Artifacts/Artifact_2_Scope_and_Constraints_Document.md`, `Question_Answer_Workflow/Layer_1–2/`, and `Decision_Log.md` (R-1…R-18, D-1…D-26, A-1…A-15). Layer 1 is committed and pushed. Ask Prateek before committing anything.
+- Layers 1, 2 and 3 are **complete**: `Artifacts/Artifact_1_Product_Requirements_Document.md`, `Artifacts/Artifact_2_Scope_and_Constraints_Document.md`, `Artifacts/Artifact_3_Incident_and_Evidence_Catalog.md`, `Question_Answer_Workflow/Layer_1–3/`, and `Decision_Log.md` (R-1…R-23, D-1…D-34, A-1…A-20). Ask Prateek before committing anything; he wants one commit per file with good messages, then push.
 - **Layer 2 key decisions:** v1 = one organisation, Python only, one environment, CLI + HTTP API only, one program (no microservices, no Kubernetes), an existing general model (no custom model, no own GPUs), sanitized synthetic fixtures first, primary + backup provider (always switch to the backup first), hard budget with warnings and a hand-off. The project = an imaginary organisation (the reference scenario's company); v1 is proven for one organisation and could become a product later.
-- **Next:** Layer 3, SRE Fundamentals (37 questions, built from Artifacts 1 and 2). Give Prateek the questions only; explain meanings when asked, without answering. Wait for `Transcripts/Layer_3.md`, then follow section 3. Present the review in chat first, then write 04 only after he approves; never add his notes or extra intro text into 04.
+- **Layer 3 key decisions:**
+  - **Three modelled incidents** (the reference cases for later layers), all in the reference Python web shop:
+    - **A:** v1.8.0 changes `PAYMENT_PROVIDER_URL` (missing `https://`), so `/checkout` returns 500
+    - **B:** v1.9.0 adds a defect in the discount function, so `/cart/discount` returns 500, rolled out gradually
+    - **C:** 25% 502s at 02:40 with logs missing, no traces and no recent change, so it escalates
+  - **The lifecycle has 11 named stages:** Detected, Triaged, Notified, Investigating, Diagnosed, Fix testing, Awaiting approval, Mitigating, Verifying, Resolved, Closed, plus Escalated / Handed off.
+  - **The incident record has two parts:** the error, and the steps taken, with the **5 W's and 1 H** per step.
+  - **Restore first, fix later.**
+  - **Timing is never proof:** a cause needs linkage plus undo/sandbox confirmation.
+  - **Hand-offs** need explicit acceptance.
+  - **Monitoring down:** continue at lower confidence, wait minutes not days, recovery is "can't tell".
+  - **Six stop-and-escalate conditions.**
+  - **Read-only connectors** into one common format.
+  - **OpenTelemetry / W3C Trace Context** are named as standards (not tool choices).
+- **Next:** Layer 4, Requirements (34 questions, built from Artifacts 1–3). Give Prateek the questions only; explain meanings when asked, without answering. Wait for `Transcripts/Layer_4.md`, then follow section 3. Present the review in chat first, then write 04 only after he approves; never add his notes or extra intro text into 04.
