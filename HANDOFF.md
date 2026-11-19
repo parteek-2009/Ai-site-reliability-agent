@@ -2,7 +2,7 @@
 
 This file is for Claude (or anyone) picking up this project after the context resets. It holds the crux: how the work is done, the rules, the mistakes already made (don't repeat them), and where Layer 1 ended.
 
-**Last updated:** 2026-11-19 (after Layer 4 was completed)
+**Last updated:** 2026-11-19 (after Layer 5 was completed)
 
 ---
 
@@ -61,6 +61,9 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
    - **From Layer 4:** when he gives notes, first reply only "yes, I got it" with a short list of what will change, and **wait for "proceed"** before showing the final answers.
    - **Dropped ideas:** when he drops one of his own ideas but wants his thinking seen, record it in an **"Ideas I considered and dropped"** table (idea + why dropped) in 05 and in the artifact, and as a "considered and dropped" decision in the Decision Log. It is not used in the design.
    - In final answers, write **"the platform"** instead of his "we" about what the system does, so it never reads as a team.
+   - **From Layer 5:** if he says he has already reviewed and approved the answers in chat, skip showing the final answers again and write the files directly (still no commits without his approval).
+   - **Points he worked out himself later:** if he first answers a question one way and later, without AI, works out the right answer in another question, record both in 02 ("First answer" / "Later, without AI") and count those points as his in 04, not as Claude's.
+   - A question that asks only for the damage or the risk gets only the damage in 04; the fixes go to the artifact's controls.
 5. After he approves, create the files (asking first):
    - `Question_Answer_Workflow/Layer_N/01_Questions.md`: worksheet questions, copied word for word
    - `Question_Answer_Workflow/Layer_N/02_Original_Answers.md`: Prateek's answers without AI (only cleaned-up wording)
@@ -151,7 +154,7 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
 
 ## 7. Where things stand and what's next
 
-- Layers 1, 2, 3 and 4 are **complete**: `Artifacts/Artifact_1_Product_Requirements_Document.md`, `Artifacts/Artifact_2_Scope_and_Constraints_Document.md`, `Artifacts/Artifact_3_Incident_and_Evidence_Catalog.md`, `Artifacts/Artifact_4_Requirements_Specification.md`, `Question_Answer_Workflow/Layer_1–4/`, and `Decision_Log.md` (R-1…R-44, D-1…D-54, A-1…A-26). Ask Prateek before committing anything; he wants one commit per file with good messages, then push.
+- Layers 1, 2, 3, 4 and 5 are **complete**: `Artifacts/Artifact_1_Product_Requirements_Document.md`, `Artifacts/Artifact_2_Scope_and_Constraints_Document.md`, `Artifacts/Artifact_3_Incident_and_Evidence_Catalog.md`, `Artifacts/Artifact_4_Requirements_Specification.md`, `Artifacts/Artifact_5_Threat_Model.md`, `Question_Answer_Workflow/Layer_1–5/`, and `Decision_Log.md` (R-1…R-54, D-1…D-56, A-1…A-31). Ask Prateek before committing anything; he wants one commit per file with good messages, then push.
 - **Layer 2 key decisions:** v1 = one organisation, Python only, one environment, CLI + HTTP API only, one program (no microservices, no Kubernetes), an existing general model (no custom model, no own GPUs), sanitized synthetic fixtures first, primary + backup provider (always switch to the backup first), hard budget with warnings and a hand-off. The project = an imaginary organisation (the reference scenario's company); v1 is proven for one organisation and could become a product later.
 - **Layer 3 key decisions:**
   - **Three modelled incidents** (the reference cases for later layers), all in the reference Python web shop:
@@ -183,4 +186,15 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
   - **The platform is never the only path for alerts.** Masking is deterministic and fails closed.
   - **Performance** uses p50/p95 bands (early / ideal / late) over the whole incident journey.
   - **Dropped idea (Q4.20):** minimum human time ÷ 2, kept only as visible thinking.
-- **Next:** Layer 5, Threat Modeling (28 questions, built from Artifacts 3 and 4). Give Prateek the questions only; explain meanings when asked, without answering. Wait for `Transcripts/Layer_5.md`, then follow section 3. Present the review in chat first, then write 04 only after he approves; never add his notes or extra intro text into 04.
+- **Layer 5 key decisions:**
+  - **Artifact 5 sections:** assets AS-1…8, threat actors TA-1…7, attack surfaces SF-1…9, trust boundaries (with 2 diagrams), abuse cases AB-1…13, security controls SC-1…15, residual risks RR-1…8, security test cases ST-1…15.
+  - **The model is never trusted** and has no power: instructions and data are separated and labelled, output is a fixed format with fixed action types, deterministic code checks every proposal.
+  - **Trust boundaries (D-56):** untrusted = model and output, incoming data, generated code, sandbox inside, API edge; trusted = deterministic platform code and the append-only record; production = the protected asset, reached only by the **executor** (the only write access). A deterministic **verifier** owns the tests.
+  - **No shell, no model-written SQL on production, no fetching URLs from logs by default.** Connectors hold credentials; credentials never reach the model.
+  - **Permissions:** each engineer only their own services, deny by default, access to another service granted by its owner; owner notified, repeated attempts reach the platform owner.
+  - **Approval:** second factor, owner or on-call, no self-approval or requester approval, a **fingerprint** of the exact change compared at the moment of use.
+  - **Exactly once:** idempotency key per action, intent recorded first, the external system asked after a crash.
+  - **3 model attempts = 1 normal call + 2 retries** (main, main with the error fed back, backup).
+  - **Identity (D-55):** the organisation's single sign-on with a second factor; no dashboard in v1.
+  - **The audit record** is hash-chained; passwords and codes are never stored.
+- **Next:** Layer 6, System Architecture (39 questions, built from Artifacts 4 and 5; Parts A and B must be complete before any technology is named in Part C). Give Prateek the questions only; explain meanings when asked, without answering. Wait for `Transcripts/Layer_6.md`, then follow section 3. Present the review in chat first, then write 04 only after he approves; never add his notes or extra intro text into 04.
