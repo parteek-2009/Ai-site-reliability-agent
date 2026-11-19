@@ -2,7 +2,7 @@
 
 This file is for Claude (or anyone) picking up this project after the context resets. It holds the crux: how the work is done, the rules, the mistakes already made (don't repeat them), and where Layer 1 ended.
 
-**Last updated:** 2026-11-19 (after Layer 3 was completed)
+**Last updated:** 2026-11-19 (after Layer 4 was completed)
 
 ---
 
@@ -20,7 +20,7 @@ Prateek is building an **AI Site Reliability Agent** by working through `AI_SRE_
 | 1 | Problem Discovery | 22 | Product Requirements Document ✅ **done** |
 | 2 | Scope and Constraints | 23 | Scope and Constraints Document (built from A1) ✅ **done** |
 | 3 | SRE Fundamentals | 37 | Incident and Evidence Catalog (A1, A2) ✅ **done** |
-| 4 | Requirements | 34 | Requirements Specification (A1–A3) |
+| 4 | Requirements | 34 | Requirements Specification (A1–A3) ✅ **done** |
 | 5 | Threat Modeling | 28 | Threat Model (A3, A4) |
 | 6 | System Architecture | 39 | System Architecture Document (A4, A5) |
 | 7 | Data, APIs and Events | 64 | Data and Interface Specification (A4, A6) |
@@ -58,6 +58,9 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
 4. Apply his notes and show the updated final answers in chat. Flag anything he didn't comment on, and ask about it.
    - **Merge rule (from Layer 3):** where his point is correct and Claude extends it, the final answer **mixes both** (his correct points + Claude's additions). Points Claude flagged as wrong are **dropped**, not kept. Final answers in 04 don't say "your point" or "Claude's point"; they just read as one answer.
    - "His language" means his **vocabulary/wording** only, not his original answers verbatim and not extra content.
+   - **From Layer 4:** when he gives notes, first reply only "yes, I got it" with a short list of what will change, and **wait for "proceed"** before showing the final answers.
+   - **Dropped ideas:** when he drops one of his own ideas but wants his thinking seen, record it in an **"Ideas I considered and dropped"** table (idea + why dropped) in 05 and in the artifact, and as a "considered and dropped" decision in the Decision Log. It is not used in the design.
+   - In final answers, write **"the platform"** instead of his "we" about what the system does, so it never reads as a team.
 5. After he approves, create the files (asking first):
    - `Question_Answer_Workflow/Layer_N/01_Questions.md`: worksheet questions, copied word for word
    - `Question_Answer_Workflow/Layer_N/02_Original_Answers.md`: Prateek's answers without AI (only cleaned-up wording)
@@ -148,7 +151,7 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
 
 ## 7. Where things stand and what's next
 
-- Layers 1, 2 and 3 are **complete**: `Artifacts/Artifact_1_Product_Requirements_Document.md`, `Artifacts/Artifact_2_Scope_and_Constraints_Document.md`, `Artifacts/Artifact_3_Incident_and_Evidence_Catalog.md`, `Question_Answer_Workflow/Layer_1–3/`, and `Decision_Log.md` (R-1…R-23, D-1…D-34, A-1…A-20). Ask Prateek before committing anything; he wants one commit per file with good messages, then push.
+- Layers 1, 2, 3 and 4 are **complete**: `Artifacts/Artifact_1_Product_Requirements_Document.md`, `Artifacts/Artifact_2_Scope_and_Constraints_Document.md`, `Artifacts/Artifact_3_Incident_and_Evidence_Catalog.md`, `Artifacts/Artifact_4_Requirements_Specification.md`, `Question_Answer_Workflow/Layer_1–4/`, and `Decision_Log.md` (R-1…R-44, D-1…D-54, A-1…A-26). Ask Prateek before committing anything; he wants one commit per file with good messages, then push.
 - **Layer 2 key decisions:** v1 = one organisation, Python only, one environment, CLI + HTTP API only, one program (no microservices, no Kubernetes), an existing general model (no custom model, no own GPUs), sanitized synthetic fixtures first, primary + backup provider (always switch to the backup first), hard budget with warnings and a hand-off. The project = an imaginary organisation (the reference scenario's company); v1 is proven for one organisation and could become a product later.
 - **Layer 3 key decisions:**
   - **Three modelled incidents** (the reference cases for later layers), all in the reference Python web shop:
@@ -164,4 +167,20 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
   - **Six stop-and-escalate conditions.**
   - **Read-only connectors** into one common format.
   - **OpenTelemetry / W3C Trace Context** are named as standards (not tool choices).
-- **Next:** Layer 4, Requirements (34 questions, built from Artifacts 1–3). Give Prateek the questions only; explain meanings when asked, without answering. Wait for `Transcripts/Layer_4.md`, then follow section 3. Present the review in chat first, then write 04 only after he approves; never add his notes or extra intro text into 04.
+- **Layer 4 key decisions:**
+  - **Requirement IDs:** FR-1…FR-15 (functional), NFR-1…NFR-12 (non-functional), QR-1…QR-7 (quantified values). Priority is **Must** (MVP, D-15) or **Should** (v1 after the MVP). Provisional milestones are M1 Intake and record, M2 Investigation and diagnosis, M3 Restore and fix testing, M4 Approval, execution and verification, M5 Reliability and limits.
+  - **After submission:** a recent deployment check by **priority × deployment timeline** ("close" = about the last hour). The sandbox rollback test comes first, and only the cheap snapshot runs until its result.
+  - **Causes are hidden states** ranked with Bayes from history (estimates), always with an "unknown/new cause". Evidence is collected one by one by **information gain per cost**.
+  - **Duplicates:** fingerprint matching with **no time window**.
+  - **Approval** is tied to the exact version, with timers per priority. **Incident classes = P0/P1/P2** for now.
+  - **Provisional values:**
+    - intake p95 ≤ 500 ms; event p95 ≤ 1 s; acknowledgement p95 ≤ 5 s
+    - model calls 30 s / 120 s; 3 attempts
+    - 10 concurrent investigations, and a P0 can pause a P2
+    - 30/60-minute time limits until R-14 is measured
+    - call caps 200/100/50; token caps 1M/500k/250k
+    - restore 5 min loss / 1 h
+  - **The platform is never the only path for alerts.** Masking is deterministic and fails closed.
+  - **Performance** uses p50/p95 bands (early / ideal / late) over the whole incident journey.
+  - **Dropped idea (Q4.20):** minimum human time ÷ 2, kept only as visible thinking.
+- **Next:** Layer 5, Threat Modeling (28 questions, built from Artifacts 3 and 4). Give Prateek the questions only; explain meanings when asked, without answering. Wait for `Transcripts/Layer_5.md`, then follow section 3. Present the review in chat first, then write 04 only after he approves; never add his notes or extra intro text into 04.
