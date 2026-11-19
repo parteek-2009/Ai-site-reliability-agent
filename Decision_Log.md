@@ -7,9 +7,9 @@ One log for the whole project. It records every **requirement**, **decision** an
 - **Type:** Requirement (R) = fixed, has a source · Decision (D) = a choice made · Assumption (A) = taken as true without proof yet.
 - **Status:** Open = not decided yet · Provisional = decided, but depends on something not yet confirmed · Confirmed = settled · Changed = replaced by a newer entry.
 - **Validated when** is blank for fixed requirements.
-- **Source** is the layer and question it came from (L1 = Layer 1, L2 = Layer 2).
+- **Source** is the layer and question it came from (L1 = Layer 1, L2 = Layer 2, L3 = Layer 3).
 
-**Last updated:** 2026-11-18 (after Layer 2)
+**Last updated:** 2026-11-19 (after Layer 3)
 
 ---
 
@@ -35,6 +35,11 @@ One log for the whole project. It records every **requirement**, **decision** an
 | R-16 | **Hard infrastructure budget limit**, with warnings at 50% and 80%. If it runs out mid-incident, hand off with all the evidence and ask to extend in the same message. | Spending must not quietly grow, and the engineer must never be left blank. | D-20 | Confirmed | | L2 Q2.15 | 2026-11-18 |
 | R-17 | **Data access by sensitivity:** everyday data granted up front with sensitive bits masked automatically; sensitive-by-nature sources locked by default, read-only for one incident after human approval; access scoped to the incident, recorded, and revocable. | Everyday data must never be a bottleneck, and sensitive data must never leak. | A-12 | Confirmed | | L2 Q2.5 | 2026-11-18 |
 | R-18 | The platform **works with humans, not to replace them**; quality stays the same as when humans do it. | The point is to free engineers for judgment. | — | Confirmed | | L1 Q1.18 | 2026-11-18 |
+| R-19 | **Timing alone is never proof.** A deployment is only taken as the cause when its changes link to the error **and** undoing it removes the problem (a sandbox rollback or an undo). | Busy systems deploy often; coincidence, other changes and multiple causes are common. | A-20 | Confirmed | | L1 Q1.20, L3 Q3.27, Q3.34 | 2026-11-19 |
+| R-20 | **Restore first, fix properly later:** bring users back (rollback, config revert, flag off, restart, capacity, failover), then write, test and deploy the real fix. | Users shouldn't wait while the fix is written. | R-2 | Confirmed | | L3 Q3.8, Q3.13 | 2026-11-19 |
+| R-21 | A **hand-off** passes all the data (every step, what didn't work, why it stopped) and the current state; responsibility moves only when the next person **explicitly accepts** it. | The next engineer shouldn't repeat the same steps, and the incident must never sit with nobody. | — | Confirmed | | L3 Q3.16 | 2026-11-19 |
+| R-22 | **If monitoring goes down mid-incident:** continue on the saved snapshot and other sources at lower confidence, tell the humans, retry and wait only within the time limit and priority, otherwise hand off; recovery is "can't tell" until it's back. | Losing one source mustn't stop or fake the investigation. | D-33 | Confirmed | | L3 Q3.36 | 2026-11-19 |
+| R-23 | **Stop and escalate** when: all sources are checked with no supported cause; causes are tied; contradicting evidence can't be explained; crucial information is missing and the human can't give it; the time or budget limit is hit; or severity is high with ongoing impact. No change is proposed. | Extends R-8 with exact conditions. | R-8, R-14, R-16 | Confirmed | | L3 Q3.37 | 2026-11-19 |
 
 ## Decisions
 
@@ -66,6 +71,14 @@ One log for the whole project. It records every **requirement**, **decision** an
 | D-24 | **Approval rules:** whether high-risk changes need two approvers. | Depends on the organisation's existing change rules. | — | Open | The organisation's approval rules are known. | L1 Q1.11 | 2026-11-18 |
 | D-25 | **Specific tools** (database, deployment and monitoring tools, model provider). | Layer 2 sets constraints first; tools are chosen later. | — | Open | Chosen in later layers. | L2 Q2.21 | 2026-11-18 |
 | D-26 | **The evidence retention period.** | Needed for D-17. | — | Open | Decided in a later layer. | L2 Artifact 2 | 2026-11-18 |
+| D-27 | **Declaring an incident:** real users or money are hurt, it needs action, and it won't fix itself; decided by user impact, not by who caused it. **Severity** is measured by impact (error rate and trend, users affected, which endpoints, duration, business numbers), not by resource metrics. | Outside causes and small but critical groups still hurt users. | — | Confirmed | | L3 Q3.9, Q3.11, Q3.22 | 2026-11-19 |
+| D-28 | **The incident lifecycle has 11 named stages** (Detected, Triaged, Notified, Investigating, Diagnosed, Fix testing, Awaiting approval, Mitigating, Verifying, Resolved, Closed), plus Escalated / Handed off; each incident stores its current stage and the history of every stage change. | Names the full chain from Artifact 1 so it can be tracked. | — | Confirmed | | L3 Q3.15 | 2026-11-19 |
+| D-29 | **The incident record has two parts:** about the error, and about the steps taken, with the 5 W's and 1 H for every step. | Extends R-11; other engineers can follow and reuse it. | — | Confirmed | | L3 Q3.15, Q3.17 | 2026-11-19 |
+| D-30 | **Every tool is reached through a read-only connector** that translates its data into one common format (alert, log, metric, trace, deployment, error event). | The platform needs results, not internals; changing a tool changes only its connector. | D-5 | Confirmed | | L3 Q3.32 | 2026-11-19 |
+| D-31 | An external **error-tracking platform** is read through its notifications (webhooks) and API, reusing its grouping. | No delay, no duplicated work. | — | Provisional | It's known whether the organisation uses one, and which. | L3 Q3.31 | 2026-11-19 |
+| D-32 | **OpenTelemetry and W3C Trace Context** are the expected telemetry standards. This names open standards; it doesn't choose a tool (D-25). | Every service records traces in the same shape. | A-16 | Provisional | The organisation's telemetry is listed. | L3 Q3.30 | 2026-11-19 |
+| D-33 | **The exact wait limit when monitoring is down.** | Needed for R-22; follows the investigation time limit. | D-22 | Open | D-22 is set. | L3 Q3.36 | 2026-11-19 |
+| D-34 | **The three modelled incidents** in Artifact 3 (A: configuration regression, B: code regression, C: insufficient evidence) are the reference cases for later layers. | One shared set of incidents keeps every artifact consistent. | — | Confirmed | | L3 Artifact 3 | 2026-11-19 |
 
 ## Assumptions
 
@@ -86,3 +99,8 @@ One log for the whole project. It records every **requirement**, **decision** an
 | A-13 | Some usable AI model is available at acceptable cost and speed, and the data is allowed to reach it. | If not, the whole model setup changes (custom model, own GPUs). | — | Provisional | The provider is tested on the fixtures and the data policy is confirmed. | L2 Q2.22 | 2026-11-18 |
 | A-14 | A sandbox copy of an application can be made. | Testing fixes depends on it. | — | Provisional | A sandbox copy of the reference application is built. | L2 Q2.22 | 2026-11-18 |
 | A-15 | A human is available to approve. | Every production change depends on it. | — | Provisional | The ownership and on-call record is confirmed. | L2 Q2.22 | 2026-11-18 |
+| A-16 | The application writes structured logs with a request ID or trace ID. | Joining evidence for a request depends on it. | — | Provisional | Sample logs from the reference application are checked. | L3 Q3.17 | 2026-11-19 |
+| A-17 | Deployment records include the config diff with old and new values. | Incident A can only be linked through it. | A-7 | Provisional | Access to the deployment and config history is set up. | L3 Q3.26 | 2026-11-19 |
+| A-18 | The monitoring exposes request counts, error counts and latency per endpoint. | Severity and frequency depend on it. | — | Provisional | The monitoring's available metrics are listed. | L3 Q3.18, Q3.21 | 2026-11-19 |
+| A-19 | Past incident records include the confirmed cause. | Ranking causes by history depends on it. | A-1 | Provisional | Past incident records are sampled and checked. | L3 Q3.12, Q3.34 | 2026-11-19 |
+| A-20 | A sandbox can run any mix of old and new code and config. | Telling config from code, and confirming a cause, depend on it. | A-14 | Provisional | A sandbox copy of the reference application runs both combinations. | L3 Q3.7, Q3.8 | 2026-11-19 |
