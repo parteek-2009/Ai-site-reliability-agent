@@ -2,7 +2,7 @@
 
 This file is for Claude (or anyone) picking up this project after the context resets. It holds the crux: how the work is done, the rules, the mistakes already made (don't repeat them), and where Layer 1 ended.
 
-**Last updated:** 2026-11-19 (after Layer 5 was completed)
+**Last updated:** 2026-11-20 (after Layer 6 was completed)
 
 ---
 
@@ -21,8 +21,8 @@ Prateek is building an **AI Site Reliability Agent** by working through `AI_SRE_
 | 2 | Scope and Constraints | 23 | Scope and Constraints Document (built from A1) ✅ **done** |
 | 3 | SRE Fundamentals | 37 | Incident and Evidence Catalog (A1, A2) ✅ **done** |
 | 4 | Requirements | 34 | Requirements Specification (A1–A3) ✅ **done** |
-| 5 | Threat Modeling | 28 | Threat Model (A3, A4) |
-| 6 | System Architecture | 39 | System Architecture Document (A4, A5) |
+| 5 | Threat Modeling | 28 | Threat Model (A3, A4) ✅ **done** |
+| 6 | System Architecture | 39 | System Architecture Document (A4, A5) ✅ **done** |
 | 7 | Data, APIs and Events | 64 | Data and Interface Specification (A4, A6) |
 | 8 | Workflows and State Machines | 48 | Workflow Specification (A6, A7) |
 | 9 | Agent Architecture | 53 | Agent Design Specification (A3, A7, A8) |
@@ -154,7 +154,7 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
 
 ## 7. Where things stand and what's next
 
-- Layers 1, 2, 3, 4 and 5 are **complete**: `Artifacts/Artifact_1_Product_Requirements_Document.md`, `Artifacts/Artifact_2_Scope_and_Constraints_Document.md`, `Artifacts/Artifact_3_Incident_and_Evidence_Catalog.md`, `Artifacts/Artifact_4_Requirements_Specification.md`, `Artifacts/Artifact_5_Threat_Model.md`, `Question_Answer_Workflow/Layer_1–5/`, and `Decision_Log.md` (R-1…R-54, D-1…D-56, A-1…A-31). Ask Prateek before committing anything; he wants one commit per file with good messages, then push.
+- Layers 1–6 are **complete**: `Artifacts/Artifact_1_Product_Requirements_Document.md`, `Artifacts/Artifact_2_Scope_and_Constraints_Document.md`, `Artifacts/Artifact_3_Incident_and_Evidence_Catalog.md`, `Artifacts/Artifact_4_Requirements_Specification.md`, `Artifacts/Artifact_5_Threat_Model.md`, `Artifacts/Artifact_6_System_Architecture_Document.md`, `Question_Answer_Workflow/Layer_1–6/`, and `Decision_Log.md` (R-1…R-60, D-1…D-68, A-1…A-34). Ask Prateek before committing anything; he wants one commit per file with good messages, then push.
 - **Layer 2 key decisions:** v1 = one organisation, Python only, one environment, CLI + HTTP API only, one program (no microservices, no Kubernetes), an existing general model (no custom model, no own GPUs), sanitized synthetic fixtures first, primary + backup provider (always switch to the backup first), hard budget with warnings and a hand-off. The project = an imaginary organisation (the reference scenario's company); v1 is proven for one organisation and could become a product later.
 - **Layer 3 key decisions:**
   - **Three modelled incidents** (the reference cases for later layers), all in the reference Python web shop:
@@ -197,4 +197,12 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
   - **3 model attempts = 1 normal call + 2 retries** (main, main with the error fed back, backup).
   - **Identity (D-55):** the organisation's single sign-on with a second factor; no dashboard in v1.
   - **The audit record** is hash-chained; passwords and codes are never stored.
-- **Next:** Layer 6, System Architecture (39 questions, built from Artifacts 4 and 5; Parts A and B must be complete before any technology is named in Part C). Give Prateek the questions only; explain meanings when asked, without answering. Wait for `Transcripts/Layer_6.md`, then follow section 3. Present the review in chat first, then write 04 only after he approves; never add his notes or extra intro text into 04.
+- **Layer 6 key decisions:**
+  - **The work leaves the request:** the API answers with an incident ID within seconds; a background worker does the actual investigation (R-55, R-56).
+  - **Modular monolith (D-57):** one codebase, folders `api` / `worker` / `shared`, separate entry points for the **API, worker and executor** processes; the executor is apart because it holds production credentials. Plus disposable sandbox containers, Temporal, PostgreSQL, an artifact store (object storage), Prometheus + Grafana.
+  - **Components by responsibility (D-58), CO-1…CO-18:** incident receiver, incident record store, investigation orchestrator, model gateway, knowledge retriever, evidence collector, connectors, masking layer, root cause finder, **diagnosis reviewer** (before any fix), fix writer, sandbox test runner + verifier, approval service, production executor (trusted dispatcher), recovery verifier, artifact store, platform health monitor (R-44 bands), notifier.
+  - **ADR-1…ADR-14:** FastAPI + Pydantic, PostgreSQL + SQLAlchemy + Alembic, Temporal (implements R-38 checkpoints), BM25, hardened disposable container, OpenTelemetry + Prometheus + Grafana (internal only, D-8 holds), Docker Compose, uv.
+  - **Model providers (D-62):** Anthropic primary, OpenAI backup; **both have a large model for big reasoning tasks and a smaller, cheaper model for small tasks; on failure each task goes to the same-size OpenAI model**; an adapter per provider in the gateway. **Tinker rejected** for v1 (fine-tuning, D-11).
+  - **Large files** go to object storage with a link + hash in PostgreSQL (R-59). **No path from the sandbox to the executor** (R-60).
+  - **Open:** hosting, object storage, data policy for both providers, exact models per size, stronger sandbox runtime, whether Temporal gets its own database server (a shared PostgreSQL outage pauses workflows).
+- **Next:** Layer 7, Data, APIs and Events (64 questions, built from Artifacts 4 and 6). Give Prateek the questions only; explain meanings when asked, without answering. Wait for `Transcripts/Layer_7.md`, then follow section 3. Present the review in chat first, then write 04 only after he approves; never add his notes or extra intro text into 04.
