@@ -2,7 +2,7 @@
 
 This file is for Claude (or anyone) picking up this project after the context resets. It holds the crux: how the work is done, the rules, the mistakes already made (don't repeat them), and where Layer 1 ended.
 
-**Last updated:** 2026-11-20 (after Layer 7 was completed)
+**Last updated:** 2026-11-20 (after Layer 8 was completed)
 
 ---
 
@@ -24,7 +24,7 @@ Prateek is building an **AI Site Reliability Agent** by working through `AI_SRE_
 | 5 | Threat Modeling | 28 | Threat Model (A3, A4) ✅ **done** |
 | 6 | System Architecture | 39 | System Architecture Document (A4, A5) ✅ **done** |
 | 7 | Data, APIs and Events | 64 | Data and Interface Specification (A4, A6) ✅ **done** |
-| 8 | Workflows and State Machines | 48 | Workflow Specification (A6, A7) |
+| 8 | Workflows and State Machines | 48 | Workflow Specification (A6, A7) ✅ **done** |
 | 9 | Agent Architecture | 53 | Agent Design Specification (A3, A7, A8) |
 | 10 | Inference and Retrieval | 64 | Inference and Retrieval Spec (A2, A9) |
 | 11 | Safe Remediation | 92 | Safe Remediation Specification (A5, A8, A9) |
@@ -123,6 +123,8 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
 | The PRD got overwritten by an old copy (an editor tab or OneDrive saved the stale version at 16:03), and Claude didn't notice | After writing, check on disk (grep for new and old content, look at the timestamp). Ask Prateek to close open editor tabs of files before Claude rewrites them. |
 | Updated one file but not the others that contain the same content | After any change, update 04, 05 and the artifact together, then grep all three. |
 | Wrote "Quality can even improve" | Prateek wants confident wording: "Quality will improve." |
+| Built Artifact 7 without reading the worksheet's ARTIFACT 7 page, and put SQL, Python and JSON code in it | Read the worksheet's ARTIFACT N page (required sections and acceptance checks) before building. **No code in artifacts**: plain tables and Mermaid diagrams only. |
+| After the context was summarised (Layer 8), the chat review drifted: emoji marks, and the questions not written out | Keep the review format: the full question text first, then his answer, then the recommended answer, with a plain **Flag** line. No emojis. |
 
 ---
 
@@ -154,7 +156,7 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
 
 ## 7. Where things stand and what's next
 
-- Layers 1–7 are **complete**: `Artifacts/Artifact_1_Product_Requirements_Document.md`, `Artifacts/Artifact_2_Scope_and_Constraints_Document.md`, `Artifacts/Artifact_3_Incident_and_Evidence_Catalog.md`, `Artifacts/Artifact_4_Requirements_Specification.md`, `Artifacts/Artifact_5_Threat_Model.md`, `Artifacts/Artifact_6_System_Architecture_Document.md`, `Artifacts/Artifact_7_Data_and_Interface_Specification.md`, `Question_Answer_Workflow/Layer_1–7/`, and `Decision_Log.md` (R-1…R-71, D-1…D-80, A-1…A-37). Ask Prateek before committing anything; he wants one commit per file with good messages, then push.
+- Layers 1–8 are **complete**: `Artifacts/Artifact_1_Product_Requirements_Document.md`, `Artifacts/Artifact_2_Scope_and_Constraints_Document.md`, `Artifacts/Artifact_3_Incident_and_Evidence_Catalog.md`, `Artifacts/Artifact_4_Requirements_Specification.md`, `Artifacts/Artifact_5_Threat_Model.md`, `Artifacts/Artifact_6_System_Architecture_Document.md`, `Artifacts/Artifact_7_Data_and_Interface_Specification.md`, `Artifacts/Artifact_8_Workflow_Specification.md`, `Question_Answer_Workflow/Layer_1–8/`, and `Decision_Log.md` (R-1…R-80, D-1…D-82, A-1…A-39). Ask Prateek before committing anything; he wants one commit per file with good messages, then push.
 - **Layer 2 key decisions:** v1 = one organisation, Python only, one environment, CLI + HTTP API only, one program (no microservices, no Kubernetes), an existing general model (no custom model, no own GPUs), sanitized synthetic fixtures first, primary + backup provider (always switch to the backup first), hard budget with warnings and a hand-off. The project = an imaginary organisation (the reference scenario's company); v1 is proven for one organisation and could become a product later.
 - **Layer 3 key decisions:**
   - **Three modelled incidents** (the reference cases for later layers), all in the reference Python web shop:
@@ -207,11 +209,20 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
   - **Open:** hosting, object storage, data policy for both providers, exact models per size, stronger sandbox runtime, whether Temporal gets its own database server (a shared PostgreSQL outage pauses workflows).
 - **Layer 7 key decisions:**
   - **Identity (R-61):** a UUID (v7) master ID given by the API on acceptance; every record has its own ID and links to it; the incident points to a services catalog; workflow ID `incident-<id>`.
-  - **17 PostgreSQL tables (D-69)**, written as SQL in Artifact 7 section 7.2. **Append-only (R-63)** except the incident's current-state fields, an action's status, outbox status and reservation status; every change is also an event.
+  - **17 PostgreSQL tables (D-69)**, written as plain tables in Artifact 7 section 7.2. **Append-only (R-63)** except the incident's current-state fields, an action's status, outbox status and reservation status; every change is also an event.
   - **Concurrency (R-64):** only the workflow changes the stage; a version column; parallel steps write their own rows. **Duplicates (R-65):** unique (source, alert ID), a partial unique index on the active fingerprint, the idempotency key.
   - **API (D-72):** `/v1/` endpoints for intake (202), state, events, stream, patches, artifacts, approve, reject, pause, resume, cancel; `/livez`, `/readyz`, `/metrics`. RFC 9457 errors (R-71); roles (D-74); `/v2/` beside `/v1/` (D-75); opaque artifact IDs, never paths (R-70).
   - **Events (D-76, R-68):** CloudEvents envelope, a UUID per event, a per-incident sequence number, hash-chained, summary/full detail levels; the public timeline never comes from Temporal's history (R-69). **SSE** with `Last-Event-ID` replay; the CLI follows it in v1 (D-77).
   - **Outbox (R-66):** incident + outbox row in one transaction; dispatcher with `SKIP LOCKED`; reconciliation sweep; the workflow's first step checks the record exists. **Idempotency keys (R-67)** with a request hash, `422` on a different payload. **Kafka** only with high volume or many independent consumers (D-79).
   - **Q7.57 – Q7.63** were answered aloud but not recorded, so Claude's answers were used; Q7.56 and Q7.64 were not known / not answered.
   - **Open:** monitoring tools' fields, real event volume, retention periods, login groups to roles, signed links, the dispatcher's retry limit.
-- **Next:** Layer 8, Workflows and State Machines (48 questions, built from Artifacts 6 and 7). Give Prateek the questions only; explain meanings when asked, without answering. Wait for `Transcripts/Layer_8.md`, then follow section 3. Present the review in chat first, then write 04 only after he approves; never add his notes or extra intro text into 04.
+- **Layer 8 key decisions:**
+  - **One incident workflow per incident (R-72):** `incident-<id>`, started by the outbox dispatcher; the workflow only coordinates and is the only writer of the stage; every outside call is an activity. **Task queues (R-73):** `investigation`, `sandbox`, `executor` (executor only on the executor process).
+  - **States (R-74):** incident states stay high level (the 11 stages plus Escalated / Handed off, starting at Detected); each action has its own states, including **expired** and **unknown**; a deterministic state checker with an allowed-moves table.
+  - **Testing to review (R-75):** required tests block; advisory checks may fail with a warning; Prateek's exceptional case (a test that can't pass in any possible way, no alternative) may reach review, clearly explained.
+  - **Approval wait (R-76):** durable timer and signal; an expiry is recorded, re-checked and asked again one level higher, never deleted.
+  - **Unknown outcomes (R-77):** never repeated blindly; reconcile by asking the pipeline (key or run ID), the deployed version and the target. **One retry owner (R-78):** the activity's policy; SDK retries off.
+  - **Replay (R-79):** deterministic workflow code, worker versioning or version markers, replay tests before deploys. **Cancellation (R-80):** Handed off before Mitigating; during a write the human chooses, never shown as reversed.
+  - **Activity limits (D-81)** provisional; **delivery guarantees (D-82):** at-least-once plus idempotency, never at-most-once for actions.
+  - **Open:** whether the pipeline can be queried by key, measured activity limits, advisory checks per service, Temporal SDK versioning.
+- **Next:** Layer 9, Agent Architecture (53 questions, built from Artifacts 3, 7 and 8). Give Prateek the questions only; explain meanings when asked, without answering. Wait for `Transcripts/Layer_9.md`, then follow section 3. Present the review in chat first, then write 04 only after he approves; never add his notes or extra intro text into 04. Read the worksheet's ARTIFACT 9 page before building the artifact.
