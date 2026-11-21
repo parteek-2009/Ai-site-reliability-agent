@@ -2,7 +2,7 @@
 
 This file is for Claude (or anyone) picking up this project after the context resets. It holds the crux: how the work is done, the rules, the mistakes already made (don't repeat them), and where Layer 1 ended.
 
-**Last updated:** 2026-11-20 (after Layer 8 was completed)
+**Last updated:** 2026-11-21 (after Layer 9 was completed)
 
 ---
 
@@ -25,7 +25,7 @@ Prateek is building an **AI Site Reliability Agent** by working through `AI_SRE_
 | 6 | System Architecture | 39 | System Architecture Document (A4, A5) ✅ **done** |
 | 7 | Data, APIs and Events | 64 | Data and Interface Specification (A4, A6) ✅ **done** |
 | 8 | Workflows and State Machines | 48 | Workflow Specification (A6, A7) ✅ **done** |
-| 9 | Agent Architecture | 53 | Agent Design Specification (A3, A7, A8) |
+| 9 | Agent Architecture | 53 | Agent Design Specification (A3, A7, A8) ✅ **done** |
 | 10 | Inference and Retrieval | 64 | Inference and Retrieval Spec (A2, A9) |
 | 11 | Safe Remediation | 92 | Safe Remediation Specification (A5, A8, A9) |
 | 12 | Reliability and Evaluation | 83 | Reliability and Evaluation Spec (A3, A4, A10, A11) |
@@ -125,6 +125,8 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
 | Wrote "Quality can even improve" | Prateek wants confident wording: "Quality will improve." |
 | Built Artifact 7 without reading the worksheet's ARTIFACT 7 page, and put SQL, Python and JSON code in it | Read the worksheet's ARTIFACT N page (required sections and acceptance checks) before building. **No code in artifacts**: plain tables and Mermaid diagrams only. |
 | After the context was summarised (Layer 8), the chat review drifted: emoji marks, and the questions not written out | Keep the review format: the full question text first, then his answer, then the recommended answer, with a plain **Flag** line. No emojis. |
+| Wrote "chatbot" for the model while polishing his answers (Layer 9) | Write LLM or SLM, never chatbot. |
+| Cited a wrong Decision Log row in the chat review (D-44 for budget caps; it's the restore target) | Check every cited ID against `Decision_Log.md` before writing files. |
 
 ---
 
@@ -156,7 +158,7 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
 
 ## 7. Where things stand and what's next
 
-- Layers 1–8 are **complete**: `Artifacts/Artifact_1_Product_Requirements_Document.md`, `Artifacts/Artifact_2_Scope_and_Constraints_Document.md`, `Artifacts/Artifact_3_Incident_and_Evidence_Catalog.md`, `Artifacts/Artifact_4_Requirements_Specification.md`, `Artifacts/Artifact_5_Threat_Model.md`, `Artifacts/Artifact_6_System_Architecture_Document.md`, `Artifacts/Artifact_7_Data_and_Interface_Specification.md`, `Artifacts/Artifact_8_Workflow_Specification.md`, `Question_Answer_Workflow/Layer_1–8/`, and `Decision_Log.md` (R-1…R-80, D-1…D-82, A-1…A-39). Ask Prateek before committing anything; he wants one commit per file with good messages, then push.
+- Layers 1–9 are **complete**: `Artifacts/Artifact_1_Product_Requirements_Document.md`, `Artifacts/Artifact_2_Scope_and_Constraints_Document.md`, `Artifacts/Artifact_3_Incident_and_Evidence_Catalog.md`, `Artifacts/Artifact_4_Requirements_Specification.md`, `Artifacts/Artifact_5_Threat_Model.md`, `Artifacts/Artifact_6_System_Architecture_Document.md`, `Artifacts/Artifact_7_Data_and_Interface_Specification.md`, `Artifacts/Artifact_8_Workflow_Specification.md`, `Artifacts/Artifact_9_Agent_Design_Specification.md`, `Question_Answer_Workflow/Layer_1–9/`, and `Decision_Log.md` (R-1…R-91, D-1…D-86, A-1…A-41). Ask Prateek before committing anything; he wants one commit per file with good messages, then push.
 - **Layer 2 key decisions:** v1 = one organisation, Python only, one environment, CLI + HTTP API only, one program (no microservices, no Kubernetes), an existing general model (no custom model, no own GPUs), sanitized synthetic fixtures first, primary + backup provider (always switch to the backup first), hard budget with warnings and a hand-off. The project = an imaginary organisation (the reference scenario's company); v1 is proven for one organisation and could become a product later.
 - **Layer 3 key decisions:**
   - **Three modelled incidents** (the reference cases for later layers), all in the reference Python web shop:
@@ -225,4 +227,16 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
   - **Replay (R-79):** deterministic workflow code, worker versioning or version markers, replay tests before deploys. **Cancellation (R-80):** Handed off before Mitigating; during a write the human chooses, never shown as reversed.
   - **Activity limits (D-81)** provisional; **delivery guarantees (D-82):** at-least-once plus idempotency, never at-most-once for actions.
   - **Open:** whether the pipeline can be queried by key, measured activity limits, advisory checks per service, Temporal SDK versioning.
-- **Next:** Layer 9, Agent Architecture (53 questions, built from Artifacts 3, 7 and 8). Give Prateek the questions only; explain meanings when asked, without answering. Wait for `Transcripts/Layer_9.md`, then follow section 3. Present the review in chat first, then write 04 only after he approves; never add his notes or extra intro text into 04. Read the worksheet's ARTIFACT 9 page before building the artifact.
+- **Layer 9 key decisions:**
+  - **Instructor and doer (R-81):** the LLM plans, proposes and requests tools; the harness performs. The **coordinator**, deterministic code inside the workflow, controls the cycle (information gain per cost, Bayes update, threshold, stopping). Skills: evidence collection, hypothesis generation, diagnosis, patch writing, critic, instruction labeller; each a skill file with deterministic steps, structured output and very detailed instructions; contracts also checked by code. Approval, policy and writes stay outside the agent.
+  - **Tool registry (R-82):** allowlist; classes read / sandbox / write (write only the executor); each tool checks its own parameters; scope and caps enforced by code; credentials only in connectors, scoped to the incident; a tool-call ledger stops repeats.
+  - **Hypotheses (R-83):** mutually exclusive, with Prateek's **"other rare causes"** box (own state above about 2–3%, below about 1% combined, D-83) plus "unknown / new cause".
+  - **Evidence (R-84):** three times (happened, range queried, collected), source link, content hash re-checked before use; fake or foreign evidence IDs removed by code.
+  - **Missing evidence (R-85):** never escalated blindly: noted, skipped, asked of the human at the end, escalated if still uncertain.
+  - **Critic (R-86):** separate, no power; accept / revise / escalate; can request evidence; a human can ask for evidence after the threshold (probabilities only); invalid response fails closed.
+  - **Near-threshold exception (R-87, Prateek's):** within 1–2% (D-84) with no evidence left, ask the human and move to testing.
+  - **Revision and stop (R-88):** at most 2 revisions (D-85), no-improvement rule, budget extension by priority with D-48 timers.
+  - **Model agreement isn't ground truth (R-89)** — Prateek's fight example is in Artifact 9 section 9.8. **Instruction detector (R-90):** scanner, then a small model with no power; labelled, never cut out.
+  - **Evaluation (R-91):** calibration (threshold plus n), accuracy top-1/top-3, coverage, unsupported claims ratio, unnecessary and missed escalations, critic catches and false rejections, efficiency per class.
+  - **Open:** real hypothesis cut-offs, near-threshold margin, revision cap, retrieval caps per priority (D-86), metric targets.
+- **Next:** Layer 10, Inference and Retrieval (64 questions, built from Artifacts 2 and 9). Give Prateek the questions only; explain meanings when asked, without answering. Wait for `Transcripts/Layer_10.md`, then follow section 3. Present the review in chat first, then write 04 only after he approves; never add his notes or extra intro text into 04. Read the worksheet's ARTIFACT 10 page before building the artifact.
