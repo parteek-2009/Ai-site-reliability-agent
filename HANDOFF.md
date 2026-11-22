@@ -2,7 +2,7 @@
 
 This file is for Claude (or anyone) picking up this project after the context resets. It holds the crux: how the work is done, the rules, the mistakes already made (don't repeat them), and where Layer 1 ended.
 
-**Last updated:** 2026-11-21 (after Layer 9 was completed)
+**Last updated:** 2026-11-22 (after Layer 10 was completed)
 
 ---
 
@@ -26,7 +26,7 @@ Prateek is building an **AI Site Reliability Agent** by working through `AI_SRE_
 | 7 | Data, APIs and Events | 64 | Data and Interface Specification (A4, A6) ✅ **done** |
 | 8 | Workflows and State Machines | 48 | Workflow Specification (A6, A7) ✅ **done** |
 | 9 | Agent Architecture | 53 | Agent Design Specification (A3, A7, A8) ✅ **done** |
-| 10 | Inference and Retrieval | 64 | Inference and Retrieval Spec (A2, A9) |
+| 10 | Inference and Retrieval | 64 | Inference and Retrieval Spec (A2, A9) ✅ **done** |
 | 11 | Safe Remediation | 92 | Safe Remediation Specification (A5, A8, A9) |
 | 12 | Reliability and Evaluation | 83 | Reliability and Evaluation Spec (A3, A4, A10, A11) |
 | 13 | Implementation Planning | 58 | Complete Implementation Plan (A1–A12) |
@@ -158,7 +158,7 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
 
 ## 7. Where things stand and what's next
 
-- Layers 1–9 are **complete**: `Artifacts/Artifact_1_Product_Requirements_Document.md`, `Artifacts/Artifact_2_Scope_and_Constraints_Document.md`, `Artifacts/Artifact_3_Incident_and_Evidence_Catalog.md`, `Artifacts/Artifact_4_Requirements_Specification.md`, `Artifacts/Artifact_5_Threat_Model.md`, `Artifacts/Artifact_6_System_Architecture_Document.md`, `Artifacts/Artifact_7_Data_and_Interface_Specification.md`, `Artifacts/Artifact_8_Workflow_Specification.md`, `Artifacts/Artifact_9_Agent_Design_Specification.md`, `Question_Answer_Workflow/Layer_1–9/`, and `Decision_Log.md` (R-1…R-91, D-1…D-86, A-1…A-41). Ask Prateek before committing anything; he wants one commit per file with good messages, then push.
+- Layers 1–10 are **complete**: `Artifacts/Artifact_1_Product_Requirements_Document.md`, `Artifacts/Artifact_2_Scope_and_Constraints_Document.md`, `Artifacts/Artifact_3_Incident_and_Evidence_Catalog.md`, `Artifacts/Artifact_4_Requirements_Specification.md`, `Artifacts/Artifact_5_Threat_Model.md`, `Artifacts/Artifact_6_System_Architecture_Document.md`, `Artifacts/Artifact_7_Data_and_Interface_Specification.md`, `Artifacts/Artifact_8_Workflow_Specification.md`, `Artifacts/Artifact_9_Agent_Design_Specification.md`, `Artifacts/Artifact_10_Inference_and_Retrieval_Specification.md`, `Question_Answer_Workflow/Layer_1–10/`, and `Decision_Log.md` (R-1…R-103, D-1…D-94, A-1…A-45). Ask Prateek before committing anything; he wants one commit per file with good messages, then push.
 - **Layer 2 key decisions:** v1 = one organisation, Python only, one environment, CLI + HTTP API only, one program (no microservices, no Kubernetes), an existing general model (no custom model, no own GPUs), sanitized synthetic fixtures first, primary + backup provider (always switch to the backup first), hard budget with warnings and a hand-off. The project = an imaginary organisation (the reference scenario's company); v1 is proven for one organisation and could become a product later.
 - **Layer 3 key decisions:**
   - **Three modelled incidents** (the reference cases for later layers), all in the reference Python web shop:
@@ -239,4 +239,16 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
   - **Model agreement isn't ground truth (R-89)** — Prateek's fight example is in Artifact 9 section 9.8. **Instruction detector (R-90):** scanner, then a small model with no power; labelled, never cut out.
   - **Evaluation (R-91):** calibration (threshold plus n), accuracy top-1/top-3, coverage, unsupported claims ratio, unnecessary and missed escalations, critic catches and false rejections, efficiency per class.
   - **Open:** real hypothesis cut-offs, near-threshold margin, revision cap, retrieval caps per priority (D-86), metric targets.
-- **Next:** Layer 10, Inference and Retrieval (64 questions, built from Artifacts 2 and 9). Give Prateek the questions only; explain meanings when asked, without answering. Wait for `Transcripts/Layer_10.md`, then follow section 3. Present the review in chat first, then write 04 only after he approves; never add his notes or extra intro text into 04. Read the worksheet's ARTIFACT 10 page before building the artifact.
+- **Layer 10 key decisions:**
+  - **Gateway (R-92):** the agent sends one ModelRequest to the model gateway; one deterministic adapter per provider (Prateek's "deterministic layer"); ModelResult with the exact model snapshot, typed content blocks, stop reason and usage; ToolProposals checked against the registry; capability matrix routing.
+  - **Completeness (R-93):** stop reason and the stream's final event; malformed output never acted on and never repaired by a model; schema plus meaning checks. **Refusals (D-87):** both approaches recorded, decided later (Prateek's: retry, then the other provider, then change the request; Claude's: no retry, to the human).
+  - **Budget (R-94):** the token is the unit; input, output and cached tokens separately; worst-case reservation before every call, held when usage is unknown; maximum output per purpose set in the API (D-89).
+  - **Concurrency and time (R-95, R-96):** the incident limit still applies with APIs; gateway rate limiter; per-incident parallel call limit (D-88); call timeouts nested inside the deadline, provider delays don't stop the clock.
+  - **Fallback (R-97):** automatic (D-13), turned on only after the second provider passes the fixtures.
+  - **Retrieval (R-98, R-99, R-102):** BM25 over runbooks and past incidents, heading-aware chunks with heading paths, catalog, masking; immutable index revisions, citations with version, span and hash, staleness signals, tombstones, permission filtering; measured with recall@10, precision@10, MRR on a labelled test set.
+  - **Context and versions (R-100, R-101):** deterministic selection first, a small model never silently drops; evidence versus guidance; contradictions side by side; summaries keep evidence IDs and never replace the records; everything needed to reproduce a diagnosis is kept.
+  - **Prateek's ideas:** incident memory as hints, never evidence (R-103); the open-source small-model experiment (D-90); optional runbook drafts reviewed by a human (D-91); the two-children example for fine-tuning (Artifact 10 section 10.4); **research after all the layers** (D-93, in Artifact 10).
+  - **Later versions are kept apart:** semantic, hybrid and semantic-chunking retrieval (D-92), open-source small models, Tinker and fine-tuning, own GPUs and runbook drafts sit in Artifact 10's "Later versions (not v1)" section with the condition for each. Keep doing this in later artifacts: never mix later-version or optional items into the v1 sections.
+  - **Open:** refusal handling, parallel call limits, maximum output per purpose, chunks per search and the staleness period (D-94), index revision retention (D-26).
+- **Next:** Layer 11, Safe Remediation (built from Artifacts 5, 8 and 9). Give Prateek the questions only; explain meanings when asked, without answering. Wait for the transcript, then follow section 3. Present the review in chat first, then write 04 only after he approves; never add his notes or extra intro text into 04. Read the worksheet's ARTIFACT 11 page before building the artifact.
+- **After Layer 13:** the research in D-93 (read every artifact in detail, check every component's value; form the research process first).
