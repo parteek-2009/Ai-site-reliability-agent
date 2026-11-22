@@ -70,7 +70,8 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
    - `Question_Answer_Workflow/Layer_N/03_AI_Answers.md`: Claude's first review, before Prateek's feedback
    - `Question_Answer_Workflow/Layer_N/04_Final_Answers.md`: the agreed answers, with a "Review decisions" table
    - `Question_Answer_Workflow/Layer_N/05_Conversation_Log.md`: the conversation log
-   - `Artifacts/Artifact_N_<Full_Official_Name>.md`: the layer's artifact. **Naming rule:** use the worksheet's full official artifact name, words joined by `_`, no short forms. E.g. `Artifact_1_Product_Requirements_Document.md`, `Artifact_2_Scope_and_Constraints_Document.md`, `Artifact_3_Incident_and_Evidence_Catalog.md`.
+   - `Artifacts/Artifact_N_<Full_Official_Name>.md`: the layer's artifact. **Naming rule:** use the worksheet's full official artifact name, words joined by `_`, no short forms. E.g. `Artifact_01_Product_Requirements_Document.md`, `Artifact_02_Scope_and_Constraints_Document.md`, `Artifact_03_Incident_and_Evidence_Catalog.md`.
+   - **Numbers are always two digits** (`01`–`13`) in artifact, layer-folder and transcript names, so GitHub lists them in order: `Artifact_11_…`, `Layer_11/`, `Transcripts/Layer_11.md`. Text such as "Layer 11" or "Artifact 11" stays as normal words.
    - **Update `Decision_Log.md`** (repo root, one log for the whole project): add the layer's new requirements (R-), decisions (D-) and assumptions (A-), with rationale, depends on, status, validated when, source and date. Never delete entries; mark changed ones "Changed" and add a new entry. No owner column.
 6. **02 and 03 are history and are never edited later.** When a decision changes, update **04, 05 and the artifact together**, and keep them in sync. After any change, grep all three to confirm.
 
@@ -133,9 +134,9 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
 ## 6. Layer 1: final state and key decisions
 
 **Files:**
-- `Question_Answer_Workflow/Layer_1/01_Questions.md` … `05_Conversation_Log.md`
-- `Artifacts/Artifact_1_Product_Requirements_Document.md`: sections 1.1 Problem statement, 1.2 Target users, 1.3 User journey, 1.4 Core use cases, 1.5 Product boundaries, 1.6 Success definition, 1.7 Explicit non-goals. Reviewed by Prateek, 2026-11-18.
-- `Transcripts/Layer_1.md`: the raw recording of the Layer 1 answers.
+- `Question_Answer_Workflow/Layer_01/01_Questions.md` … `05_Conversation_Log.md`
+- `Artifacts/Artifact_01_Product_Requirements_Document.md`: sections 1.1 Problem statement, 1.2 Target users, 1.3 User journey, 1.4 Core use cases, 1.5 Product boundaries, 1.6 Success definition, 1.7 Explicit non-goals. Reviewed by Prateek, 2026-11-18.
+- `Transcripts/Layer_01.md`: the raw recording of the Layer 1 answers.
 
 **Decisions later layers must stay consistent with:**
 - **The underlying problem:** alerts are noisy, information is scattered, ownership is unclear, failures repeat, and time goes into collecting rather than deciding. At 2 AM tired engineers misdiagnose, which leads to unnecessary fixes and more downtime.
@@ -158,7 +159,7 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
 
 ## 7. Where things stand and what's next
 
-- Layers 1–10 are **complete**: `Artifacts/Artifact_1_Product_Requirements_Document.md`, `Artifacts/Artifact_2_Scope_and_Constraints_Document.md`, `Artifacts/Artifact_3_Incident_and_Evidence_Catalog.md`, `Artifacts/Artifact_4_Requirements_Specification.md`, `Artifacts/Artifact_5_Threat_Model.md`, `Artifacts/Artifact_6_System_Architecture_Document.md`, `Artifacts/Artifact_7_Data_and_Interface_Specification.md`, `Artifacts/Artifact_8_Workflow_Specification.md`, `Artifacts/Artifact_9_Agent_Design_Specification.md`, `Artifacts/Artifact_10_Inference_and_Retrieval_Specification.md`, `Question_Answer_Workflow/Layer_1–10/`, and `Decision_Log.md` (R-1…R-103, D-1…D-94, A-1…A-45). Ask Prateek before committing anything; he wants one commit per file with good messages, then push.
+- Layers 1–10 are **complete**: `Artifacts/Artifact_01_Product_Requirements_Document.md`, `Artifacts/Artifact_02_Scope_and_Constraints_Document.md`, `Artifacts/Artifact_03_Incident_and_Evidence_Catalog.md`, `Artifacts/Artifact_04_Requirements_Specification.md`, `Artifacts/Artifact_05_Threat_Model.md`, `Artifacts/Artifact_06_System_Architecture_Document.md`, `Artifacts/Artifact_07_Data_and_Interface_Specification.md`, `Artifacts/Artifact_08_Workflow_Specification.md`, `Artifacts/Artifact_09_Agent_Design_Specification.md`, `Artifacts/Artifact_10_Inference_and_Retrieval_Specification.md`, `Question_Answer_Workflow/Layer_01–10/`, and `Decision_Log.md` (R-1…R-103, D-1…D-94, A-1…A-45). Ask Prateek before committing anything; he wants one commit per file with good messages, then push.
 - **Layer 2 key decisions:** v1 = one organisation, Python only, one environment, CLI + HTTP API only, one program (no microservices, no Kubernetes), an existing general model (no custom model, no own GPUs), sanitized synthetic fixtures first, primary + backup provider (always switch to the backup first), hard budget with warnings and a hand-off. The project = an imaginary organisation (the reference scenario's company); v1 is proven for one organisation and could become a product later.
 - **Layer 3 key decisions:**
   - **Three modelled incidents** (the reference cases for later layers), all in the reference Python web shop:

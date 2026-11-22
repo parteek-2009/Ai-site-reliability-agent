@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| **Built from** | Artifact 2 — Scope and Constraints Document (`Artifacts/Artifact_2_Scope_and_Constraints_Document.md`), Artifact 9 — Agent Design Specification (`Artifacts/Artifact_9_Agent_Design_Specification.md`) |
+| **Built from** | Artifact 2 — Scope and Constraints Document (`Artifacts/Artifact_02_Scope_and_Constraints_Document.md`), Artifact 9 — Agent Design Specification (`Artifacts/Artifact_09_Agent_Design_Specification.md`) |
 | **Source answers** | `Question_Answer_Workflow/Layer_10/04_Final_Answers.md` |
 | **Conversation log** | `Question_Answer_Workflow/Layer_10/05_Conversation_Log.md` |
 | **Author** | Prateek |
