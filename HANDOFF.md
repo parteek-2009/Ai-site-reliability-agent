@@ -2,7 +2,7 @@
 
 This file is for Claude (or anyone) picking up this project after the context resets. It holds the crux: how the work is done, the rules, the mistakes already made (don't repeat them), and where Layer 1 ended.
 
-**Last updated:** 2026-11-22 (after Layer 10 was completed)
+**Last updated:** 2026-11-24 (after Layer 11 was completed)
 
 ---
 
@@ -27,7 +27,7 @@ Prateek is building an **AI Site Reliability Agent** by working through `AI_SRE_
 | 8 | Workflows and State Machines | 48 | Workflow Specification (A6, A7) ✅ **done** |
 | 9 | Agent Architecture | 53 | Agent Design Specification (A3, A7, A8) ✅ **done** |
 | 10 | Inference and Retrieval | 64 | Inference and Retrieval Spec (A2, A9) ✅ **done** |
-| 11 | Safe Remediation | 92 | Safe Remediation Specification (A5, A8, A9) |
+| 11 | Safe Remediation | 92 | Safe Remediation Specification (A5, A8, A9) ✅ **done** |
 | 12 | Reliability and Evaluation | 83 | Reliability and Evaluation Spec (A3, A4, A10, A11) |
 | 13 | Implementation Planning | 58 | Complete Implementation Plan (A1–A12) |
 
@@ -159,7 +159,7 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
 
 ## 7. Where things stand and what's next
 
-- Layers 1–10 are **complete**: `Artifacts/Artifact_01_Product_Requirements_Document.md`, `Artifacts/Artifact_02_Scope_and_Constraints_Document.md`, `Artifacts/Artifact_03_Incident_and_Evidence_Catalog.md`, `Artifacts/Artifact_04_Requirements_Specification.md`, `Artifacts/Artifact_05_Threat_Model.md`, `Artifacts/Artifact_06_System_Architecture_Document.md`, `Artifacts/Artifact_07_Data_and_Interface_Specification.md`, `Artifacts/Artifact_08_Workflow_Specification.md`, `Artifacts/Artifact_09_Agent_Design_Specification.md`, `Artifacts/Artifact_10_Inference_and_Retrieval_Specification.md`, `Question_Answer_Workflow/Layer_01–10/`, and `Decision_Log.md` (R-1…R-103, D-1…D-94, A-1…A-45). Ask Prateek before committing anything; he wants one commit per file with good messages, then push.
+- Layers 1–11 are **complete**: `Artifacts/Artifact_01_Product_Requirements_Document.md`, `Artifacts/Artifact_02_Scope_and_Constraints_Document.md`, `Artifacts/Artifact_03_Incident_and_Evidence_Catalog.md`, `Artifacts/Artifact_04_Requirements_Specification.md`, `Artifacts/Artifact_05_Threat_Model.md`, `Artifacts/Artifact_06_System_Architecture_Document.md`, `Artifacts/Artifact_07_Data_and_Interface_Specification.md`, `Artifacts/Artifact_08_Workflow_Specification.md`, `Artifacts/Artifact_09_Agent_Design_Specification.md`, `Artifacts/Artifact_10_Inference_and_Retrieval_Specification.md`, `Artifacts/Artifact_11_Safe_Remediation_Specification.md`, `Question_Answer_Workflow/Layer_01–11/`, and `Decision_Log.md` (R-1…R-119, D-1…D-100, A-1…A-49). Ask Prateek before committing anything; he wants one commit per file with good messages, then push.
 - **Layer 2 key decisions:** v1 = one organisation, Python only, one environment, CLI + HTTP API only, one program (no microservices, no Kubernetes), an existing general model (no custom model, no own GPUs), sanitized synthetic fixtures first, primary + backup provider (always switch to the backup first), hard budget with warnings and a hand-off. The project = an imaginary organisation (the reference scenario's company); v1 is proven for one organisation and could become a product later.
 - **Layer 3 key decisions:**
   - **Three modelled incidents** (the reference cases for later layers), all in the reference Python web shop:
@@ -251,5 +251,14 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
   - **Prateek's ideas:** incident memory as hints, never evidence (R-103); the open-source small-model experiment (D-90); optional runbook drafts reviewed by a human (D-91); the two-children example for fine-tuning (Artifact 10 section 10.4); **research after all the layers** (D-93, in Artifact 10).
   - **Later versions are kept apart:** semantic, hybrid and semantic-chunking retrieval (D-92), open-source small models, Tinker and fine-tuning, own GPUs and runbook drafts sit in Artifact 10's "Later versions (not v1)" section with the condition for each. Keep doing this in later artifacts: never mix later-version or optional items into the v1 sections.
   - **Open:** refusal handling, parallel call limits, maximum output per purpose, chunks per search and the staleness period (D-94), index revision retention (D-26).
-- **Next:** Layer 11, Safe Remediation (built from Artifacts 5, 8 and 9). Give Prateek the questions only; explain meanings when asked, without answering. Wait for the transcript, then follow section 3. Present the review in chat first, then write 04 only after he approves; never add his notes or extra intro text into 04. Read the worksheet's ARTIFACT 11 page before building the artifact.
+- **Layer 11 key decisions:**
+  - **Six separate steps, six owners:** the agent proposes, the launcher isolates, the trusted harness tests, a human approves, the dispatcher executes, the verifier verifies; no component both proposes and authorizes.
+  - **Patch (R-104 – R-106):** an append-only patch record with the base commit, structured diff (hunks), a reason per hunk and a SHA-256 fingerprint over diff + base commit + target, recalculated at every step; an editable-file boundary list per service (D-100); 2–3 candidates (R-31); each unique fix gets at most 2 revisions after it fails (D-95, Prateek's note).
+  - **Sandbox (R-107 – R-109):** a hardened disposable container on a separate sandbox host, namespaces, non-root, seccomp, no network, no Docker socket; cgroup limits measured from normal runs (D-96); timeouts from outside; Prateek's copy-of-copy idea is the base image, rebuilt per version; deleted after each run with a cleanup sweep; the platform owns the sandbox config, the model only requests from a fixed menu.
+  - **Tests (R-110, R-111):** the trusted suite is never written by a model and is mounted read-only; reproduction fails before and passes after; a separate test writer (Prateek's idea) writes only the new reproduction test; results only come out, tied to a run ID; candidates run one at a time.
+  - **Approval (R-112, R-113):** the approval binds the fingerprint and the policy version; endpoints take only the action ID and decision; a changed policy is re-checked by code; the approver's authority is re-checked at execution; a rejection wins (two approvers still open, D-24).
+  - **Dispatcher (R-114 – R-116):** no write tools for the model; a fixed set of action types; loads by ID from trusted storage; checks right before execution; compare and stop on a version mismatch; the idempotency key is recorded before the action; a timeout means unknown and goes to reconciliation; no automatic retry while unknown.
+  - **Verification and rollback (R-117 – R-119):** required and advisory predicates in every part of the window; verified, failed, inconclusive by code; a verification window (15 min minimum) decides Resolved, then Prateek's 24–72 h watch period (D-97) before Closed; rollback is its own approved action linked "reverses".
+  - **Later versions:** fix-size classes (D-98) and parallel candidate testing (D-99) are in Artifact 11's "Later versions (not v1)" section.
+- **Next:** Layer 12, Reliability and Evaluation (built from Artifacts 3, 4, 10 and 11). Give Prateek the questions only; explain meanings when asked, without answering. Wait for the transcript, then follow section 3. Present the review in chat first, then write 04 only after he approves; never add his notes or extra intro text into 04. Read the worksheet's ARTIFACT 12 page before building the artifact.
 - **After Layer 13:** the research in D-93 (read every artifact in detail, check every component's value; form the research process first).
