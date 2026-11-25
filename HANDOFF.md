@@ -2,7 +2,7 @@
 
 This file is for Claude (or anyone) picking up this project after the context resets. It holds the crux: how the work is done, the rules, the mistakes already made (don't repeat them), and where Layer 1 ended.
 
-**Last updated:** 2026-11-24 (after Layer 11 was completed)
+**Last updated:** 2026-11-25 (after Layer 12 was completed)
 
 ---
 
@@ -28,7 +28,7 @@ Prateek is building an **AI Site Reliability Agent** by working through `AI_SRE_
 | 9 | Agent Architecture | 53 | Agent Design Specification (A3, A7, A8) ✅ **done** |
 | 10 | Inference and Retrieval | 64 | Inference and Retrieval Spec (A2, A9) ✅ **done** |
 | 11 | Safe Remediation | 92 | Safe Remediation Specification (A5, A8, A9) ✅ **done** |
-| 12 | Reliability and Evaluation | 83 | Reliability and Evaluation Spec (A3, A4, A10, A11) |
+| 12 | Reliability and Evaluation | 83 | Reliability and Evaluation Spec (A3, A4, A10, A11) ✅ **done** |
 | 13 | Implementation Planning | 58 | Complete Implementation Plan (A1–A12) |
 
 The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Worksheet_1.pdf -` (pdftotext is installed).
@@ -159,7 +159,7 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
 
 ## 7. Where things stand and what's next
 
-- Layers 1–11 are **complete**: `Artifacts/Artifact_01_Product_Requirements_Document.md`, `Artifacts/Artifact_02_Scope_and_Constraints_Document.md`, `Artifacts/Artifact_03_Incident_and_Evidence_Catalog.md`, `Artifacts/Artifact_04_Requirements_Specification.md`, `Artifacts/Artifact_05_Threat_Model.md`, `Artifacts/Artifact_06_System_Architecture_Document.md`, `Artifacts/Artifact_07_Data_and_Interface_Specification.md`, `Artifacts/Artifact_08_Workflow_Specification.md`, `Artifacts/Artifact_09_Agent_Design_Specification.md`, `Artifacts/Artifact_10_Inference_and_Retrieval_Specification.md`, `Artifacts/Artifact_11_Safe_Remediation_Specification.md`, `Question_Answer_Workflow/Layer_01–11/`, and `Decision_Log.md` (R-1…R-119, D-1…D-100, A-1…A-49). Ask Prateek before committing anything; he wants one commit per file with good messages, then push.
+- Layers 1–12 are **complete**: `Artifacts/Artifact_01_Product_Requirements_Document.md`, `Artifacts/Artifact_02_Scope_and_Constraints_Document.md`, `Artifacts/Artifact_03_Incident_and_Evidence_Catalog.md`, `Artifacts/Artifact_04_Requirements_Specification.md`, `Artifacts/Artifact_05_Threat_Model.md`, `Artifacts/Artifact_06_System_Architecture_Document.md`, `Artifacts/Artifact_07_Data_and_Interface_Specification.md`, `Artifacts/Artifact_08_Workflow_Specification.md`, `Artifacts/Artifact_09_Agent_Design_Specification.md`, `Artifacts/Artifact_10_Inference_and_Retrieval_Specification.md`, `Artifacts/Artifact_11_Safe_Remediation_Specification.md`, `Artifacts/Artifact_12_Reliability_and_Evaluation_Specification.md`, `Question_Answer_Workflow/Layer_01–12/`, and `Decision_Log.md` (R-1…R-132, D-1…D-106, A-1…A-52). Ask Prateek before committing anything; he wants one commit per file with good messages, then push.
 - **Layer 2 key decisions:** v1 = one organisation, Python only, one environment, CLI + HTTP API only, one program (no microservices, no Kubernetes), an existing general model (no custom model, no own GPUs), sanitized synthetic fixtures first, primary + backup provider (always switch to the backup first), hard budget with warnings and a hand-off. The project = an imaginary organisation (the reference scenario's company); v1 is proven for one organisation and could become a product later.
 - **Layer 3 key decisions:**
   - **Three modelled incidents** (the reference cases for later layers), all in the reference Python web shop:
@@ -260,5 +260,12 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
   - **Dispatcher (R-114 – R-116):** no write tools for the model; a fixed set of action types; loads by ID from trusted storage; checks right before execution; compare and stop on a version mismatch; the idempotency key is recorded before the action; a timeout means unknown and goes to reconciliation; no automatic retry while unknown.
   - **Verification and rollback (R-117 – R-119):** required and advisory predicates in every part of the window; verified, failed, inconclusive by code; a verification window (15 min minimum) decides Resolved, then Prateek's 24–72 h watch period (D-97) before Closed; rollback is its own approved action linked "reverses".
   - **Later versions:** fix-size classes (D-98) and parallel candidate testing (D-99) are in Artifact 11's "Later versions (not v1)" section.
-- **Next:** Layer 12, Reliability and Evaluation (built from Artifacts 3, 4, 10 and 11). Give Prateek the questions only; explain meanings when asked, without answering. Wait for the transcript, then follow section 3. Present the review in chat first, then write 04 only after he approves; never add his notes or extra intro text into 04. Read the worksheet's ARTIFACT 12 page before building the artifact.
+- **Layer 12 key decisions:**
+  - **Self-observability (R-120 – R-123):** the platform's own telemetry is separate from customer telemetry, labelled `system="ai-sre"` on its own dashboard; platform alerts go to the platform owner, never into the AI SRE; a metrics catalog with queue wait and oldest wait, stalls by no progress, model latency split into time to first token and total, provider errors by class, budget exposure, approval backlog, unknown actions and verification failures; OpenTelemetry tracing with W3C trace context through Temporal; Prateek's story view is the timeline; masking before export, IDs only; a bounded telemetry buffer that never blocks.
+  - **Operational reliability (R-124, R-125):** liveness checks the process, readiness the dependencies; a breaker per provider; a concurrency limit with a bounded queue and a busy answer; graceful draining; a failure matrix per dependency; approvals fail closed; a write kill-switch list.
+  - **Backup and recovery (R-126 – R-128):** a quiesced backup at one consistent point that waits for running actions (never redo an action); monthly timed restore drills ending in one full fixture incident; a fenced restore environment; dispatch off until reconciliation, the external target wins; retention per data type (D-101) with holds in code; tombstones with IDs only.
+  - **Evaluation (R-129 – R-131):** a frozen, versioned suite with a structured answer key only the scorer reads, kept out of retrieval and incident memory, with a held-out part; every rate with its denominator and a confidence interval; correct escalations count as success; cost per verified repair = total ÷ verified, "not defined" at 0; absolute safety gates; promotion on measured outcomes, not convincing explanations.
+  - **Experiments (R-132):** the baseline on the frozen suite; a candidate is one versioned bundle; one variable at a time; shadow with no path to production; a canary from P2 to P1 to P0 with stop rules (D-103); rollback is a pointer switch.
+  - **Later versions:** the visual incident story page (D-105) and separate provider billing (D-106) are in Artifact 12's "Later versions (not v1)" section.
+- **Next:** Layer 13, Implementation Planning (built from Artifacts 1–12, 58 questions). Give Prateek the questions only; explain meanings when asked, without answering. Wait for the transcript, then follow section 3. Present the review in chat first, then write 04 only after he approves; never add his notes or extra intro text into 04. Read the worksheet's ARTIFACT 13 page before building the artifact.
 - **After Layer 13:** the research in D-93 (read every artifact in detail, check every component's value; form the research process first).
