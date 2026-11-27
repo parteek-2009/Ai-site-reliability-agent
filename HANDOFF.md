@@ -2,7 +2,7 @@
 
 This file is for Claude (or anyone) picking up this project after the context resets. It holds the crux: how the work is done, the rules, the mistakes already made (don't repeat them), and where Layer 1 ended.
 
-**Last updated:** 2026-11-25 (after Layer 12 was completed)
+**Last updated:** 2026-11-28 (after Layer 13 was completed; all 13 layers done)
 
 ---
 
@@ -29,7 +29,7 @@ Prateek is building an **AI Site Reliability Agent** by working through `AI_SRE_
 | 10 | Inference and Retrieval | 64 | Inference and Retrieval Spec (A2, A9) ✅ **done** |
 | 11 | Safe Remediation | 92 | Safe Remediation Specification (A5, A8, A9) ✅ **done** |
 | 12 | Reliability and Evaluation | 83 | Reliability and Evaluation Spec (A3, A4, A10, A11) ✅ **done** |
-| 13 | Implementation Planning | 58 | Complete Implementation Plan (A1–A12) |
+| 13 | Implementation Planning | 58 | Complete Implementation Plan (A1–A12) ✅ **done** |
 
 The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Worksheet_1.pdf -` (pdftotext is installed).
 
@@ -159,7 +159,7 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
 
 ## 7. Where things stand and what's next
 
-- Layers 1–12 are **complete**: `Artifacts/Artifact_01_Product_Requirements_Document.md`, `Artifacts/Artifact_02_Scope_and_Constraints_Document.md`, `Artifacts/Artifact_03_Incident_and_Evidence_Catalog.md`, `Artifacts/Artifact_04_Requirements_Specification.md`, `Artifacts/Artifact_05_Threat_Model.md`, `Artifacts/Artifact_06_System_Architecture_Document.md`, `Artifacts/Artifact_07_Data_and_Interface_Specification.md`, `Artifacts/Artifact_08_Workflow_Specification.md`, `Artifacts/Artifact_09_Agent_Design_Specification.md`, `Artifacts/Artifact_10_Inference_and_Retrieval_Specification.md`, `Artifacts/Artifact_11_Safe_Remediation_Specification.md`, `Artifacts/Artifact_12_Reliability_and_Evaluation_Specification.md`, `Question_Answer_Workflow/Layer_01–12/`, and `Decision_Log.md` (R-1…R-132, D-1…D-106, A-1…A-52). Ask Prateek before committing anything; he wants one commit per file with good messages, then push.
+- Layers 1–13 are **complete**: `Artifacts/Artifact_01_Product_Requirements_Document.md`, `Artifacts/Artifact_02_Scope_and_Constraints_Document.md`, `Artifacts/Artifact_03_Incident_and_Evidence_Catalog.md`, `Artifacts/Artifact_04_Requirements_Specification.md`, `Artifacts/Artifact_05_Threat_Model.md`, `Artifacts/Artifact_06_System_Architecture_Document.md`, `Artifacts/Artifact_07_Data_and_Interface_Specification.md`, `Artifacts/Artifact_08_Workflow_Specification.md`, `Artifacts/Artifact_09_Agent_Design_Specification.md`, `Artifacts/Artifact_10_Inference_and_Retrieval_Specification.md`, `Artifacts/Artifact_11_Safe_Remediation_Specification.md`, `Artifacts/Artifact_12_Reliability_and_Evaluation_Specification.md`, `Artifacts/Artifact_13_Complete_Implementation_Plan.md`, `Question_Answer_Workflow/Layer_01–13/`, and `Decision_Log.md` (R-1…R-141, D-1…D-112, A-1…A-60). Ask Prateek before committing anything; he wants one commit per file with good messages, then push.
 - **Layer 2 key decisions:** v1 = one organisation, Python only, one environment, CLI + HTTP API only, one program (no microservices, no Kubernetes), an existing general model (no custom model, no own GPUs), sanitized synthetic fixtures first, primary + backup provider (always switch to the backup first), hard budget with warnings and a hand-off. The project = an imaginary organisation (the reference scenario's company); v1 is proven for one organisation and could become a product later.
 - **Layer 3 key decisions:**
   - **Three modelled incidents** (the reference cases for later layers), all in the reference Python web shop:
@@ -267,5 +267,13 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
   - **Evaluation (R-129 – R-131):** a frozen, versioned suite with a structured answer key only the scorer reads, kept out of retrieval and incident memory, with a held-out part; every rate with its denominator and a confidence interval; correct escalations count as success; cost per verified repair = total ÷ verified, "not defined" at 0; absolute safety gates; promotion on measured outcomes, not convincing explanations.
   - **Experiments (R-132):** the baseline on the frozen suite; a candidate is one versioned bundle; one variable at a time; shadow with no path to production; a canary from P2 to P1 to P0 with stop rules (D-103); rollback is a pointer switch.
   - **Later versions:** the visual incident story page (D-105) and separate provider billing (D-106) are in Artifact 12's "Later versions (not v1)" section.
-- **Next:** Layer 13, Implementation Planning (built from Artifacts 1–12, 58 questions). Give Prateek the questions only; explain meanings when asked, without answering. Wait for the transcript, then follow section 3. Present the review in chat first, then write 04 only after he approves; never add his notes or extra intro text into 04. Read the worksheet's ARTIFACT 13 page before building the artifact.
+- **Layer 13 key decisions:**
+  - **A different review process (Layer 13 only):** one section at a time; per question the original question, framed question and knowns first; then each point of Prateek's answer marked **keep / change / drop** with the reason (practical? does the problem really happen? a simpler option? every stakeholder? would engineers adopt it?) and a merged answer; assumptions and unknowns reclassified (known = a checkable source; unknown = the design continues without it; assumption = the design can't continue without it, "validated at milestone M_, by test or demo _"). The milestone questions use **D-15 plus Incident A** as the v1 reference and flag "Conflict with Artifact 4" without fixing it.
+  - **Repository (R-133, R-134):** one folder per D-58 component, one file per job; `shared/contracts` as Pydantic models; the `workflows` module is the only Temporal client; adapters in `gateway/adapters/`, one provider at a time; skill files in one place; retrieval its own module; the verifier outside the application; `evals/` with answer keys apart; three entry points; config, secrets and production credentials in three tiers with a secrets scan; prompt commits never deleted.
+  - **Toolchain (R-135 – R-137, D-108, D-111):** uv with a frozen `uv.lock`; Docker Compose with pinned images and health checks; one command with fakes for every outside system; CI cheap checks first with merging blocked; Ruff, a type checker (mypy or pyright, open), pytest with markers; paid tests skipped by default; production credentials can't reach a test.
+  - **Testing (R-138):** an exact test per failure case (duplicates, worker crashes, approval replay, tampering, a crash after a write, restore with active investigations, injection, sandbox isolation); seven manual demos (D-112).
+  - **Milestones (D-107, replaces D-50):** M0 Foundation (no AI, the Incident A history fixture), M1 Intake and record (scripted diagnosis stub), M2 Investigation and diagnosis (fake model first, then real providers, retrieval at the end; the code runs the maths, the model reads evidence), M3 the sandbox rollback test that confirms the cause, M4 approval, execution and verification, M5 reliability, production monitoring, baseline and release gates. The suite is frozen at the end of M4.
+  - **Conflicts with Artifact 4 (D-109, open, resolve before M2):** no M0 there; FR-10 every sandbox angle; NFR-7 a P0 pausing a P2; NFR-1 two intake copies.
+  - **Project management (R-139 – R-141):** completion criteria and an evidence pack per milestone; seven absolute release blockers; a review list of safety modules; stop before writing code that crosses a boundary. Experiments moved out of v1 (D-110) are in Artifact 13's "Later versions (not v1)" section.
+- **Next:** all 13 layers are done. When Prateek comes back, first show him the after-all-layers reminder list (his review, story-mode and research to-do list, kept in Claude's memory), ending with his exact closing line. Then the research in D-93.
 - **After Layer 13:** the research in D-93 (read every artifact in detail, check every component's value; form the research process first).
