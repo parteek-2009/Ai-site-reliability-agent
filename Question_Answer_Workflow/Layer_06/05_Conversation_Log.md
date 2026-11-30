@@ -3,7 +3,7 @@
 **Layer:** 6 — System Architecture
 **Artifact supported:** Artifact 6 — System Architecture Document (`Artifacts/Artifact_06_System_Architecture_Document.md`)
 **Built from:** Artifact 4 — Requirements Specification, Artifact 5 — Threat Model
-**Author:** Prateek
+**Author:** Parteek
 **Date:** 2026-11-20
 
 ---
@@ -68,5 +68,5 @@ The worksheet asks for disagreements between Claude and ChatGPT. Since I only us
 
 ---
 
-**Reviewed by:** Prateek
+**Reviewed by:** Parteek
 **Date:** 2026-11-20

@@ -3,7 +3,7 @@
 **Layer:** 7 — Data Architecture, APIs and Event Design
 **Artifact supported:** Artifact 7 — Data and Interface Specification (`Artifacts/Artifact_07_Data_and_Interface_Specification.md`)
 **Built from:** Artifact 4 — Requirements Specification, Artifact 6 — System Architecture Document
-**Author:** Prateek
+**Author:** Parteek
 **Date:** 2026-11-20
 
 ---
@@ -72,5 +72,5 @@ The worksheet asks for disagreements between Claude and ChatGPT. Since I only us
 
 ---
 
-**Reviewed by:** Prateek
+**Reviewed by:** Parteek
 **Date:** 2026-11-20

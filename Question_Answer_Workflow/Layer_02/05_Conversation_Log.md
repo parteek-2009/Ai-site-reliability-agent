@@ -3,7 +3,7 @@
 **Layer:** 2 — Scope and Constraints
 **Artifact supported:** Artifact 2 — Scope and Constraints Document (`Artifacts/Artifact_02_Scope_and_Constraints_Document.md`)
 **Built from:** Artifact 1 — Product Requirements Document
-**Author:** Prateek
+**Author:** Parteek
 **Date:** 2026-11-18
 
 ---
@@ -70,5 +70,5 @@ The worksheet asks for disagreements between Claude and ChatGPT. Since I only us
 
 ---
 
-**Reviewed by:** Prateek
+**Reviewed by:** Parteek
 **Date:** 2026-11-18

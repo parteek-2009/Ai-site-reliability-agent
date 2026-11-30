@@ -4,7 +4,7 @@ Source: `Transcripts/Layer_10.md`.
 
 These are my own answers, before any AI review. The wording is only cleaned up from the spoken transcript. No AI suggestions are added here. I recorded Part A and the start of Part B twice; where my answer changed, both are kept as **First answer** and **Later**. For Part D I asked Claude to explain RAG and chunking (the meaning only, not the answers) before answering Q10.43 onwards.
 
-Author: Prateek.
+Author: Parteek.
 
 **Not answered:** Q10.21 (I skipped from Q10.20 to Q10.22) and Q10.45 (not answered directly). Q10.13 and Q10.14 I found confusing at first and answered only partly. Q10.36 and Q10.46 I was unsure about; for Q10.46 I took a guess.
 

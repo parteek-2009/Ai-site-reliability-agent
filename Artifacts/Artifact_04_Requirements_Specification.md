@@ -9,7 +9,7 @@
 | **Built from** | Artifact 1 — Product Requirements Document (`Artifacts/Artifact_01_Product_Requirements_Document.md`), Artifact 2 — Scope and Constraints Document (`Artifacts/Artifact_02_Scope_and_Constraints_Document.md`), Artifact 3 — Incident and Evidence Catalog (`Artifacts/Artifact_03_Incident_and_Evidence_Catalog.md`) |
 | **Source answers** | `Question_Answer_Workflow/Layer_04/04_Final_Answers.md` |
 | **Conversation log** | `Question_Answer_Workflow/Layer_04/05_Conversation_Log.md` |
-| **Author** | Prateek |
+| **Author** | Parteek |
 | **Agent used** | Claude only (from my past experience, Claude has been better in a lot of things) |
 
 ---
@@ -351,5 +351,5 @@ Only Claude was used (no ChatGPT), so this records where **my original answer an
 
 ---
 
-**Reviewed by:** Prateek
+**Reviewed by:** Parteek
 **Date:** 2026-11-19

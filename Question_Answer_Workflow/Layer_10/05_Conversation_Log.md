@@ -3,7 +3,7 @@
 **Layer:** 10 — Inference and Retrieval
 **Artifact supported:** Artifact 10 — Inference and Retrieval Specification (`Artifacts/Artifact_10_Inference_and_Retrieval_Specification.md`)
 **Built from:** Artifact 2 — Scope and Constraints Document, Artifact 9 — Agent Design Specification
-**Author:** Prateek
+**Author:** Parteek
 **Date:** 2026-11-22
 
 ---
@@ -74,5 +74,5 @@ The worksheet asks for disagreements between Claude and ChatGPT. Since I only us
 
 ---
 
-**Reviewed by:** Prateek
+**Reviewed by:** Parteek
 **Date:** 2026-11-22

@@ -8,9 +8,9 @@ This file is for Claude (or anyone) picking up this project after the context re
 
 ## 1. The project in one paragraph
 
-Prateek is building an **AI Site Reliability Agent** by working through `AI_SRE_Engineering_Worksheet_1.pdf`: 13 layers and 645 questions, and each layer ends in one artifact. Prateek answers each question. Claude polishes the answers, then extends or challenges them. Prateek reviews and decides. Only after the answers are final are the layer's artifact and conversation log built.
+Parteek is building an **AI Site Reliability Agent** by working through `AI_SRE_Engineering_Worksheet_1.pdf`: 13 layers and 645 questions, and each layer ends in one artifact. Parteek answers each question. Claude polishes the answers, then extends or challenges them. Parteek reviews and decides. Only after the answers are final are the layer's artifact and conversation log built.
 
-**Author:** Prateek, working **solo**. There is no team. Never mention a team, team members or teammates anywhere in the repo; write "I" / "my" / "Prateek", never "the team" / "we" / "our" when talking about who made the project. (The worksheet's own question text, like "The team has six months…", stays word for word. Domain words like "engineering team" or "fallback team" inside answers are fine.)
+**Author:** Parteek, working **solo**. There is no team. Never mention a team, team members or teammates anywhere in the repo; write "I" / "my" / "Parteek", never "the team" / "we" / "our" when talking about who made the project. (The worksheet's own question text, like "The team has six months…", stays word for word. Domain words like "engineering team" or "fallback team" inside answers are fine.)
 
 **Reference scenario** (every artifact must stay consistent with it): a web application; an engineer deploys a new version; the deployment changes a configuration value; the app starts returning HTTP 500 errors; the monitoring detects the incident.
 
@@ -37,24 +37,24 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
 
 ## 2. Golden rules (non-negotiable)
 
-1. **Ask before every action.** Prateek said: *"whichever action you will take ask me first."* No file is created, edited or committed without his go-ahead. Explaining or answering in chat is fine.
-2. **Only Claude is used, no ChatGPT.** The reason, in Prateek's words: *"from my past experience Claude has been better in a lot of things."* The worksheet's "Claude vs ChatGPT disagreements" section becomes **"Where Claude and I disagreed"**.
-3. **Use Prateek's own language.** When an answer builds on his points, keep his words and phrasing: "noise vs actionable", "bucket it", "give the engineer…", "show everything cleanly with evidence", "loop back", "money and reputation (credibility) loss", "work with humans, not replace them". Write simply, the way he talks. Don't rewrite it into formal or corporate English.
+1. **Ask before every action.** Parteek said: *"whichever action you will take ask me first."* No file is created, edited or committed without his go-ahead. Explaining or answering in chat is fine.
+2. **Only Claude is used, no ChatGPT.** The reason, in Parteek's words: *"from my past experience Claude has been better in a lot of things."* The worksheet's "Claude vs ChatGPT disagreements" section becomes **"Where Claude and I disagreed"**.
+3. **Use Parteek's own language.** When an answer builds on his points, keep his words and phrasing: "noise vs actionable", "bucket it", "give the engineer…", "show everything cleanly with evidence", "loop back", "money and reputation (credibility) loss", "work with humans, not replace them". Write simply, the way he talks. Don't rewrite it into formal or corporate English.
 4. **No owner names anywhere.** No "Owner: TBD", no owner column, no names on assumptions or unknowns, in any file. Assumptions are still marked *provisional*, with a "validated when" condition.
 5. **This is not a real organisation.** It's a project. Don't add steps like "ask the engineers separately" or anything that needs real people in a real company.
 6. **No technology, vendor or model names in the answers** where a layer's focus forbids it (Layer 1 did). But **don't print the layer's rule or policy text inside the artifact**; just follow it silently.
-7. **Everything is done by Prateek, not blindly by AI.** Claude proposes and Prateek decides. Never treat something as final until he has said so.
+7. **Everything is done by Parteek, not blindly by AI.** Claude proposes and Parteek decides. Never treat something as final until he has said so.
 
 ---
 
 ## 3. The workflow for every layer
 
-1. Prateek records his answers, transcribed into `Transcripts/Layer_N.md` (messy Hindi and English, Wispr Flow). **Read all of it**, in chunks of about 250 lines, since big reads hit the token limit.
+1. Parteek records his answers, transcribed into `Transcripts/Layer_N.md` (messy Hindi and English, Wispr Flow). **Read all of it**, in chunks of about 250 lines, since big reads hit the token limit.
 2. **Present the review in chat** (not in files), question by question, in this exact format:
    - **The question** (worksheet text)
-   - **My answer**: Prateek's answer, polished, in his language
+   - **My answer**: Parteek's answer, polished, in his language
    - **Claude's review / recommended answer**: extend or challenge it, adding knowns, unknowns and assumptions only where they change the answer
-3. Prateek reviews and gives short notes per question ("good", "drop point 1", "mix mine and yours", "use my language").
+3. Parteek reviews and gives short notes per question ("good", "drop point 1", "mix mine and yours", "use my language").
 4. Apply his notes and show the updated final answers in chat. Flag anything he didn't comment on, and ask about it.
    - **Merge rule (from Layer 3):** where his point is correct and Claude extends it, the final answer **mixes both** (his correct points + Claude's additions). Points Claude flagged as wrong are **dropped**, not kept. Final answers in 04 don't say "your point" or "Claude's point"; they just read as one answer.
    - "His language" means his **vocabulary/wording** only, not his original answers verbatim and not extra content.
@@ -66,8 +66,8 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
    - A question that asks only for the damage or the risk gets only the damage in 04; the fixes go to the artifact's controls.
 5. After he approves, create the files (asking first):
    - `Question_Answer_Workflow/Layer_N/01_Questions.md`: worksheet questions, copied word for word
-   - `Question_Answer_Workflow/Layer_N/02_Original_Answers.md`: Prateek's answers without AI (only cleaned-up wording)
-   - `Question_Answer_Workflow/Layer_N/03_AI_Answers.md`: Claude's first review, before Prateek's feedback
+   - `Question_Answer_Workflow/Layer_N/02_Original_Answers.md`: Parteek's answers without AI (only cleaned-up wording)
+   - `Question_Answer_Workflow/Layer_N/03_AI_Answers.md`: Claude's first review, before Parteek's feedback
    - `Question_Answer_Workflow/Layer_N/04_Final_Answers.md`: the agreed answers, with a "Review decisions" table
    - `Question_Answer_Workflow/Layer_N/05_Conversation_Log.md`: the conversation log
    - `Artifacts/Artifact_N_<Full_Official_Name>.md`: the layer's artifact. **Naming rule:** use the worksheet's full official artifact name, words joined by `_`, no short forms. E.g. `Artifact_01_Product_Requirements_Document.md`, `Artifact_02_Scope_and_Constraints_Document.md`, `Artifact_03_Incident_and_Evidence_Catalog.md`.
@@ -82,10 +82,10 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
 ## 4. How artifacts must look
 
 - **Format:** Markdown (`.md`), in `Artifacts/`.
-- **Header table:** Built from, Source answers file, Conversation log file, Author (Prateek), Agent used (Claude only + reason). **No layer rule line.**
+- **Header table:** Built from, Source answers file, Conversation log file, Author (Parteek), Agent used (Claude only + reason). **No layer rule line.**
 - Each required section starts with **"Answers: Q…"**, and every question in the layer must be covered by at least one section.
-- **Don't include** the worksheet's **completion table** (section / questions / done) or the **acceptance checks checklist**. Prateek asked for both to be left out.
-- **Do include:** an Assumptions table (provisional, validated when, no owners), an Open unknowns table (no owners), a "Where Claude and I disagreed" table, and at the end **"Reviewed by: Prateek"** with the date.
+- **Don't include** the worksheet's **completion table** (section / questions / done) or the **acceptance checks checklist**. Parteek asked for both to be left out.
+- **Do include:** an Assumptions table (provisional, validated when, no owners), an Open unknowns table (no owners), a "Where Claude and I disagreed" table, and at the end **"Reviewed by: Parteek"** with the date.
 - **Mermaid diagrams are wanted:** they should look good, with a **moderate** amount of colour. The look should be sleek and calm, not a rainbow.
   - **No colour key or legend table.** The reader shouldn't have to remember what each colour means.
   - **No coloured `rect` blocks in sequence diagrams**: they made the text unreadable in dark mode. Use `Note over A,B: 1 · Phase name` bars for the phases instead.
@@ -112,18 +112,18 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
 
 | Mistake | What to do instead |
 |---|---|
-| Kept the acceptance checklist and removed the completion table when Prateek said to leave out the table (he wanted both out) | Neither goes in the artifact. If an instruction is ambiguous, ask which item he means. |
+| Kept the acceptance checklist and removed the completion table when Parteek said to leave out the table (he wanted both out) | Neither goes in the artifact. If an instruction is ambiguous, ask which item he means. |
 | Added a colour key/legend table to the PRD | No legends. Diagrams must be readable on their own. |
 | Printed the layer rule ("No technology… is named") inside the artifact | Follow the rule silently and don't print it. |
 | Used too many strong colours, plus coloured `rect` blocks in the sequence diagram, so the text was unreadable in dark mode | Use the moderate palette above and phase `Note` bars. |
 | Numbered diagram labels like `"1. Receive alert"` showed as "Unsupported markdown list", and this wasn't caught at first | Use ①②③ and always render-check. |
-| Polished answers into formal English instead of Prateek's words | Use his own language and phrasing. |
-| Files listed several team members and said "the team decided", though Prateek is building it alone | Prateek is the only author. Write "I" / "my" / "Author: Prateek". |
+| Polished answers into formal English instead of Parteek's words | Use his own language and phrasing. |
+| Files listed several team members and said "the team decided", though Parteek is building it alone | Parteek is the only author. Write "I" / "my" / "Author: Parteek". |
 | Added "We can ask engineers separately…" | This isn't a real organisation, so don't add steps that need real people. |
 | Left "Owner: TBD" in answers | No owners at all. |
-| The PRD got overwritten by an old copy (an editor tab or OneDrive saved the stale version at 16:03), and Claude didn't notice | After writing, check on disk (grep for new and old content, look at the timestamp). Ask Prateek to close open editor tabs of files before Claude rewrites them. |
+| The PRD got overwritten by an old copy (an editor tab or OneDrive saved the stale version at 16:03), and Claude didn't notice | After writing, check on disk (grep for new and old content, look at the timestamp). Ask Parteek to close open editor tabs of files before Claude rewrites them. |
 | Updated one file but not the others that contain the same content | After any change, update 04, 05 and the artifact together, then grep all three. |
-| Wrote "Quality can even improve" | Prateek wants confident wording: "Quality will improve." |
+| Wrote "Quality can even improve" | Parteek wants confident wording: "Quality will improve." |
 | Built Artifact 7 without reading the worksheet's ARTIFACT 7 page, and put SQL, Python and JSON code in it | Read the worksheet's ARTIFACT N page (required sections and acceptance checks) before building. **No code in artifacts**: plain tables and Mermaid diagrams only. |
 | After the context was summarised (Layer 8), the chat review drifted: emoji marks, and the questions not written out | Keep the review format: the full question text first, then his answer, then the recommended answer, with a plain **Flag** line. No emojis. |
 | Wrote "chatbot" for the model while polishing his answers (Layer 9) | Write LLM or SLM, never chatbot. |
@@ -135,7 +135,7 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
 
 **Files:**
 - `Question_Answer_Workflow/Layer_01/01_Questions.md` … `05_Conversation_Log.md`
-- `Artifacts/Artifact_01_Product_Requirements_Document.md`: sections 1.1 Problem statement, 1.2 Target users, 1.3 User journey, 1.4 Core use cases, 1.5 Product boundaries, 1.6 Success definition, 1.7 Explicit non-goals. Reviewed by Prateek, 2026-11-18.
+- `Artifacts/Artifact_01_Product_Requirements_Document.md`: sections 1.1 Problem statement, 1.2 Target users, 1.3 User journey, 1.4 Core use cases, 1.5 Product boundaries, 1.6 Success definition, 1.7 Explicit non-goals. Reviewed by Parteek, 2026-11-18.
 - `Transcripts/Layer_01.md`: the raw recording of the Layer 1 answers.
 
 **Decisions later layers must stay consistent with:**
@@ -159,7 +159,7 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
 
 ## 7. Where things stand and what's next
 
-- Layers 1–13 are **complete**: `Artifacts/Artifact_01_Product_Requirements_Document.md`, `Artifacts/Artifact_02_Scope_and_Constraints_Document.md`, `Artifacts/Artifact_03_Incident_and_Evidence_Catalog.md`, `Artifacts/Artifact_04_Requirements_Specification.md`, `Artifacts/Artifact_05_Threat_Model.md`, `Artifacts/Artifact_06_System_Architecture_Document.md`, `Artifacts/Artifact_07_Data_and_Interface_Specification.md`, `Artifacts/Artifact_08_Workflow_Specification.md`, `Artifacts/Artifact_09_Agent_Design_Specification.md`, `Artifacts/Artifact_10_Inference_and_Retrieval_Specification.md`, `Artifacts/Artifact_11_Safe_Remediation_Specification.md`, `Artifacts/Artifact_12_Reliability_and_Evaluation_Specification.md`, `Artifacts/Artifact_13_Complete_Implementation_Plan.md`, `Question_Answer_Workflow/Layer_01–13/`, and `Decision_Log.md` (R-1…R-141, D-1…D-112, A-1…A-60). Ask Prateek before committing anything; he wants one commit per file with good messages, then push.
+- Layers 1–13 are **complete**: `Artifacts/Artifact_01_Product_Requirements_Document.md`, `Artifacts/Artifact_02_Scope_and_Constraints_Document.md`, `Artifacts/Artifact_03_Incident_and_Evidence_Catalog.md`, `Artifacts/Artifact_04_Requirements_Specification.md`, `Artifacts/Artifact_05_Threat_Model.md`, `Artifacts/Artifact_06_System_Architecture_Document.md`, `Artifacts/Artifact_07_Data_and_Interface_Specification.md`, `Artifacts/Artifact_08_Workflow_Specification.md`, `Artifacts/Artifact_09_Agent_Design_Specification.md`, `Artifacts/Artifact_10_Inference_and_Retrieval_Specification.md`, `Artifacts/Artifact_11_Safe_Remediation_Specification.md`, `Artifacts/Artifact_12_Reliability_and_Evaluation_Specification.md`, `Artifacts/Artifact_13_Complete_Implementation_Plan.md`, `Question_Answer_Workflow/Layer_01–13/`, and `Decision_Log.md` (R-1…R-141, D-1…D-112, A-1…A-60). Ask Parteek before committing anything; he wants one commit per file with good messages, then push.
 - **Layer 2 key decisions:** v1 = one organisation, Python only, one environment, CLI + HTTP API only, one program (no microservices, no Kubernetes), an existing general model (no custom model, no own GPUs), sanitized synthetic fixtures first, primary + backup provider (always switch to the backup first), hard budget with warnings and a hand-off. The project = an imaginary organisation (the reference scenario's company); v1 is proven for one organisation and could become a product later.
 - **Layer 3 key decisions:**
   - **Three modelled incidents** (the reference cases for later layers), all in the reference Python web shop:
@@ -222,7 +222,7 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
 - **Layer 8 key decisions:**
   - **One incident workflow per incident (R-72):** `incident-<id>`, started by the outbox dispatcher; the workflow only coordinates and is the only writer of the stage; every outside call is an activity. **Task queues (R-73):** `investigation`, `sandbox`, `executor` (executor only on the executor process).
   - **States (R-74):** incident states stay high level (the 11 stages plus Escalated / Handed off, starting at Detected); each action has its own states, including **expired** and **unknown**; a deterministic state checker with an allowed-moves table.
-  - **Testing to review (R-75):** required tests block; advisory checks may fail with a warning; Prateek's exceptional case (a test that can't pass in any possible way, no alternative) may reach review, clearly explained.
+  - **Testing to review (R-75):** required tests block; advisory checks may fail with a warning; Parteek's exceptional case (a test that can't pass in any possible way, no alternative) may reach review, clearly explained.
   - **Approval wait (R-76):** durable timer and signal; an expiry is recorded, re-checked and asked again one level higher, never deleted.
   - **Unknown outcomes (R-77):** never repeated blindly; reconcile by asking the pipeline (key or run ID), the deployed version and the target. **One retry owner (R-78):** the activity's policy; SDK retries off.
   - **Replay (R-79):** deterministic workflow code, worker versioning or version markers, replay tests before deploys. **Cancellation (R-80):** Handed off before Mitigating; during a write the human chooses, never shown as reversed.
@@ -231,49 +231,49 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
 - **Layer 9 key decisions:**
   - **Instructor and doer (R-81):** the LLM plans, proposes and requests tools; the harness performs. The **coordinator**, deterministic code inside the workflow, controls the cycle (information gain per cost, Bayes update, threshold, stopping). Skills: evidence collection, hypothesis generation, diagnosis, patch writing, critic, instruction labeller; each a skill file with deterministic steps, structured output and very detailed instructions; contracts also checked by code. Approval, policy and writes stay outside the agent.
   - **Tool registry (R-82):** allowlist; classes read / sandbox / write (write only the executor); each tool checks its own parameters; scope and caps enforced by code; credentials only in connectors, scoped to the incident; a tool-call ledger stops repeats.
-  - **Hypotheses (R-83):** mutually exclusive, with Prateek's **"other rare causes"** box (own state above about 2–3%, below about 1% combined, D-83) plus "unknown / new cause".
+  - **Hypotheses (R-83):** mutually exclusive, with Parteek's **"other rare causes"** box (own state above about 2–3%, below about 1% combined, D-83) plus "unknown / new cause".
   - **Evidence (R-84):** three times (happened, range queried, collected), source link, content hash re-checked before use; fake or foreign evidence IDs removed by code.
   - **Missing evidence (R-85):** never escalated blindly: noted, skipped, asked of the human at the end, escalated if still uncertain.
   - **Critic (R-86):** separate, no power; accept / revise / escalate; can request evidence; a human can ask for evidence after the threshold (probabilities only); invalid response fails closed.
-  - **Near-threshold exception (R-87, Prateek's):** within 1–2% (D-84) with no evidence left, ask the human and move to testing.
+  - **Near-threshold exception (R-87, Parteek's):** within 1–2% (D-84) with no evidence left, ask the human and move to testing.
   - **Revision and stop (R-88):** at most 2 revisions (D-85), no-improvement rule, budget extension by priority with D-48 timers.
-  - **Model agreement isn't ground truth (R-89)** — Prateek's fight example is in Artifact 9 section 9.8. **Instruction detector (R-90):** scanner, then a small model with no power; labelled, never cut out.
+  - **Model agreement isn't ground truth (R-89)** — Parteek's fight example is in Artifact 9 section 9.8. **Instruction detector (R-90):** scanner, then a small model with no power; labelled, never cut out.
   - **Evaluation (R-91):** calibration (threshold plus n), accuracy top-1/top-3, coverage, unsupported claims ratio, unnecessary and missed escalations, critic catches and false rejections, efficiency per class.
   - **Open:** real hypothesis cut-offs, near-threshold margin, revision cap, retrieval caps per priority (D-86), metric targets.
 - **Layer 10 key decisions:**
-  - **Gateway (R-92):** the agent sends one ModelRequest to the model gateway; one deterministic adapter per provider (Prateek's "deterministic layer"); ModelResult with the exact model snapshot, typed content blocks, stop reason and usage; ToolProposals checked against the registry; capability matrix routing.
-  - **Completeness (R-93):** stop reason and the stream's final event; malformed output never acted on and never repaired by a model; schema plus meaning checks. **Refusals (D-87):** both approaches recorded, decided later (Prateek's: retry, then the other provider, then change the request; Claude's: no retry, to the human).
+  - **Gateway (R-92):** the agent sends one ModelRequest to the model gateway; one deterministic adapter per provider (Parteek's "deterministic layer"); ModelResult with the exact model snapshot, typed content blocks, stop reason and usage; ToolProposals checked against the registry; capability matrix routing.
+  - **Completeness (R-93):** stop reason and the stream's final event; malformed output never acted on and never repaired by a model; schema plus meaning checks. **Refusals (D-87):** both approaches recorded, decided later (Parteek's: retry, then the other provider, then change the request; Claude's: no retry, to the human).
   - **Budget (R-94):** the token is the unit; input, output and cached tokens separately; worst-case reservation before every call, held when usage is unknown; maximum output per purpose set in the API (D-89).
   - **Concurrency and time (R-95, R-96):** the incident limit still applies with APIs; gateway rate limiter; per-incident parallel call limit (D-88); call timeouts nested inside the deadline, provider delays don't stop the clock.
   - **Fallback (R-97):** automatic (D-13), turned on only after the second provider passes the fixtures.
   - **Retrieval (R-98, R-99, R-102):** BM25 over runbooks and past incidents, heading-aware chunks with heading paths, catalog, masking; immutable index revisions, citations with version, span and hash, staleness signals, tombstones, permission filtering; measured with recall@10, precision@10, MRR on a labelled test set.
   - **Context and versions (R-100, R-101):** deterministic selection first, a small model never silently drops; evidence versus guidance; contradictions side by side; summaries keep evidence IDs and never replace the records; everything needed to reproduce a diagnosis is kept.
-  - **Prateek's ideas:** incident memory as hints, never evidence (R-103); the open-source small-model experiment (D-90); optional runbook drafts reviewed by a human (D-91); the two-children example for fine-tuning (Artifact 10 section 10.4); **research after all the layers** (D-93, in Artifact 10).
+  - **Parteek's ideas:** incident memory as hints, never evidence (R-103); the open-source small-model experiment (D-90); optional runbook drafts reviewed by a human (D-91); the two-children example for fine-tuning (Artifact 10 section 10.4); **research after all the layers** (D-93, in Artifact 10).
   - **Later versions are kept apart:** semantic, hybrid and semantic-chunking retrieval (D-92), open-source small models, Tinker and fine-tuning, own GPUs and runbook drafts sit in Artifact 10's "Later versions (not v1)" section with the condition for each. Keep doing this in later artifacts: never mix later-version or optional items into the v1 sections.
   - **Open:** refusal handling, parallel call limits, maximum output per purpose, chunks per search and the staleness period (D-94), index revision retention (D-26).
 - **Layer 11 key decisions:**
   - **Six separate steps, six owners:** the agent proposes, the launcher isolates, the trusted harness tests, a human approves, the dispatcher executes, the verifier verifies; no component both proposes and authorizes.
-  - **Patch (R-104 – R-106):** an append-only patch record with the base commit, structured diff (hunks), a reason per hunk and a SHA-256 fingerprint over diff + base commit + target, recalculated at every step; an editable-file boundary list per service (D-100); 2–3 candidates (R-31); each unique fix gets at most 2 revisions after it fails (D-95, Prateek's note).
-  - **Sandbox (R-107 – R-109):** a hardened disposable container on a separate sandbox host, namespaces, non-root, seccomp, no network, no Docker socket; cgroup limits measured from normal runs (D-96); timeouts from outside; Prateek's copy-of-copy idea is the base image, rebuilt per version; deleted after each run with a cleanup sweep; the platform owns the sandbox config, the model only requests from a fixed menu.
-  - **Tests (R-110, R-111):** the trusted suite is never written by a model and is mounted read-only; reproduction fails before and passes after; a separate test writer (Prateek's idea) writes only the new reproduction test; results only come out, tied to a run ID; candidates run one at a time.
+  - **Patch (R-104 – R-106):** an append-only patch record with the base commit, structured diff (hunks), a reason per hunk and a SHA-256 fingerprint over diff + base commit + target, recalculated at every step; an editable-file boundary list per service (D-100); 2–3 candidates (R-31); each unique fix gets at most 2 revisions after it fails (D-95, Parteek's note).
+  - **Sandbox (R-107 – R-109):** a hardened disposable container on a separate sandbox host, namespaces, non-root, seccomp, no network, no Docker socket; cgroup limits measured from normal runs (D-96); timeouts from outside; Parteek's copy-of-copy idea is the base image, rebuilt per version; deleted after each run with a cleanup sweep; the platform owns the sandbox config, the model only requests from a fixed menu.
+  - **Tests (R-110, R-111):** the trusted suite is never written by a model and is mounted read-only; reproduction fails before and passes after; a separate test writer (Parteek's idea) writes only the new reproduction test; results only come out, tied to a run ID; candidates run one at a time.
   - **Approval (R-112, R-113):** the approval binds the fingerprint and the policy version; endpoints take only the action ID and decision; a changed policy is re-checked by code; the approver's authority is re-checked at execution; a rejection wins (two approvers still open, D-24).
   - **Dispatcher (R-114 – R-116):** no write tools for the model; a fixed set of action types; loads by ID from trusted storage; checks right before execution; compare and stop on a version mismatch; the idempotency key is recorded before the action; a timeout means unknown and goes to reconciliation; no automatic retry while unknown.
-  - **Verification and rollback (R-117 – R-119):** required and advisory predicates in every part of the window; verified, failed, inconclusive by code; a verification window (15 min minimum) decides Resolved, then Prateek's 24–72 h watch period (D-97) before Closed; rollback is its own approved action linked "reverses".
+  - **Verification and rollback (R-117 – R-119):** required and advisory predicates in every part of the window; verified, failed, inconclusive by code; a verification window (15 min minimum) decides Resolved, then Parteek's 24–72 h watch period (D-97) before Closed; rollback is its own approved action linked "reverses".
   - **Later versions:** fix-size classes (D-98) and parallel candidate testing (D-99) are in Artifact 11's "Later versions (not v1)" section.
 - **Layer 12 key decisions:**
-  - **Self-observability (R-120 – R-123):** the platform's own telemetry is separate from customer telemetry, labelled `system="ai-sre"` on its own dashboard; platform alerts go to the platform owner, never into the AI SRE; a metrics catalog with queue wait and oldest wait, stalls by no progress, model latency split into time to first token and total, provider errors by class, budget exposure, approval backlog, unknown actions and verification failures; OpenTelemetry tracing with W3C trace context through Temporal; Prateek's story view is the timeline; masking before export, IDs only; a bounded telemetry buffer that never blocks.
+  - **Self-observability (R-120 – R-123):** the platform's own telemetry is separate from customer telemetry, labelled `system="ai-sre"` on its own dashboard; platform alerts go to the platform owner, never into the AI SRE; a metrics catalog with queue wait and oldest wait, stalls by no progress, model latency split into time to first token and total, provider errors by class, budget exposure, approval backlog, unknown actions and verification failures; OpenTelemetry tracing with W3C trace context through Temporal; Parteek's story view is the timeline; masking before export, IDs only; a bounded telemetry buffer that never blocks.
   - **Operational reliability (R-124, R-125):** liveness checks the process, readiness the dependencies; a breaker per provider; a concurrency limit with a bounded queue and a busy answer; graceful draining; a failure matrix per dependency; approvals fail closed; a write kill-switch list.
   - **Backup and recovery (R-126 – R-128):** a quiesced backup at one consistent point that waits for running actions (never redo an action); monthly timed restore drills ending in one full fixture incident; a fenced restore environment; dispatch off until reconciliation, the external target wins; retention per data type (D-101) with holds in code; tombstones with IDs only.
   - **Evaluation (R-129 – R-131):** a frozen, versioned suite with a structured answer key only the scorer reads, kept out of retrieval and incident memory, with a held-out part; every rate with its denominator and a confidence interval; correct escalations count as success; cost per verified repair = total ÷ verified, "not defined" at 0; absolute safety gates; promotion on measured outcomes, not convincing explanations.
   - **Experiments (R-132):** the baseline on the frozen suite; a candidate is one versioned bundle; one variable at a time; shadow with no path to production; a canary from P2 to P1 to P0 with stop rules (D-103); rollback is a pointer switch.
   - **Later versions:** the visual incident story page (D-105) and separate provider billing (D-106) are in Artifact 12's "Later versions (not v1)" section.
 - **Layer 13 key decisions:**
-  - **A different review process (Layer 13 only):** one section at a time; per question the original question, framed question and knowns first; then each point of Prateek's answer marked **keep / change / drop** with the reason (practical? does the problem really happen? a simpler option? every stakeholder? would engineers adopt it?) and a merged answer; assumptions and unknowns reclassified (known = a checkable source; unknown = the design continues without it; assumption = the design can't continue without it, "validated at milestone M_, by test or demo _"). The milestone questions use **D-15 plus Incident A** as the v1 reference and flag "Conflict with Artifact 4" without fixing it.
+  - **A different review process (Layer 13 only):** one section at a time; per question the original question, framed question and knowns first; then each point of Parteek's answer marked **keep / change / drop** with the reason (practical? does the problem really happen? a simpler option? every stakeholder? would engineers adopt it?) and a merged answer; assumptions and unknowns reclassified (known = a checkable source; unknown = the design continues without it; assumption = the design can't continue without it, "validated at milestone M_, by test or demo _"). The milestone questions use **D-15 plus Incident A** as the v1 reference and flag "Conflict with Artifact 4" without fixing it.
   - **Repository (R-133, R-134):** one folder per D-58 component, one file per job; `shared/contracts` as Pydantic models; the `workflows` module is the only Temporal client; adapters in `gateway/adapters/`, one provider at a time; skill files in one place; retrieval its own module; the verifier outside the application; `evals/` with answer keys apart; three entry points; config, secrets and production credentials in three tiers with a secrets scan; prompt commits never deleted.
   - **Toolchain (R-135 – R-137, D-108, D-111):** uv with a frozen `uv.lock`; Docker Compose with pinned images and health checks; one command with fakes for every outside system; CI cheap checks first with merging blocked; Ruff, a type checker (mypy or pyright, open), pytest with markers; paid tests skipped by default; production credentials can't reach a test.
   - **Testing (R-138):** an exact test per failure case (duplicates, worker crashes, approval replay, tampering, a crash after a write, restore with active investigations, injection, sandbox isolation); seven manual demos (D-112).
   - **Milestones (D-107, replaces D-50):** M0 Foundation (no AI, the Incident A history fixture), M1 Intake and record (scripted diagnosis stub), M2 Investigation and diagnosis (fake model first, then real providers, retrieval at the end; the code runs the maths, the model reads evidence), M3 the sandbox rollback test that confirms the cause, M4 approval, execution and verification, M5 reliability, production monitoring, baseline and release gates. The suite is frozen at the end of M4.
   - **Conflicts with Artifact 4 (D-109, open, resolve before M2):** no M0 there; FR-10 every sandbox angle; NFR-7 a P0 pausing a P2; NFR-1 two intake copies.
   - **Project management (R-139 – R-141):** completion criteria and an evidence pack per milestone; seven absolute release blockers; a review list of safety modules; stop before writing code that crosses a boundary. Experiments moved out of v1 (D-110) are in Artifact 13's "Later versions (not v1)" section.
-- **Next:** all 13 layers are done. When Prateek comes back, first show him the after-all-layers reminder list (his review, story-mode and research to-do list, kept in Claude's memory), ending with his exact closing line. Then the research in D-93.
+- **Next:** all 13 layers are done. When Parteek comes back, first show him the after-all-layers reminder list (his review, story-mode and research to-do list, kept in Claude's memory), ending with his exact closing line. Then the research in D-93.
 - **After Layer 13:** the research in D-93 (read every artifact in detail, check every component's value; form the research process first).

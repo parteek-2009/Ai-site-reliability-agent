@@ -9,7 +9,7 @@
 | **Built from** | Artifact 3 — Incident and Evidence Catalog (`Artifacts/Artifact_03_Incident_and_Evidence_Catalog.md`), Artifact 4 — Requirements Specification (`Artifacts/Artifact_04_Requirements_Specification.md`), Artifact 10 — Inference and Retrieval Specification (`Artifacts/Artifact_10_Inference_and_Retrieval_Specification.md`), Artifact 11 — Safe Remediation Specification (`Artifacts/Artifact_11_Safe_Remediation_Specification.md`) |
 | **Source answers** | `Question_Answer_Workflow/Layer_12/04_Final_Answers.md` |
 | **Conversation log** | `Question_Answer_Workflow/Layer_12/05_Conversation_Log.md` |
-| **Author** | Prateek |
+| **Author** | Parteek |
 | **Agent used** | Claude only (from my past experience, Claude has been better in a lot of things) |
 
 Building the platform isn't enough. Every claim about its reliability, safety or quality needs three things: **a measurement, a denominator, and a procedure anyone can repeat**. This artifact covers the three ways the platform proves itself:
@@ -656,5 +656,5 @@ Only Claude was used (no ChatGPT), so this records where **my original answer an
 
 ---
 
-**Reviewed by:** Prateek
+**Reviewed by:** Parteek
 **Date:** 2026-11-25

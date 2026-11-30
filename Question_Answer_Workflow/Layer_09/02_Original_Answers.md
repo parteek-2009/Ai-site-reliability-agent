@@ -4,7 +4,7 @@ Source: `Transcripts/Layer_09.md`.
 
 These are my own answers, before any AI review. The wording is only cleaned up from the spoken transcript. No AI suggestions are added here. Where I said "chatbot" in the recording, it's written as LLM: I'm talking about LLMs or SLMs.
 
-Author: Prateek.
+Author: Parteek.
 
 **Not answered:** Q9.17 (I went from Q9.16 straight to the code regression question). Q9.21 and Q9.52 I was unsure about. For Q9.26 I asked Claude to answer whether a deployment near the incident is usually the cause. For Q9.51 I asked Claude to write the escalation policies from the earlier artifacts and this layer.
 

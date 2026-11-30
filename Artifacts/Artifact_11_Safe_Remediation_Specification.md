@@ -9,7 +9,7 @@
 | **Built from** | Artifact 5 — Threat Model (`Artifacts/Artifact_05_Threat_Model.md`), Artifact 8 — Workflow Specification (`Artifacts/Artifact_08_Workflow_Specification.md`), Artifact 9 — Agent Design Specification (`Artifacts/Artifact_09_Agent_Design_Specification.md`) |
 | **Source answers** | `Question_Answer_Workflow/Layer_11/04_Final_Answers.md` |
 | **Conversation log** | `Question_Answer_Workflow/Layer_11/05_Conversation_Log.md` |
-| **Author** | Prateek |
+| **Author** | Parteek |
 | **Agent used** | Claude only (from my past experience, Claude has been better in a lot of things) |
 
 This is the safety layer. A fix goes through six separate steps, each owned by a separate component, and **no component both proposes and authorizes a change**:
@@ -797,5 +797,5 @@ Only Claude was used (no ChatGPT), so this records where **my original answer an
 
 ---
 
-**Reviewed by:** Prateek
+**Reviewed by:** Parteek
 **Date:** 2026-11-24

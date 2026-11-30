@@ -3,7 +3,7 @@
 **Layer:** 5 — Threat Modeling
 **Artifact supported:** Artifact 5 — Threat Model (`Artifacts/Artifact_05_Threat_Model.md`)
 **Built from:** Artifact 3 — Incident and Evidence Catalog, Artifact 4 — Requirements Specification
-**Author:** Prateek
+**Author:** Parteek
 **Date:** 2026-11-19
 
 ---
@@ -71,5 +71,5 @@ The worksheet asks for disagreements between Claude and ChatGPT. Since I only us
 
 ---
 
-**Reviewed by:** Prateek
+**Reviewed by:** Parteek
 **Date:** 2026-11-19

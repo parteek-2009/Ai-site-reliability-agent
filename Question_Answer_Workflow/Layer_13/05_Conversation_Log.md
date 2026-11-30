@@ -3,7 +3,7 @@
 **Layer:** 13 — Implementation Planning and Delivery
 **Artifact supported:** Artifact 13 — Complete Implementation Plan (`Artifacts/Artifact_13_Complete_Implementation_Plan.md`)
 **Built from:** Artifacts 1 to 12
-**Author:** Prateek
+**Author:** Parteek
 **Date:** 2026-11-28
 
 ---
@@ -98,5 +98,5 @@ The worksheet asks for disagreements between Claude and ChatGPT. Since I only us
 
 ---
 
-**Reviewed by:** Prateek
+**Reviewed by:** Parteek
 **Date:** 2026-11-28

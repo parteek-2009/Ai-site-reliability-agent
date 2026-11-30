@@ -3,7 +3,7 @@
 **Layer:** 3 — SRE Fundamentals
 **Artifact supported:** Artifact 3 — Incident and Evidence Catalog (`Artifacts/Artifact_03_Incident_and_Evidence_Catalog.md`)
 **Built from:** Artifact 1 — Product Requirements Document, Artifact 2 — Scope and Constraints Document
-**Author:** Prateek
+**Author:** Parteek
 **Date:** 2026-11-19
 
 ---
@@ -72,5 +72,5 @@ The worksheet asks for disagreements between Claude and ChatGPT. Since I only us
 
 ---
 
-**Reviewed by:** Prateek
+**Reviewed by:** Parteek
 **Date:** 2026-11-19

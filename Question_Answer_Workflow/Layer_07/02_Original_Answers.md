@@ -4,7 +4,7 @@ Source: `Transcripts/Layer_07.md`.
 
 These are my own answers, before any AI review. The wording is only cleaned up from the spoken transcript. No AI suggestions are added here.
 
-Author: Prateek.
+Author: Parteek.
 
 **About Q7.56 – Q7.64:** I said I don't know Q7.56. I answered Q7.57 – Q7.63 aloud, but the recording missed them; most of those answers were based on the analogies I used in earlier answers, and they weren't strong. I didn't answer Q7.64, because I was unsure.
 

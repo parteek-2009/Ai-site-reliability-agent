@@ -36,11 +36,11 @@ Speaker 2:  Hmm, मतलब, it's kind— kind of similar ही है. म�
 Speaker 3:  No, no, I can—
 Speaker 2:  I think we can go with English also, it's— you know, it's fine. We can go with English also.
 Speaker 1:  Yeah, you can share.
-Speaker 2:  So what— uh, yeah, yeah. So what Prateek has suggested, I also agree with it. Like, first thing, uh, see, there are a lot of services we have, right, in— in one company or whatever it is.
+Speaker 2:  So what— uh, yeah, yeah. So what Parteek has suggested, I also agree with it. Like, first thing, uh, see, there are a lot of services we have, right, in— in one company or whatever it is.
 Speaker 2:  So, and each product has a lot of different features, and each feature breaks differently. Okay.
 Speaker 2:  So first thing, what you have mentioned also, we should, uh, you know, find a pattern. Like, if there is a pattern or something like that, or a similar breakdown has happened before in the production, and we should firstly identify that.
 Speaker 2:  And just check, like, if we have some documentation, or if we have— like, like, previously someone would have solved this problem, right. So we should go with the documentation and check, like, what was the solution.
-Speaker 2:  And then I think we can start working on— like, we can— this can be the first step we can do. Like, what you have suggested also, Prateek.
+Speaker 2:  And then I think we can start working on— like, we can— this can be the first step we can do. Like, what you have suggested also, Parteek.
 Speaker 1:  Hmm. Oh, there can be multiple things. There can be multiple things.
 Speaker 1:  Don't worry about it.
 Speaker 2:  Hmm, no, no, I agree. But, like, I— I'm also— yeah. Rohan, please continue.
@@ -141,7 +141,7 @@ Speaker 1:  नहीं, मेरे पास ध्यान नहीं �
 Speaker 2:  हाँ, मतलब.
 Speaker 1:  हाँ.
 Speaker 2:  Hmm, ठीक है. Rohan, you want to add something?
-Speaker 3:  No, no, no. I'm just added that point. If, as Prateek mentioned, we can't directly decide with the help of initial commit.
+Speaker 3:  No, no, no. I'm just added that point. If, as Parteek mentioned, we can't directly decide with the help of initial commit.
 Speaker 1:  Hmm.
 Speaker 3:  We need to reach out to that three or four admins of that repository.
 Speaker 1:  Hmm.
@@ -226,7 +226,7 @@ Speaker 2:  नहीं, clear है.
 Speaker 1:  But now it's clear.
 Speaker 2:  हाँ.
 Speaker 1:  Okay, okay. Just I'm saying, it's a kind of dependency. If something goes down with the Cloudflare, the entire services would be down.
-Speaker 1:  Like, as Prateek mentioned with the e-commerce example, if something— if at 2 AM, if payment gateway is down, then the rest of the things will be working. Like, that microservice is down for the particular time.
+Speaker 1:  Like, as Parteek mentioned with the e-commerce example, if something— if at 2 AM, if payment gateway is down, then the rest of the things will be working. Like, that microservice is down for the particular time.
 Speaker 1:  So users can able to just roam around between the products, and they can able to add it, add to cart, and they can able to buy later. Maybe that is a possible case.
 Speaker 2:  Hmm, yeah. So it depends, like, whether you are directly providing a service, or maybe you are just, you know, giving a third-party integrator. Like, payment service or something like Cloudflare, right.
 Speaker 1:  Yeah, yeah, right.
@@ -329,7 +329,7 @@ Speaker 2:  हाँ.
 Speaker 1:  नहीं, bro, go on, go on.
 Speaker 2:  Nothing, bro. Just— just to validate before doing anything. Any major operation.
 Speaker 1:  Yeah, yeah.
-Speaker 2:  Yeah, what Prateek has also mentioned. Like, all the judgemental related task, and— and after validation, we should move further. So, like—
+Speaker 2:  Yeah, what Parteek has also mentioned. Like, all the judgemental related task, and— and after validation, we should move further. So, like—
 Speaker 1:  Yes, yes.
 Speaker 2:  See, we have three things. Like, we have logs, we have metrics, and we have deployment. So log and metrics can be automated.
 Speaker 1:  Automated.
@@ -765,7 +765,7 @@ Speaker 2:  Yeah, on priority.
 Speaker 1:  If it's implemented on priority, we should use that, and, uh, and as our business is increasing, we should, you know, scale it up, right? This is generally what happens in every product. So basically, we should make an MVP, like, most valuable product, whichever possible from the requirements, and then we can proceed further, and scale it.
 Speaker 2:  हाँ, yeah, depends upon the requirement and the scale.
 Speaker 1:  Hmm, yeah, continue.
-Speaker 2:  Yeah, go ahead, Prateek.
+Speaker 2:  Yeah, go ahead, Parteek.
 Speaker 1:  So I'm saying that, देखो.
 Speaker 2:  No, no, just go ahead.
 Speaker 1:  MV, हाँ, MVP हम बना रहे हैं approve करने के लिए ना, तो अब उसमें क्या हो सकता है? हमें, Venkat ने बड़ी सही बात की थी कि अभी 20% जो efforts हैं ना हमारे, तो 80% results contribute करते हैं, तो हम ऐसी चीजें देखेंगे जो चीजें हैं ना, छोटी-छोटी या फिर कुछ बड़ी भी. अभी हम सब कुछ तो cover करेंगे नहीं, of course, हर कुछ feature तो cover करेंगे नहीं.
@@ -831,7 +831,7 @@ Speaker 2:  अरे यार.
 Speaker 2:  Hello, hello, hello.
 Speaker 1:  हाय लेवल, like, he will, he will mention our call, wait.
 Speaker 2:  अरे आ गया मैं, आ गया मैं, आ रही है ना मेरी आवाज़.
-Speaker 1:  But apart from that, we need to, yeah, hello, hello, hello Prateek.
+Speaker 1:  But apart from that, we need to, yeah, hello, hello, hello Parteek.
 Speaker 2:  हाँ, अभी आ गई, भाई, शेयर कर दो, भाई, स्क्रीन, कहाँ चले गए थे?
 Speaker 2:  अरे पता नहीं, नेट को क्या हो गया.
 Speaker 1:  आ गया, आ गया, भाई, आ गया.

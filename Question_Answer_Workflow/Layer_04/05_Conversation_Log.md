@@ -3,7 +3,7 @@
 **Layer:** 4 — Functional and Non-Functional Requirements
 **Artifact supported:** Artifact 4 — Requirements Specification (`Artifacts/Artifact_04_Requirements_Specification.md`)
 **Built from:** Artifact 1 — Product Requirements Document, Artifact 2 — Scope and Constraints Document, Artifact 3 — Incident and Evidence Catalog
-**Author:** Prateek
+**Author:** Parteek
 **Date:** 2026-11-19
 
 ---
@@ -80,5 +80,5 @@ These ideas are **not used in the design**. They're kept here so the thinking, a
 
 ---
 
-**Reviewed by:** Prateek
+**Reviewed by:** Parteek
 **Date:** 2026-11-19

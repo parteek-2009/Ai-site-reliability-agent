@@ -9,7 +9,7 @@
 | **Built from** | Artifact 4 — Requirements Specification (`Artifacts/Artifact_04_Requirements_Specification.md`), Artifact 6 — System Architecture Document (`Artifacts/Artifact_06_System_Architecture_Document.md`) |
 | **Source answers** | `Question_Answer_Workflow/Layer_07/04_Final_Answers.md` |
 | **Conversation log** | `Question_Answer_Workflow/Layer_07/05_Conversation_Log.md` |
-| **Author** | Prateek |
+| **Author** | Parteek |
 | **Agent used** | Claude only (from my past experience, Claude has been better in a lot of things) |
 
 Every incident gets one **master ID** when it's accepted, and everything inside that incident links to it: evidence, hypotheses, the diagnosis, the proposed fixes, approvals, attempts and the verification. Each of those is its own record with its own ID, saved once and never edited. Every change is written as an **event**, so the whole investigation can be rebuilt step by step, at different levels of detail.
@@ -670,5 +670,5 @@ Only Claude was used (no ChatGPT), so this records where **my original answer an
 
 ---
 
-**Reviewed by:** Prateek
+**Reviewed by:** Parteek
 **Date:** 2026-11-20

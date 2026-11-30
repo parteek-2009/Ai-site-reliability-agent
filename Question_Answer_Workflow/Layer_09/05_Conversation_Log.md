@@ -3,7 +3,7 @@
 **Layer:** 9 — Agent Architecture and Engineering Reasoning
 **Artifact supported:** Artifact 9 — Agent Design Specification (`Artifacts/Artifact_09_Agent_Design_Specification.md`)
 **Built from:** Artifact 3 — Incident and Evidence Catalog, Artifact 7 — Data and Interface Specification, Artifact 8 — Workflow Specification
-**Author:** Prateek
+**Author:** Parteek
 **Date:** 2026-11-21
 
 ---
@@ -71,5 +71,5 @@ The worksheet asks for disagreements between Claude and ChatGPT. Since I only us
 
 ---
 
-**Reviewed by:** Prateek
+**Reviewed by:** Parteek
 **Date:** 2026-11-21

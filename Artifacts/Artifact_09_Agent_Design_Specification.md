@@ -9,7 +9,7 @@
 | **Built from** | Artifact 3 — Incident and Evidence Catalog (`Artifacts/Artifact_03_Incident_and_Evidence_Catalog.md`), Artifact 7 — Data and Interface Specification (`Artifacts/Artifact_07_Data_and_Interface_Specification.md`), Artifact 8 — Workflow Specification (`Artifacts/Artifact_08_Workflow_Specification.md`) |
 | **Source answers** | `Question_Answer_Workflow/Layer_09/04_Final_Answers.md` |
 | **Conversation log** | `Question_Answer_Workflow/Layer_09/05_Conversation_Log.md` |
-| **Author** | Prateek |
+| **Author** | Parteek |
 | **Agent used** | Claude only (from my past experience, Claude has been better in a lot of things) |
 
 An LLM (or SLM) has the power of reasoning, but it can't perform an action. So the platform splits the work in two: **the LLM is the instructor**, which plans what to do and how and requests tools, and **the harness is the doer**, which actually performs the task. The harness (the loop, the tools, retrieval, memory and the checks around the model) is what turns the LLM into an **agent**.
@@ -524,5 +524,5 @@ Only Claude was used (no ChatGPT), so this records where **my original answer an
 
 ---
 
-**Reviewed by:** Prateek
+**Reviewed by:** Parteek
 **Date:** 2026-11-21

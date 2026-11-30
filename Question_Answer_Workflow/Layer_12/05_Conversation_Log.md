@@ -3,7 +3,7 @@
 **Layer:** 12 — Reliability, Observability and Evaluation
 **Artifact supported:** Artifact 12 — Reliability and Evaluation Specification (`Artifacts/Artifact_12_Reliability_and_Evaluation_Specification.md`)
 **Built from:** Artifact 3 — Incident and Evidence Catalog, Artifact 4 — Requirements Specification, Artifact 10 — Inference and Retrieval Specification, Artifact 11 — Safe Remediation Specification
-**Author:** Prateek
+**Author:** Parteek
 **Date:** 2026-11-25
 
 ---
@@ -75,5 +75,5 @@ The worksheet asks for disagreements between Claude and ChatGPT. Since I only us
 
 ---
 
-**Reviewed by:** Prateek
+**Reviewed by:** Parteek
 **Date:** 2026-11-25

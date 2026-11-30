@@ -9,7 +9,7 @@
 | **Built from** | None. This layer begins the worksheet. |
 | **Source answers** | `Question_Answer_Workflow/Layer_01/04_Final_Answers.md` |
 | **Conversation log** | `Question_Answer_Workflow/Layer_01/05_Conversation_Log.md` |
-| **Author** | Prateek |
+| **Author** | Parteek |
 | **Agent used** | Claude only (from my past experience, Claude has been better in a lot of things) |
 
 ---
@@ -516,5 +516,5 @@ Only Claude was used (no ChatGPT), so this records where **my original answer an
 
 ---
 
-**Reviewed by:** Prateek
+**Reviewed by:** Parteek
 **Date:** 2026-11-18

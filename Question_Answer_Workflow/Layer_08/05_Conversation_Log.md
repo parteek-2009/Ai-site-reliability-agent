@@ -3,7 +3,7 @@
 **Layer:** 8 — Distributed Workflows and State Machines
 **Artifact supported:** Artifact 8 — Workflow Specification (`Artifacts/Artifact_08_Workflow_Specification.md`)
 **Built from:** Artifact 6 — System Architecture Document, Artifact 7 — Data and Interface Specification
-**Author:** Prateek
+**Author:** Parteek
 **Date:** 2026-11-20
 
 ---
@@ -68,5 +68,5 @@ The worksheet asks for disagreements between Claude and ChatGPT. Since I only us
 
 ---
 
-**Reviewed by:** Prateek
+**Reviewed by:** Parteek
 **Date:** 2026-11-20

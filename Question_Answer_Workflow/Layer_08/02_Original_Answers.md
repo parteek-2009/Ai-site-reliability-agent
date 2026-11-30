@@ -4,7 +4,7 @@ Source: `Transcripts/Layer_08.md`.
 
 These are my own answers, before any AI review. The wording is only cleaned up from the spoken transcript. No AI suggestions are added here.
 
-Author: Prateek.
+Author: Parteek.
 
 **Not answered:** Q8.13 (I had already answered it in earlier questions), Q8.14, Q8.42 and Q8.45 (I didn't know). Q8.39 I was unsure about.
 

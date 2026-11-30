@@ -4,7 +4,7 @@ Source: `Transcripts/Layer_01.md`.
 
 These are my own answers, before any AI review. The wording is only cleaned up from the spoken transcript, and technology/vendor names are removed to follow the Layer 1 rule. No AI suggestions are added here.
 
-Author: Prateek.
+Author: Parteek.
 
 ---
 

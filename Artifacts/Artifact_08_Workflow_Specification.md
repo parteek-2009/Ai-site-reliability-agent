@@ -9,7 +9,7 @@
 | **Built from** | Artifact 6 — System Architecture Document (`Artifacts/Artifact_06_System_Architecture_Document.md`), Artifact 7 — Data and Interface Specification (`Artifacts/Artifact_07_Data_and_Interface_Specification.md`) |
 | **Source answers** | `Question_Answer_Workflow/Layer_08/04_Final_Answers.md` |
 | **Conversation log** | `Question_Answer_Workflow/Layer_08/05_Conversation_Log.md` |
-| **Author** | Prateek |
+| **Author** | Parteek |
 | **Agent used** | Claude only (from my past experience, Claude has been better in a lot of things) |
 
 An investigation takes minutes or hours, and a worker can crash, a deploy can restart everything, and an external system can time out halfway through a change. So the investigation isn't one function held in memory. It's a **Temporal workflow**: a series of steps whose results are saved side by side, so any worker can continue from the last saved step.
@@ -626,5 +626,5 @@ Only Claude was used (no ChatGPT), so this records where **my original answer an
 
 ---
 
-**Reviewed by:** Prateek
+**Reviewed by:** Parteek
 **Date:** 2026-11-20

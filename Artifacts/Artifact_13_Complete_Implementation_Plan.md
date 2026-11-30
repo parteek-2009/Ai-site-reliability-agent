@@ -9,7 +9,7 @@
 | **Built from** | Artifacts 1 to 12 (`Artifacts/Artifact_01_Product_Requirements_Document.md` … `Artifacts/Artifact_12_Reliability_and_Evaluation_Specification.md`) |
 | **Source answers** | `Question_Answer_Workflow/Layer_13/04_Final_Answers.md` |
 | **Conversation log** | `Question_Answer_Workflow/Layer_13/05_Conversation_Log.md` |
-| **Author** | Prateek |
+| **Author** | Parteek |
 | **Agent used** | Claude only (from my past experience, Claude has been better in a lot of things) |
 
 The architecture is complete, so this artifact turns it into a plan that can be built step by step. **Every milestone ends in something that can be watched working on Incident A**, not in a list of ticked tasks.
@@ -697,5 +697,5 @@ Only Claude was used (no ChatGPT), so this records where **my original answer an
 
 ---
 
-**Reviewed by:** Prateek
+**Reviewed by:** Parteek
 **Date:** 2026-11-28

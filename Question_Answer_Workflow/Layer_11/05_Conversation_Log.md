@@ -3,7 +3,7 @@
 **Layer:** 11 — Patch Generation, Sandboxing, Approval and Execution
 **Artifact supported:** Artifact 11 — Safe Remediation Specification (`Artifacts/Artifact_11_Safe_Remediation_Specification.md`)
 **Built from:** Artifact 5 — Threat Model, Artifact 8 — Workflow Specification, Artifact 9 — Agent Design Specification
-**Author:** Prateek
+**Author:** Parteek
 **Date:** 2026-11-24
 
 ---
@@ -78,5 +78,5 @@ The worksheet asks for disagreements between Claude and ChatGPT. Since I only us
 
 ---
 
-**Reviewed by:** Prateek
+**Reviewed by:** Parteek
 **Date:** 2026-11-24

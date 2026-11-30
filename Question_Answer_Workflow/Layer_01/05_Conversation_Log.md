@@ -2,7 +2,7 @@
 
 **Layer:** 1 — Problem Discovery
 **Artifact supported:** Artifact 1 — Product Requirements Document (`Artifacts/Artifact_01_Product_Requirements_Document.md`)
-**Author:** Prateek
+**Author:** Parteek
 **Date:** 2026-11-18
 
 ---
@@ -67,5 +67,5 @@ The worksheet asks for disagreements between Claude and ChatGPT. Since I only us
 
 ---
 
-**Reviewed by:** Prateek
+**Reviewed by:** Parteek
 **Date:** 2026-11-18

@@ -4,7 +4,7 @@ Source: `Transcripts/Layer_04.md`.
 
 These are my own answers, before any AI review. The wording is only cleaned up from the spoken transcript. No AI suggestions are added here.
 
-Author: Prateek.
+Author: Parteek.
 
 ---
 

@@ -4,7 +4,7 @@ Source: `Transcripts/Layer_12.md`.
 
 These are my own answers, before any AI review. The wording is only cleaned up from the spoken transcript. No AI suggestions are added here.
 
-Author: Prateek.
+Author: Parteek.
 
 **Not answered:** Q12.3 (covered inside my Q12.1 and Q12.16 answers), Q12.13, Q12.25 and Q12.35. I wasn't sure about Q12.14, Q12.15, Q12.22, Q12.44 and Q12.69.
 

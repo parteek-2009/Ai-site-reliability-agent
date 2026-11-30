@@ -4,7 +4,7 @@ Source: `Transcripts/Layer_13.md`.
 
 These are my own answers, before any AI review. The wording is only cleaned up from the spoken transcript. No AI suggestions are added here.
 
-Author: Prateek.
+Author: Parteek.
 
 **Not answered (I didn't know):** Q13.13 (only a guess), Q13.14, Q13.19, Q13.21, Q13.30 and Q13.47. I wasn't sure about Q13.10, Q13.11, Q13.16, Q13.22, Q13.25, Q13.27, Q13.28, Q13.40 and Q13.46.
 

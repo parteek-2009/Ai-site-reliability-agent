@@ -4,7 +4,7 @@ Source: `Transcripts/Layer_11.md`.
 
 These are my own answers, before any AI review. The wording is only cleaned up from the spoken transcript. No AI suggestions are added here. From Q11.66 onwards Wispr Flow wrote my English out in Gurmukhi letters; those answers are read back into English here.
 
-Author: Prateek.
+Author: Parteek.
 
 **Not answered:** Q11.8, Q11.16, Q11.18, Q11.32 and Q11.76 (I didn't know). Q11.27 and Q11.61 I wasn't sure about. Q11.68 I didn't fully understand and took a guess. Q11.92 is cut short because the recording stopped. In Part B I said I don't know containers or Linux well.
 

@@ -9,7 +9,7 @@
 | **Built from** | Artifact 4 — Requirements Specification (`Artifacts/Artifact_04_Requirements_Specification.md`), Artifact 5 — Threat Model (`Artifacts/Artifact_05_Threat_Model.md`) |
 | **Source answers** | `Question_Answer_Workflow/Layer_06/04_Final_Answers.md` |
 | **Conversation log** | `Question_Answer_Workflow/Layer_06/05_Conversation_Log.md` |
-| **Author** | Prateek |
+| **Author** | Parteek |
 | **Agent used** | Claude only (from my past experience, Claude has been better in a lot of things) |
 
 The architecture comes from the responsibilities first and the technologies second. The API only receives and passes the work on; a background worker does the actual stuff; only the executor can touch production. Everything is one codebase, a modular monolith, with no microservices.
@@ -476,5 +476,5 @@ Only Claude was used (no ChatGPT), so this records where **my original answer an
 
 ---
 
-**Reviewed by:** Prateek
+**Reviewed by:** Parteek
 **Date:** 2026-11-20
