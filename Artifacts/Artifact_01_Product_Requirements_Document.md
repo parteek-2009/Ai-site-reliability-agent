@@ -207,10 +207,6 @@ flowchart TB
     G12A --> G13["⑬ Independent check on production:<br/>problem actually gone,<br/>service stable?"]:::check
     G13 --> G14(["⑭ Close the incident with the full record:<br/>timeline, cause, actions, follow-up items"]):::good
 
-    HAND["Hand off to a human any time in ⑤–⑩:<br/>evidence isn't enough, another team's<br/>service, or a new kind of failure"]:::side
-    G5 -.- HAND
-    G10 -.- HAND
-
     classDef agent fill:#EEF2FF,stroke:#6366F1,stroke-width:1.5px,color:#312E81
     classDef human fill:#F0F9FF,stroke:#0284C7,stroke-width:1.5px,color:#0C4A6E
     classDef check fill:#FFFBEB,stroke:#D97706,stroke-width:1.5px,color:#78350F
@@ -538,6 +534,5 @@ All assumptions are **provisional** until validated. By my decision, no owner na
 | U1 | How many alerts actually need action | Q1.1 |
 | U2 | How long each part of an investigation takes | Q1.1 |
 | U3 | How many incidents repeat | Q1.1 |
-| U4 | Whether the organisation keeps an ownership record and on-call rotation, and whether it's accurate | Q1.2 |
-| U5 | Blast radius, and whether the business has commitments on availability | Q1.3 |
-| U6 | The organisation's existing rules for approving changes, and whether high-risk changes need two approvers | Q1.11 |
+| U4 | Blast radius, and whether the business has commitments on availability | Q1.3 |
+| U5 | The organisation's existing rules for approving changes, and whether high-risk changes need two approvers | Q1.11 |
