@@ -48,6 +48,7 @@ Assumptions are marked *provisional*, with a validation condition. By my decisio
 | 1.9 (second pass) | Real / noise / existing incident from the alert and dashboards; severity High/Mid/Low, mainly by customer/business impact |
 | 1.10, 1.17, 1.20 (second pass) | Replaced with my new 14-step general platform sequence and its reference scenario: safe immediate mitigation with approval at step 6, hypothesis tested in a safe copy, mitigate later only if not already recovered, independent check, close with the full record |
 | 1.16 (second pass) | "runbooks" replaced by traces and documentation |
+| 1.4, 1.10, 1.17, 1.20 (third pass) | Steps 7 and 8 swapped: check previous/similar incidents first, then investigate |
 
 ---
 
@@ -87,8 +88,8 @@ Keep an up-to-date record of who owns each service and who is on call. When an a
 6. Look for a safe immediate mitigation.
    - If a safe mitigation is obvious → apply it and check whether the impact decreases.
    - If no safe mitigation is available → continue investigating.
-7. Investigate using logs, metrics, traces, dashboards, documentation, and dependencies.
-8. Check previous/similar incidents for clues.
+7. Check previous/similar incidents for clues.
+8. Investigate using logs, metrics, traces, dashboards, documentation, and dependencies.
 9. Form a hypothesis → test it → confirm/reject it → repeat.
 10. Once enough is understood, mitigate/recover the service if it hasn't already been recovered before because it can only be mitigated by knowing the cause first.
 11. Determine the permanent fix → develop it → test it in a non-production environment.
@@ -161,8 +162,8 @@ The general workflow, from the alert to the close:
 6. Look for a safe immediate mitigation.
    - If a safe mitigation is obvious → human approves → apply it → check whether the impact decreases.
    - If not → continue investigating.
-7. Investigate using logs, metrics, traces, dashboards, documentation and dependencies.
-8. Check previous/similar incidents for clues.
+7. Check previous/similar incidents for clues.
+8. Investigate using logs, metrics, traces, dashboards, documentation and dependencies.
 9. Form a hypothesis → test it in a safe copy → confirm/reject it → repeat.
 10. Once the cause is known, mitigate/recover the service if it hasn't already been recovered → human approves → apply → check.
 11. Determine the permanent fix → write it → test it in a safe copy → repeat until the tests pass.
@@ -246,7 +247,7 @@ An MVP following 80/20: 20% of the effort for 80% of the value. Solve the bigges
 Later (not in the MVP): edge cases and general code repair.
 
 ### Q1.17 Design a demonstration that begins with an incident and ends with a verified recovery.
-Use the reference scenario: alert → real, noise, or existing incident → snapshot the evidence → impact and severity → notify the team, wake up the on-call, send the initial message → check recent changes → safe immediate mitigation: human approves the rollback, errors stop → investigate → check previous incidents → form a hypothesis and test it in a safe copy → confirmed → write the permanent fix and test it in a safe copy → human approves the exact change → deploy to production → independent check → close the incident with the full record.
+Use the reference scenario: alert → real, noise, or existing incident → snapshot the evidence → impact and severity → notify the team, wake up the on-call, send the initial message → check recent changes → safe immediate mitigation: human approves the rollback, errors stop → check previous incidents → investigate → form a hypothesis and test it in a safe copy → confirmed → write the permanent fix and test it in a safe copy → human approves the exact change → deploy to production → independent check → close the incident with the full record.
 
 Then do one second run where the evidence is insufficient and the system escalates instead of guessing. Main path only; no edge cases.
 
@@ -278,8 +279,8 @@ The same general workflow, made concrete for this scenario. HTTP 500 means an in
 4. Notify the team, wake up the on-call, send the initial message.
 5. Recent changes: a new version was deployed just before the errors started, and it changed one configuration value.
 6. Safe immediate mitigation: the change clearly matches the error → human approves → roll back to the previous version → the errors stop.
-7. Investigate: the logs link the errors to the changed configuration value.
-8. Previous incidents: check for similar configuration mistakes before.
+7. Previous incidents: check for similar configuration mistakes before.
+8. Investigate: the logs link the errors to the changed configuration value.
 9. Hypothesis: the new configuration value is wrong → test it in a safe copy: the new value fails and the old value works → confirmed.
 10. Mitigate: already done by the rollback in step 6, so skipped.
 11. Permanent fix: put the correct value into the new version → test it in a safe copy → the failing request works and nothing else breaks.
