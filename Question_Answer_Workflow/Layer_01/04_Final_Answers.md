@@ -50,6 +50,7 @@ Assumptions are marked *provisional*, with a validation condition. By my decisio
 | 1.16 (second pass) | "runbooks" replaced by traces and documentation |
 | 1.4, 1.10, 1.17, 1.20 (third pass) | Steps 7 and 8 swapped: check previous/similar incidents first, then investigate |
 | 1.10 (third pass) | Step 13: "if not, or if it can't tell, hand it to the on-call" removed |
+| 1.12 (third pass) | "If not recovered or can't tell, stop and hand it to the on-call to undo and escalate" removed |
 
 ---
 
@@ -183,7 +184,6 @@ A human who currently has authority over that specific service: the service or c
 - **Before release:** an independent checker replays the original failing case and similar ones, and checks for side effects on other features. The results go to the human.
 - **After the change:** the checker ignores the AI's claim and watches the live service. Is the error rate back to its level before the incident? Are response times normal? Does the request that was failing now work? It keeps watching for a set period, not just one check.
 - The result is one of three: **recovered**, **not recovered** or **can't tell**. The AI saying "fixed" counts for nothing.
-- If it's not recovered or can't tell, the platform stops and hands it to the on-call engineer to undo the change and escalate, without trying again by itself.
 
 ### Q1.13 How should the AI behave when telemetry is incomplete?
 - Don't guess. Present everything collected in an organised way and say clearly what's missing.
