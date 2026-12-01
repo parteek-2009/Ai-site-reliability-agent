@@ -109,8 +109,8 @@ flowchart LR
 6. Look for a safe immediate mitigation.
    - If a safe mitigation is obvious → apply it and check whether the impact decreases.
    - If no safe mitigation is available → continue investigating.
-7. Investigate using logs, metrics, traces, dashboards, documentation, and dependencies.
-8. Check previous/similar incidents for clues.
+7. Check previous/similar incidents for clues.
+8. Investigate using logs, metrics, traces, dashboards, documentation, and dependencies.
 9. Form a hypothesis → test it → confirm/reject it → repeat.
 10. Once enough is understood, mitigate/recover the service if it hasn't already been recovered before because it can only be mitigated by knowing the cause first.
 11. Determine the permanent fix → develop it → test it in a non-production environment.
@@ -132,8 +132,8 @@ flowchart TB
     T5 --> T6{"⑥ Is a safe immediate<br/>mitigation obvious?"}:::step
     T6 -- "Yes" --> M1["Apply it and check whether<br/>the impact decreases"]:::step
     T6 -- "No" --> T7
-    M1 --> T7["⑦ Investigate: logs, metrics, traces,<br/>dashboards, documentation,<br/>dependencies"]:::step
-    T7 --> T8["⑧ Check previous / similar<br/>incidents for clues"]:::step
+    M1 --> T7["⑦ Check previous / similar<br/>incidents for clues"]:::step
+    T7 --> T8["⑧ Investigate: logs, metrics, traces,<br/>dashboards, documentation,<br/>dependencies"]:::step
     T8 --> T9["⑨ Form a hypothesis, test it,<br/>confirm or reject it, repeat"]:::step
     T9 --> T10["⑩ Once enough is understood:<br/>mitigate / recover the service<br/>if not already recovered"]:::step
     T10 --> T11["⑪ Determine the permanent fix,<br/>develop it, test it in a<br/>non-production environment"]:::step
@@ -168,8 +168,8 @@ The engineer shouldn't sit blank for 10 minutes while the platform investigates.
 6. Look for a safe immediate mitigation.
    - If a safe mitigation is obvious → human approves → apply it → check whether the impact decreases.
    - If not → continue investigating.
-7. Investigate using logs, metrics, traces, dashboards, documentation and dependencies.
-8. Check previous/similar incidents for clues.
+7. Check previous/similar incidents for clues.
+8. Investigate using logs, metrics, traces, dashboards, documentation and dependencies.
 9. Form a hypothesis → test it in a safe copy → confirm/reject it → repeat.
 10. Once the cause is known, mitigate/recover the service if it hasn't already been recovered → human approves → apply → check.
 11. Determine the permanent fix → write it → test it in a safe copy → repeat until the tests pass.
@@ -195,8 +195,8 @@ flowchart TB
     G6 -- "Yes" --> M1{"Human approves"}:::human
     M1 --> M2["Apply it, check whether<br/>the impact decreases"]:::agent
     G6 -- "No" --> G7
-    M2 --> G7["⑦ Investigate: logs, metrics, traces,<br/>dashboards, documentation,<br/>dependencies"]:::agent
-    G7 --> G8["⑧ Check previous / similar<br/>incidents for clues"]:::agent
+    M2 --> G7["⑦ Check previous / similar<br/>incidents for clues"]:::agent
+    G7 --> G8["⑧ Investigate: logs, metrics, traces,<br/>dashboards, documentation,<br/>dependencies"]:::agent
     G8 --> G9["⑨ Form a hypothesis, test it in a<br/>safe copy, confirm or reject it, repeat"]:::check
     G9 --> G10{"⑩ Cause known:<br/>service already recovered?"}:::check
     G10 -- "No" --> R1{"Human approves"}:::human
@@ -231,8 +231,8 @@ flowchart TB
 4. Notify the team, wake up the on-call, send the initial message.
 5. Recent changes: a new version was deployed just before the errors started, and it changed one configuration value.
 6. Safe immediate mitigation: the change clearly matches the error → human approves → roll back to the previous version → the errors stop.
-7. Investigate: the logs link the errors to the changed configuration value.
-8. Previous incidents: check for similar configuration mistakes before.
+7. Previous incidents: check for similar configuration mistakes before.
+8. Investigate: the logs link the errors to the changed configuration value.
 9. Hypothesis: the new configuration value is wrong → test it in a safe copy: the new value fails and the old value works → confirmed.
 10. Mitigate: already done by the rollback in step 6, so skipped.
 11. Permanent fix: put the correct value into the new version → test it in a safe copy → the failing request works and nothing else breaks.
@@ -251,8 +251,8 @@ flowchart TB
     S4 --> S5["⑤ Recent changes: a new version deployed<br/>just before the errors started,<br/>it changed one configuration value"]:::agent
     S5 --> S6{"⑥ Safe immediate mitigation:<br/>the change clearly matches the error.<br/>Human approves the rollback"}:::human
     S6 --> S6A["Roll back to the previous version:<br/>the errors stop"]:::agent
-    S6A --> S7["⑦ Investigate: the logs link<br/>the errors to the changed<br/>configuration value"]:::agent
-    S7 --> S8["⑧ Previous incidents: check for<br/>similar configuration mistakes"]:::agent
+    S6A --> S7["⑦ Previous incidents: check for<br/>similar configuration mistakes"]:::agent
+    S7 --> S8["⑧ Investigate: the logs link<br/>the errors to the changed<br/>configuration value"]:::agent
     S8 --> S9["⑨ Hypothesis: the new value is wrong.<br/>Safe copy: new value fails,<br/>old value works → confirmed"]:::check
     S9 --> S10["⑩ Mitigate: already done by<br/>the rollback in ⑥, so skipped"]:::side
     S10 --> S11["⑪ Permanent fix: correct value in the<br/>new version. Safe copy: failing request<br/>works, nothing else breaks"]:::check
@@ -280,7 +280,7 @@ flowchart TB
 | UC3 | **Assess impact and severity** | Quickly estimate the impact (affected users, cost, blast radius (how much else breaks along with it)), using the dashboard and how important the service is. Set the severity (High/Mid/Low), based mainly on customer/business impact. |
 | UC4 | **Notify with the initial message** | Notify the owning team and wake up the on-call engineer, with an initial message: what the error is about and what the platform is going to do, using only what the alert shows before any investigation. Escalate if necessary. |
 | UC5 | **Check recent changes** | Check recent deployments, configuration, feature flags, infrastructure and dependencies, and match when they changed against when the errors started. |
-| UC6 | **Bring scattered information together** | Investigate the logs, metrics, traces, dashboards, documentation and dependencies, and check previous/similar incidents for clues. Combine everything into a short summary. |
+| UC6 | **Bring scattered information together** | Check previous/similar incidents for clues, then investigate the logs, metrics, traces, dashboards, documentation and dependencies. Combine everything into a short summary. |
 | UC7 | **Form a hypothesis** | Use the evidence and the history to form the most likely cause, with its evidence and an honest confidence level. |
 | UC8 | **Test the hypothesis** | Test it in a safe copy, confirm or reject it, and repeat until the cause is known. |
 | UC9 | **Reduce the damage** | Right after checking recent changes, look for a safe immediate mitigation. If one is obvious, apply it after human approval and check whether the impact decreases. If not, keep investigating, and once the cause is known, mitigate/recover the service (if it isn't already recovered) after human approval, then check. |
@@ -461,7 +461,7 @@ Before release, the independent checker also replays the original failing case a
 
 ### 2. The demonstration works end to end
 
-Using the reference scenario: alert → real, noise, or existing incident → snapshot the evidence → impact and severity → notify the team, wake up the on-call, send the initial message → check recent changes → safe immediate mitigation: human approves the rollback, errors stop → investigate → check previous incidents → form a hypothesis and test it in a safe copy → confirmed → write the permanent fix and test it in a safe copy → human approves the exact change → deploy to production → independent check → close the incident with the full record.
+Using the reference scenario: alert → real, noise, or existing incident → snapshot the evidence → impact and severity → notify the team, wake up the on-call, send the initial message → check recent changes → safe immediate mitigation: human approves the rollback, errors stop → check previous incidents → investigate → form a hypothesis and test it in a safe copy → confirmed → write the permanent fix and test it in a safe copy → human approves the exact change → deploy to production → independent check → close the incident with the full record.
 
 Then a **second run where the evidence is insufficient and the system escalates instead of guessing**. Main path only, no edge cases.
 
