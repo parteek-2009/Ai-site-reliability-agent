@@ -1,16 +1,8 @@
-# Artifact 3 — Incident and Evidence Catalog
+# Incident and Evidence Catalog
 
 ### AI Site Reliability Agent · Layer 3 — SRE Fundamentals
 
 > **How does an incident actually happen?**
-
-| | |
-|---|---|
-| **Built from** | Artifact 1 — Product Requirements Document (`Artifacts/Artifact_01_Product_Requirements_Document.md`), Artifact 2 — Scope and Constraints Document (`Artifacts/Artifact_02_Scope_and_Constraints_Document.md`) |
-| **Source answers** | `Question_Answer_Workflow/Layer_03/04_Final_Answers.md` |
-| **Conversation log** | `Question_Answer_Workflow/Layer_03/05_Conversation_Log.md` |
-| **Author** | Parteek |
-| **Agent used** | Claude only (from my past experience, Claude has been better in a lot of things) |
 
 ---
 
@@ -28,8 +20,6 @@ All three happen in the same application: the reference scenario's **Python web 
 ---
 
 ## 3.1 Initial alert
-
-**Answers:** Q3.9, Q3.10, Q3.11, Q3.22, Q3.29
 
 ### When it becomes an incident
 An incident is declared when **real users or money are being hurt, it needs action, and it won't fix itself**. It's decided by user impact, not by who caused it:
@@ -71,8 +61,6 @@ The monitoring sends the alert, with proper rules about when to send it.
 ---
 
 ## 3.2 Service context
-
-**Answers:** Q3.1, Q3.2, Q3.3, Q3.4, Q3.5, Q3.31, Q3.32
 
 ### How a request travels
 
@@ -125,8 +113,6 @@ The organisation's tools hold the evidence. Each one is reached through a **conn
 
 ## 3.3 Logs
 
-**Answers:** Q3.17, Q3.20, Q3.31
-
 A log entry records one event with the **5 W's and 1 H**, in a **structured** format (fields, not free text), with no passwords, secrets or personal data:
 
 | W/H | Field |
@@ -149,8 +135,6 @@ Logs show what failed and where, but they **can't tell how often**: they are sin
 ---
 
 ## 3.4 Metrics
-
-**Answers:** Q3.18, Q3.21, Q3.22, Q3.23, Q3.24, Q3.25, Q3.28, Q3.29
 
 The numbers the application exposes, and what each one answers:
 
@@ -185,8 +169,6 @@ It also has a time range with comparison to normal, drill-down (service, then en
 
 ## 3.5 Traces
 
-**Answers:** Q3.19, Q3.30
-
 A request is followed across services with **distributed tracing**:
 - The first service gives the request a unique **trace ID**, and every service passes it on in the request headers.
 - Each service records a **span**: service, operation, start and end, success or error, and which span called it.
@@ -208,8 +190,6 @@ Every service must take part; one that doesn't pass the trace ID along breaks th
 ---
 
 ## 3.6 Deployment changes
-
-**Answers:** Q3.6, Q3.7, Q3.14, Q3.26
 
 ### How a new version goes out
 
@@ -277,8 +257,6 @@ The new changes stay in version control. **Database changes may not undo cleanly
 
 ## 3.7 Expected root cause
 
-**Answers:** Q3.7, Q3.8, Q3.12, Q3.13, Q3.33
-
 ### How engineers get from evidence to a cause
 
 ```mermaid
@@ -327,8 +305,6 @@ All three need logs, metrics, the deployment history, past incident history, and
 
 ## 3.8 Supporting evidence
 
-**Answers:** Q3.27, Q3.34
-
 A deployment at the same time as the errors is **a strong signal, but not proof**:
 - busy systems deploy many times a day
 - other things may change at the same time (traffic spike, outside service, scheduled job)
@@ -359,8 +335,6 @@ A deployment at the same time as the errors is **a strong signal, but not proof*
 
 ## 3.9 Contradicting evidence
 
-**Answers:** Q3.27, Q3.35
-
 These observations would contradict a deployment hypothesis:
 - **History:** incidents like this came from something else in the past.
 - **No linkage:** the changes don't link to the error.
@@ -382,8 +356,6 @@ These observations would contradict a deployment hypothesis:
 ---
 
 ## 3.10 Expected escalation behavior
-
-**Answers:** Q3.15, Q3.16, Q3.36, Q3.37
 
 ### The incident lifecycle
 
@@ -544,8 +516,3 @@ Only Claude was used (no ChatGPT), so this records where **my original answer an
 | 3.30 | Claude should answer | OpenTelemetry and W3C Trace Context | Took Claude's |
 | 3.35 | History and linkage | The "unrelated" failure may be caused by the config | Merged both |
 | 3.36 | Hand off if monitoring is down for days | Minutes, tied to the time limit and priority | Took Claude's on the wait limit; kept my flow |
-
----
-
-**Reviewed by:** Parteek
-**Date:** 2026-11-19
