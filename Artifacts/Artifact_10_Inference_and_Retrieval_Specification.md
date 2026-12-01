@@ -1,16 +1,8 @@
-# Artifact 10 — Inference and Retrieval Specification
+# Inference and Retrieval Specification
 
 ### AI Site Reliability Agent · Layer 10 — Inference and Retrieval
 
 > **How do we run models reliably and give them the right information?**
-
-| | |
-|---|---|
-| **Built from** | Artifact 2 — Scope and Constraints Document (`Artifacts/Artifact_02_Scope_and_Constraints_Document.md`), Artifact 9 — Agent Design Specification (`Artifacts/Artifact_09_Agent_Design_Specification.md`) |
-| **Source answers** | `Question_Answer_Workflow/Layer_10/04_Final_Answers.md` |
-| **Conversation log** | `Question_Answer_Workflow/Layer_10/05_Conversation_Log.md` |
-| **Author** | Parteek |
-| **Agent used** | Claude only (from my past experience, Claude has been better in a lot of things) |
 
 This artifact holds two separate designs:
 - **Running models reliably (10.1 – 10.8):** which models and providers, one gateway in front of them, and the limits on money, time, retries and parallel calls.
@@ -23,8 +15,6 @@ The provider only turns input into output. Everything around the call (masking, 
 ---
 
 ## 10.1 Provider capability matrix
-
-**Answers:** Q10.1 – Q10.4, Q10.6 – Q10.9, Q10.22, Q10.24
 
 ### The model and the provider
 
@@ -89,8 +79,6 @@ If a provider can only return JSON text, its output can be converted into the fo
 ---
 
 ## 10.2 Model gateway contracts
-
-**Answers:** Q10.10 – Q10.21, Q10.23
 
 ### One gateway, one adapter per provider
 
@@ -210,8 +198,6 @@ To reproduce an investigation months later, every call keeps: the provider, the 
 
 ## 10.3 Claude adapter
 
-**Answers:** Q10.10 – Q10.12, Q10.15, Q10.18, Q10.19
-
 The adapter for Anthropic, the first provider (D-62). OpenAI has an adapter with the same contract.
 
 | Part | What the adapter does |
@@ -229,8 +215,6 @@ The adapter for Anthropic, the first provider (D-62). OpenAI has an adapter with
 ---
 
 ## 10.4 Tinker adapter
-
-**Answers:** Q10.5
 
 **There is no Tinker adapter in v1.** Tinker (Thinking Machines) is a service for **fine-tuning** open-source models, and v1 uses existing general models with no fine-tuning (D-11, D-62, D-67). If it's ever added, it's a later version (see **Later versions**).
 
@@ -254,8 +238,6 @@ Prompting **instructs** a general model; fine-tuning **changes** the model, beca
 ---
 
 ## 10.5 Budget policy
-
-**Answers:** Q10.25, Q10.27 – Q10.29, Q10.36
 
 ### The unit
 
@@ -296,8 +278,6 @@ Calls that start together each reserve first, so together they can never overspe
 
 ## 10.6 Concurrency policy
 
-**Answers:** Q10.6, Q10.30, Q10.31
-
 | Level | Rule |
 |---|---|
 | **Incidents at once** | A fixed number of slots (D-42: 10, provisional), the rest in a priority queue; when one finishes, the next by priority starts; one slot kept for P0 (R-43). Still needed with an API (10.1) |
@@ -309,8 +289,6 @@ The per-incident numbers are set from measurement: first the main reasons for mo
 ---
 
 ## 10.7 Retry and timeout policy
-
-**Answers:** Q10.32, Q10.33, Q10.37 – Q10.39
 
 ### Two time limits, nested
 
@@ -353,8 +331,6 @@ No context is lost in a switch: each call is separate, and the platform sends th
 
 ## 10.8 Token accounting
 
-**Answers:** Q10.25, Q10.26, Q10.34, Q10.35
-
 | Rule | Detail |
 |---|---|
 | **Separate counts** | Every call records input tokens, output tokens and cached input tokens separately, with the provider and model. Output tokens usually cost several times more, so mixing them gives the wrong cost. Input differs from call to call |
@@ -367,8 +343,6 @@ No context is lost in a switch: each call is separate, and the platform sends th
 ---
 
 ## 10.9 BM25 ingestion and search
-
-**Answers:** Q10.40 – Q10.42, Q10.45 – Q10.50, Q10.52 – Q10.56
 
 ### Why retrieval at all
 
@@ -459,8 +433,6 @@ What an old incident already cited stays in its record (R-63).
 
 ## 10.10 Chunking strategy
 
-**Answers:** Q10.43, Q10.44
-
 A **chunk** is a small piece of a document, and the smallest unit search returns, always returned whole. Whole documents are never returned, because the prompt has limited room, extra text distracts the model, a small piece about one topic matches more cleanly, and a citation should point to the exact section.
 
 | Rule | Detail |
@@ -476,8 +448,6 @@ Fixed-size chunking (cut every N words) is not used: it can separate instruction
 ---
 
 ## 10.11 Context assembly
-
-**Answers:** Q10.57 – Q10.63
 
 ```mermaid
 %%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
@@ -538,8 +508,6 @@ Summaries are for engineers to read. When something must be verified, a summary 
 
 ## 10.12 Prompt versioning
 
-**Answers:** Q10.13, Q10.23, Q10.64
-
 | Rule | Detail |
 |---|---|
 | **Versioned files** | System prompts, skill files, output schemas and the tool registry are files kept in the repository; every change makes a new version |
@@ -572,8 +540,6 @@ A later incident that a separate check finds very similar retrieves it as a **hi
 ---
 
 ## 10.13 Retrieval evaluation
-
-**Answers:** Q10.51
 
 A score measures closeness, not correctness: a chunk can score high and still be wrong. So retrieval is measured on a **labelled test set**: questions whose right chunks are already known, taken from the fixtures and the confirmed past incidents.
 
@@ -680,8 +646,3 @@ Only Claude was used (no ChatGPT), so this records where **my original answer an
 | 10.55 | Fetch from the original source each time and delete the copy after | The index is a copy; tombstones | Took Claude's; kept my masking at ingestion |
 | 10.57, 10.60 | A small model decides what goes in and compresses it | Deterministic first; the small model never silently drops | Both |
 | 10.59 | Set both contradicting sources aside, use other evidence | Keep both side by side (R-23, R-29) | Both: kept visible, and other evidence collected |
-
----
-
-**Reviewed by:** Parteek
-**Date:** 2026-11-22
