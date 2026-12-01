@@ -16,7 +16,7 @@ The organisation runs many services and engineers keep getting alerts. The real 
 - the **same failures keep coming back**
 - most of the time goes into **collecting information and jumping between places, not actually thinking**
 
-Before an engineer even finds the cause, they get woken up, decide noise vs. actionable, set the priority (P0/P1/P2), tell others, collect logs from many places, check recent deployments and configuration changes, check dependencies, look through past documentation and fixes, find other people who know the system, and make guesses until something fits.
+Before an engineer even finds the cause, they get woken up, decide noise vs. actionable, set the severity (High/Mid/Low), tell others, collect logs from many places, check recent deployments and configuration changes, check dependencies, look through past documentation and fixes, find other people who know the system, and make guesses until something fits.
 
 ```mermaid
 %%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
@@ -275,20 +275,20 @@ flowchart TB
 
 | # | Use case | What the platform does |
 |---|---|---|
-| UC1 | **Sort the alert** | Decide noise vs. actionable, using the dashboard and the history of noise for that alert. If it's noise, log it with the reason, notify the team and stop. Group duplicate alerts into one incident. |
-| UC2 | **Snapshot the evidence** | As soon as the alert is actionable, save the evidence as it is (logs, metrics, settings, recent deployments), since it can change or disappear. |
-| UC3 | **Quick triage** | Quickly estimate the impact (affected users, cost, blast radius (how much else breaks along with it)), using the dashboard and how important the service is. Set the priority. |
-| UC4 | **Notify with the initial message** | Notify the owning team and wake up the on-call engineer, with an initial message: what the error is about and what the platform is going to do, using only what the alert shows before any investigation. |
-| UC5 | **Check recent changes** | Check recent deployments, settings and dependencies, and match when they changed against when the errors started. |
-| UC6 | **Bring scattered information together** | Investigate the logs, metrics, runbooks and past documents to look for the cause, and combine everything into a short summary. |
-| UC7 | **Find the likely cause** | Use the evidence and the history to find the most likely cause, with its evidence and an honest confidence level. |
-| UC8 | **Test the cause** | Check in a safe copy whether the chosen cause is really the cause. Mandatory for P0, and for P1 where possible. Ask for human approval when needed. |
-| UC9 | **Reduce the damage** | Once the cause is confirmed, undo the change or roll back to stop the damage, after human approval. |
-| UC10 | **Write and test the proper fix** | Use the history of past fixes, write the proper fix, and test it in a safe copy: replay the original failing case and check that nothing else breaks. |
+| UC1 | **Sort the alert** | Check the alert and dashboards (and the history of noise for that alert): is it real, noise, or already part of an existing incident? If it's part of an existing incident, group it into that incident. If it's noise, log it with the reason, notify the team and stop. |
+| UC2 | **Snapshot the evidence** | As soon as the alert is real, save the evidence as it is (logs, metrics, settings, recent deployments), since it can change or disappear. |
+| UC3 | **Assess impact and severity** | Quickly estimate the impact (affected users, cost, blast radius (how much else breaks along with it)), using the dashboard and how important the service is. Set the severity (High/Mid/Low), based mainly on customer/business impact. |
+| UC4 | **Notify with the initial message** | Notify the owning team and wake up the on-call engineer, with an initial message: what the error is about and what the platform is going to do, using only what the alert shows before any investigation. Escalate if necessary. |
+| UC5 | **Check recent changes** | Check recent deployments, configuration, feature flags, infrastructure and dependencies, and match when they changed against when the errors started. |
+| UC6 | **Bring scattered information together** | Investigate the logs, metrics, traces, dashboards, documentation and dependencies, and check previous/similar incidents for clues. Combine everything into a short summary. |
+| UC7 | **Form a hypothesis** | Use the evidence and the history to form the most likely cause, with its evidence and an honest confidence level. |
+| UC8 | **Test the hypothesis** | Test it in a safe copy, confirm or reject it, and repeat until the cause is known. |
+| UC9 | **Reduce the damage** | Right after checking recent changes, look for a safe immediate mitigation. If one is obvious, apply it after human approval and check whether the impact decreases. If not, keep investigating, and once the cause is known, mitigate/recover the service (if it isn't already recovered) after human approval, then check. |
+| UC10 | **Write and test the permanent fix** | Determine the permanent fix, write it, and test it in a safe copy: replay the original failing case and check that nothing else breaks. Repeat until the tests pass. |
 | UC11 | **Get approval** | Show the human everything the platform did, with reasoning and sources, and take approval for exactly that change. |
-| UC12 | **Apply and verify recovery** | Apply the approved fix. An independent checker ignores the AI's claim and watches the live service: recovered, not recovered or can't tell. Keep monitoring for a set time. If it's not recovered or can't tell, stop and hand it to the on-call engineer to undo the change and escalate, without trying again by itself. |
+| UC12 | **Apply and verify recovery** | Apply the approved fix to production. An independent checker ignores the AI's claim and watches the live service: recovered, not recovered or can't tell. Keep monitoring for a set time. If it's not recovered or can't tell, stop and hand it to the on-call engineer to undo the change and escalate, without trying again by itself. |
 | UC13 | **Handle incomplete evidence** | Don't guess. Show what was collected and what's missing, ask the human for it, propose no change, record the gap as a follow-up, and stop within a time limit. |
-| UC14 | **Keep the incident record** | One organised record: what was found, where (link), when, why the agent acted, and who or what did each action. Never edited, only added to. Survives restarts. Like a memory layer. |
+| UC14 | **Keep the incident record** | One organised record: what was found, where (link), when, why the agent acted, and who or what did each action. Never edited, only added to. Survives restarts. Like a memory layer. Kept from the first step, not written at the end. When the incident is closed, the record has the timeline, cause, actions and follow-up items. |
 
 ### The MVP: smallest genuinely useful product (80/20)
 
@@ -325,7 +325,7 @@ flowchart LR
 ```
 
 - **Sort the alert first:** noise vs. actionable, and group duplicates.
-- **Find the evidence from scattered information:** recent changes, logs, metrics, runbooks and past incidents, brought together in one place.
+- **Find the evidence from scattered information:** recent changes, logs, metrics, traces, documentation and past incidents, brought together in one place.
 - **Find the cause** from that evidence, and test that it's really the cause.
 - **Write a small fix and test it properly** in a safe copy. In the MVP, the fix is only undoing a recent change or putting back an old setting. Replay the failing case and check that nothing else breaks.
 - **Get it into production,** only after human approval.
@@ -461,7 +461,7 @@ Before release, the independent checker also replays the original failing case a
 
 ### 2. The demonstration works end to end
 
-Using the reference scenario: alert → check if it's from an incident already open → noise or actionable → snapshot the evidence → how serious (priority) → notify the team and on-call with the initial message → check recent deployments, settings and dependencies → investigate → find the cause and test it in a safe copy → human approves reducing the damage → previous value restored → write the proper fix and test it in a safe copy → human approves the fix → apply it → check it's working → keep monitoring for a set time → close with the full record.
+Using the reference scenario: alert → real, noise, or existing incident → snapshot the evidence → impact and severity → notify the team, wake up the on-call, send the initial message → check recent changes → safe immediate mitigation: human approves the rollback, errors stop → investigate → check previous incidents → form a hypothesis and test it in a safe copy → confirmed → write the permanent fix and test it in a safe copy → human approves the exact change → deploy to production → independent check → close the incident with the full record.
 
 Then a **second run where the evidence is insufficient and the system escalates instead of guessing**. Main path only, no edge cases.
 
