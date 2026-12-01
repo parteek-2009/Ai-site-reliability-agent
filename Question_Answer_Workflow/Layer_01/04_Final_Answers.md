@@ -50,6 +50,7 @@ Assumptions are marked *provisional*, with a validation condition. By my decisio
 | 1.16 (second pass) | "runbooks" replaced by traces and documentation |
 | 1.4, 1.10, 1.17, 1.20 (third pass) | Steps 7 and 8 swapped: check previous/similar incidents first, then investigate |
 | 1.10 (third pass) | Step 13: "if not, or if it can't tell, hand it to the on-call" removed |
+| 1.2 (third pass) | Unknown "does the organisation keep an ownership record and on-call rotation" removed; the assumption already covers it |
 | 1.12 (third pass) | "If not recovered or can't tell, stop and hand it to the on-call to undo and escalate" removed |
 
 ---
@@ -71,7 +72,6 @@ Measure these before deciding what to build. My method for each alert comes in l
 
 ### Q1.2 How would you identify the people responsible for handling these failures?
 Keep an up-to-date record of who owns each service and who is on call. When an alert fires, notify the on-call person and the service owner straight away, and investigate in parallel. Don't notify everyone (10–15 people). For now, we assume this record exists and is accurate.
-- **Unknown:** does the organisation keep an ownership record and on-call rotation, and is it accurate?
 - **Assumption (provisional):** every service has an identifiable owner. Validate with the organisation.
 - **Assumption (provisional):** the organisation keeps an up-to-date ownership record and on-call rotation for every service. Validate by checking the record against real services and teams.
 
