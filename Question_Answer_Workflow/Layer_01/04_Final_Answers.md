@@ -28,6 +28,23 @@ Assumptions are marked *provisional*, with a validation condition. By my decisio
 | 1.21 | AI answer approved |
 | 1.22 | My and AI answers merged, in my language |
 
+### Changes after reviewing Artifact 1 (2026-12-01)
+| Q | Change |
+|---|---|
+| 1.1 | "Not clear who owns what" reworded: if it's not clear who should handle an alert, people wait for someone else or several jump in at once |
+| 1.2 | People who made the change and the fallback team removed; assumed the ownership record exists and is accurate (new assumption) |
+| 1.3 | Business row expanded (shared dependency, contract penalties explained, e-commerce example); e-commerce example added for users |
+| 1.4 | Replaced with my 13 steps of what the engineer does today, with the shortcut at step 6 and asking for help in steps 6–9 |
+| 1.8 | Removed "spoils the history" |
+| 1.9 | Check for an open incident first; noise uses the dashboard and noise history and is logged with the reason; no 30–60 s; the initial message comes from the alert alone, before investigation, and its content is no longer open |
+| 1.10 | Replaced with the general workflow: test the cause, reduce the damage with approval, then use the history, write and test the proper fix |
+| 1.11 | A senior engineer approves when only they have the authority |
+| 1.12 | If not recovered or can't tell, stop and hand it to the on-call engineer to undo and escalate |
+| 1.15 | Added "Why it works" |
+| 1.16 | New MVP list; the "biggest pain point" assumption removed |
+| 1.17, 1.20 | Replaced with the new general workflow and its reference-scenario version |
+| 1.22 | Four points became three: "recovery checks fail" and "outside what the system may handle" removed; the third point is a new kind of failure |
+
 ---
 
 ## A. Understanding the Problem
@@ -36,7 +53,7 @@ Assumptions are marked *provisional*, with a validation condition. By my decisio
 First understand how alerts are handled today and where the time and effort actually go. To do this, look at alert history and past incidents, and talk to the engineers. The likely underlying problems are:
 - many alerts are just noise
 - the information needed is scattered in many places
-- it's not clear who owns what
+- if it's not clear who should handle an alert, people either wait for someone else to act or several jump in at once
 - the same failures keep coming back
 - most of the time goes into collecting information, not deciding
 
@@ -46,27 +63,34 @@ Measure these before deciding what to build. My method for each alert comes in l
 - **Assumption (provisional):** incident history exists *and is complete and accurate enough to learn from*. Validate by sampling past incident records.
 
 ### Q1.2 How would you identify the people responsible for handling these failures?
-Keep an up-to-date record of who owns each service and who is on call. When an alert fires, notify the on-call person and the service owner straight away, and investigate in parallel. Don't notify everyone (10–15 people). Once the evidence points to a specific change, bring in the people who made that change, as helpers, not as the ones to blame. If no owner is recorded, send it to a fallback team and flag the gap.
+Keep an up-to-date record of who owns each service and who is on call. When an alert fires, notify the on-call person and the service owner straight away, and investigate in parallel. Don't notify everyone (10–15 people). For now, we assume this record exists and is accurate.
 - **Unknown:** does the organisation keep an ownership record and on-call rotation, and is it accurate?
 - **Assumption (provisional):** every service has an identifiable owner. Validate with the organisation.
+- **Assumption (provisional):** the organisation keeps an up-to-date ownership record and on-call rotation for every service. Validate by checking the record against real services and teams.
 
 ### Q1.3 A production service goes down at 2 AM. What happens to the business, its users and the engineering team?
-- **Business:** money and reputation (credibility) loss. How much depends on what broke. Payment failing is worse than cart failing. If a shared dependency goes down, everything using it breaks with it. There can also be contract penalties, and support load from users complaining.
-- **Users:** they can't use the service. How much it hurts depends on how often they use it and how critical it is for them. And 2 AM for us can be peak hours for users in another region.
+- **Business:** money and reputation (credibility) loss. How much depends on what broke. Payment failing is worse than cart failing. If a shared dependency goes down, every service using it breaks at once, so the loss is much bigger. There can also be contract penalties (money paid back to customers when the company breaks its promise of how long the service stays up), and support load from users complaining. On an e-commerce platform: if payment fails, customers can't buy and will go to another platform to buy that same thing, so the company loses sales directly and may users in future prefer that platform more just due to one purchase because they got good experience or if they like something from platform so its about that thing as well so long term thing is also getting compromised. If only the cart fails, people can still browse and come back later because we can assure them that come back after this time or suggest them an alternative method like direct buy without adding to cart if it supports, so the loss is there but it is smaller. If the shared database goes down, search, cart and payment all stop together and no one can buy anything. Customers flood support with complaints, and sellers on the platform can ask for penalties if the contract promised them a set uptime.
+- **Users:** they can't use the service. How much it hurts depends on how often they use it and how critical it is for them. And 2 AM for us can be peak hours for users in another region. On an e-commerce platform: a user can't place an order, or gets charged but the order doesn't show. During a big sale this hurts more, because users may lose the deal and buy from another site instead. If our 2 AM is daytime for users in another country, they are shopping right then and hit the error.
 - **Engineering:** someone has to wake up and fix it; there's no alternative. At 2 AM fewer people are available, so escalation is slower. The engineers are also tired, so they can misdiagnose. That means they can apply an unnecessary fix or even create more problems. This increases the time to resolve the problem, which can mean more downtime.
 - **Unknown:** blast radius (how much of the service and how many users are affected), and whether the business has commitments on availability.
 
 ### Q1.4 Walk through everything an engineer currently has to do before identifying the cause.
-1. The engineer gets woken up or notified, and acknowledges the alert.
-2. Decide whether it's noise or actionable.
-3. Find out which service and which users are affected, including high-value customers, and set the priority (P0/P1/P2).
-4. Tell others it's being handled.
-5. Go to many separate places to collect logs, error rates and timings.
-6. Check what changed recently: deployments and configuration.
-7. Check the dependencies.
-8. Look through past documentation and fixes for a similar incident.
-9. Find and contact other people who know the system.
-10. Make guesses, check them, and repeat until the cause is found.
+1. Wake up → Acknowledge alert.
+2. Check if this alert is from an incident already being handled. If yes, treat it as part of that incident and don't start again.
+3. Quickly check the alert and the monitoring dashboard to see if it's noise or actionable.
+4. From the dashboard, check how serious the problem is (P0/P1/P2).
+5. Inform the team (for serious incidents).
+6. Check recent deployments, settings and dependencies.
+7. Dig into the logs and metrics in detail to look for the cause.
+8. Look for past solutions / Find someone who knows.
+9. Guess the cause → Check if it's really the cause → Repeat.
+10. Reduce the impact first (for example undo the change, restart, or turn off the feature).
+11. Write the proper fix, test it in a safe copy, then apply it.
+12. Check if everything is working again.
+13. Keep watching to make sure the problem doesn't return.
+
+**At step 6:** if a recent change looks guilty, undo it straight away (go to step 10), and find the exact cause afterwards.
+**At any point during steps 6–9:** ask for help if stuck, if the problem is in another team's service, or if it's too big for one person.
 
 Most of this is collecting information and jumping between places, not actually thinking. That's the main reason for building this product.
 
@@ -106,39 +130,41 @@ The human also judges whether the agent's steps and fix make sense, whether they
 - The engineering effort is wasted.
 - At worst the fix breaks something that was working, which is worse than not fixing it at all.
 - It can damage or corrupt data.
-- The wrong fix gets recorded as the "resolution", which spoils the history we depend on for future incidents (Q1.1).
 
 ## B. Understanding the Product
 
 ### Q1.9 What capabilities should a system provide immediately after an incident occurs?
-- Decide noise vs. actionable, and group duplicate alerts into one incident.
-- Within about 30–60 seconds, estimate the impact (affected users, cost, blast radius) and set the priority. This decides who gets woken up and how urgently.
-- Notify the right person.
-- Save a snapshot of the evidence right away, because logs and system state change or disappear over time.
-- Send the engineer an initial message, so they aren't sitting blank for 10 minutes while the investigation runs. Using the information we have right now (the incident information and whatever is already known), it says what the error is about and what the platform is going to do next. There can be other things in it as well; exactly what goes in is still to be decided.
+- Check if the alert is from an incident already open. If yes, group it into that incident and don't start again.
+- Decide noise vs. actionable, using the dashboard and the history of noise for that alert. If it's noise, log it with the reason, notify the team and stop.
+- As soon as it's actionable, save a snapshot of the evidence as it is, because logs and system state change or disappear over time.
+- Quickly estimate the impact (affected users, cost, blast radius) using the dashboard and how important the service is, and set the priority. This decides who gets woken up and how urgently.
+- Notify the team and wake up the on-call engineer with an initial message, so they aren't sitting blank for 10 minutes while the investigation runs. Using only what the alert shows, before any investigation, it says what the error is about and what the platform is going to do next.
 - Hand off to the engineer while the investigation continues, and escalate to a senior engineer if needed.
-- **Unknown:** exactly what goes into the initial message to the engineer.
 
 ### Q1.10 What additional capabilities would be required to move from explanation to remediation?
-1. Understand the error and send the engineer an initial message.
-2. Collect evidence.
-3. Diagnose using the evidence and history.
-4. Write a fix.
-5. Test it in a safe copy, never in production, to check it fixes the issue without creating new ones. If the tests fail, loop back with the context of the failure: what failed, how and why.
-6. Show the human everything, with the sources and the reasoning behind the ranking.
-7. Human approval.
-8. Apply the change.
-9. Check that the service has actually recovered.
-10. Have a way to undo the change if it makes things worse.
+1. Check recent deployments, settings and dependencies.
+2. Investigate the logs, metrics, runbooks and past documents.
+3. Find the likely cause.
+4. Test the cause in a safe copy: always for P0, for P1 where possible, with human approval if needed.
+5. With human approval, reduce the damage: undo the change or roll back.
+6. Look at the history for how it was fixed before.
+7. Write the proper fix.
+8. Test it in a safe copy, never in production: replay the original failing case and check that nothing else breaks.
+9. Show the human everything the platform did, with the reasoning and sources.
+10. Human approval of exactly that change.
+11. Apply the fix.
+12. Check that the service has actually recovered, then keep monitoring for a set time.
+13. Have a way to undo the change if it makes things worse.
 
 ### Q1.11 Who should be responsible for authorizing that action?
-A human who currently has authority over that specific service: the service or code owner (like a code review approval), or the on-call person acting for them when the owner isn't available, for example at 2 AM. The system can never approve its own action, and an approval covers only the exact change that was reviewed.
+A human who currently has authority over that specific service: the service or code owner (like a code review approval), or the on-call person acting for them when the owner isn't available, for example at 2 AM. When only a senior engineer has the authority for that change, the approval goes to them. The system can never approve its own action, and an approval covers only the exact change that was reviewed.
 - **Unknown:** the organisation's existing rules for approving changes, and whether high-risk changes need two approvers.
 
 ### Q1.12 How would you independently establish whether the repair worked?
 - **Before release:** an independent checker replays the original failing case and similar ones, and checks for side effects on other features. The results go to the human.
 - **After the change:** the checker ignores the AI's claim and watches the live service. Is the error rate back to its level before the incident? Are response times normal? Does the request that was failing now work? It keeps watching for a set period, not just one check.
 - The result is one of three: **recovered**, **not recovered** or **can't tell**. The AI saying "fixed" counts for nothing.
+- If it's not recovered or can't tell, the platform stops and hands it to the on-call engineer to undo the change and escalate, without trying again by itself.
 
 ### Q1.13 How should the AI behave when telemetry is incomplete?
 - Don't guess. Present everything collected in an organised way and say clearly what's missing.
@@ -172,30 +198,38 @@ The assistant only suggests, so a wrong suggestion costs no one anything. The pl
 - **Track record and proof:**
   - Before going live, we run it on past incidents and measure its accuracy and other metrics.
   - We show the engineers proof by running the reference scenario end to end, plus a second run where the evidence is insufficient and the system escalates instead of guessing. That shows the safe behaviour, not just the happy path.
+- **Why it works:**
+  - It follows how things really happen. The platform goes through the same steps an engineer already goes through.
+  - Nothing new to learn. Engineers are already familiar with the workflow, so it doesn't change how they work.
+  - It brings the scattered information together, which is the part that takes the most time today.
+  - It does it the way the engineer actually does it: check what changed, look at the logs, look at the history, test the guess.
+  - Quality isn't compromised, because engineers are there to look at each step and judge it.
+  - It doesn't get tired at 2 AM, so steps aren't skipped or rushed when the engineer is half asleep.
+  - It does the same steps every time, whoever is on call and however busy the night is.
+  - Every step comes with its sources, so the engineer can check where each piece of information came from instead of just trusting it.
+  - The engineer starts from a summary, not from zero, and spends their energy on judgment instead of collecting.
+  - Nothing changes in production without a human saying yes, whether it's reducing the damage or applying the fix.
+  - It uses the history every time. Past causes and fixes are checked on every incident, so repeat failures get solved faster.
+  - Noise is recorded with the reason, so the team can later fix the alerts that keep being noise.
 
 ## C. Defining the Product Outcome
 
 ### Q1.16 Which capabilities would constitute the smallest genuinely useful product?
 An MVP following 80/20: 20% of the effort for 80% of the value. Solve the biggest pain points first, prove it works, then scale by business priority. Leave the edge cases for later. The capabilities:
-1. Receive the alert and group duplicates.
-2. Bring the scattered information together in one place automatically.
-3. Rank the likely causes, each with its evidence.
-4. Notify the owner.
-5. Keep a full incident record.
-6. One narrow fix path to reach verified recovery: undo a recent change, with approval and recovery checks. General code repair comes later.
-- **Assumption (provisional):** bringing scattered information together is the biggest pain point. Validate by asking engineers where their time goes.
+1. Sort the alert first: noise vs. actionable, and group duplicates.
+2. Find the evidence from scattered information: recent changes, logs, metrics, runbooks and past incidents, brought together in one place.
+3. Find the cause from that evidence, and test that it's really the cause.
+4. Write a small fix and test it properly in a safe copy. In the MVP, the fix is only undoing a recent change or putting back an old setting. Replay the failing case and check that nothing else breaks.
+5. Get it into production, only after human approval.
+6. Monitor it. Check it's working, then keep watching for a set time.
+7. Record and log everything: what was done, why it was done, and who or what did it, the same way an engineer writes it down.
+8. Inform people at different stages, when needed: at the start (the initial message), when approval is needed, when it hands off, and when it's closed.
+9. Hand off honestly when the evidence isn't enough. Don't guess; pass it to a human with what was found.
+
+Later (not in the MVP): edge cases and general code repair.
 
 ### Q1.17 Design a demonstration that begins with an incident and ends with a verified recovery.
-Use the reference scenario.
-1. The incident arrives.
-2. Triage and set the priority.
-3. Send the engineer an initial message.
-4. Investigate fully and find the responsible people.
-5. Write the fix and test it.
-6. If the tests fail, loop back to the investigation with the context of the failure (what failed, how and why). If they pass, show the human all the evidence, the fix and the test steps.
-7. The human approves or rejects.
-8. Apply the approved change.
-9. Watch the live service until the recovery checks pass, then close with the full record.
+Use the reference scenario: alert → check if it's from an incident already open → noise or actionable → snapshot the evidence → how serious (priority) → notify the team and on-call with the initial message → check recent deployments, settings and dependencies → investigate → find the cause and test it in a safe copy → human approves reducing the damage → previous value restored → write the proper fix and test it in a safe copy → human approves the fix → apply it → check it's working → keep monitoring for a set time → close with the full record.
 
 Then do one second run where the evidence is insufficient and the system escalates instead of guessing. Main path only; no edge cases.
 
@@ -221,18 +255,22 @@ Anything risky, irreversible, high-cost if wrong, or needing human judgment. Spe
 
 ### Q1.20 Design the complete sequence of actions, from receiving the alert until the service recovers.
 The same general workflow, made concrete for this scenario. HTTP 500 means an internal server error.
-1. The alert comes in. Bucket it as noise vs. actionable, group duplicates, and set the priority.
-2. Check the impact and notify the owner or on-call.
-3. Save a snapshot of the evidence.
-4. Send the engineer an initial message (what the error is about, what the platform will do) and hand off while the investigation continues. The errors started right after a deployment that changed a configuration value, so note the old and new values. Timing close to a deployment is a hint, not proof.
-5. Investigate: check whether the error messages point to that setting, and list other possibilities (a code change in the same deployment, a dependency failing). Look for evidence against each one.
-6. Diagnose the cause.
-7. Fix: propose restoring the previous value.
-8. Test it in a safe copy. If it's not good, loop back to the investigation with the context of what failed, how and why.
-9. If it's good, show the human everything cleanly, with evidence. The human approves exactly that change.
-10. Apply the change.
-11. Watch the service until the error rate is back to normal for a set period, then close with the full record.
-12. If the recovery checks fail, or the evidence is unclear at any step, escalate instead of trying again blindly.
+1. Alert: the web application is returning HTTP 500 errors.
+2. Check if it's from an incident already open. If more 500 alerts come from the same application, group them into this incident.
+3. Noise or actionable, using the dashboard and the noise history. It's actionable.
+4. Snapshot the evidence: logs, error rate, config values, last deployment.
+5. How serious? The dashboard and how important the application is give the priority.
+6. Notify the team, wake up the on-call and send the initial message.
+7. Check recent deployments, settings and dependencies: a new version changed one configuration value just before.
+8. Investigate: the logs link the errors to that value; check runbooks and past documents.
+9. Likely cause: the changed configuration value. Timing close to a deployment is only a hint, not proof.
+10. Test the cause in a safe copy: the new value fails, the old value works.
+11. The human approves restoring the previous value. It's restored on the live application and the errors stop for users.
+12. Look at the history for how similar mistakes were fixed before.
+13. Write the proper fix: the correct value in the new version.
+14. Test the fix in a safe copy: the failing request works and nothing else breaks.
+15. The human approves applying the fix, and it's applied to the live application.
+16. Check it's working: error rate and response times normal, no new errors. Keep monitoring for a set time, then close with the full record.
 
 ### Q1.21 How should the platform preserve that information throughout the incident lifecycle?
 - Keep one well-organised record. For each piece of information, store what was found, where (with a link), when, and why the agent acted. This makes everything traceable, reusable for diagnosis, and prevents hallucination.
@@ -247,7 +285,6 @@ The same general workflow, made concrete for this scenario. HTTP 500 means an in
 The human comes in at these points:
 1. **Before deployment, or any irreversible production change**, including undoing a change, because that's also a change.
 2. **When the evidence isn't enough** to diagnose (Q1.13).
-3. **When the recovery checks fail** after a change.
-4. **When it's outside what the system is allowed to handle**: high severity, a new kind of failure, or another service's scope.
+3. **When it's a new kind of failure.**
 
 **Why:** AI carries no accountability; humans own the credibility and the consequences. At each of these points the action is hard to undo or the system's knowledge runs out. At each point the human gets the full traceable path of evidence, can approve or reject, and can give instructions back to the system.
