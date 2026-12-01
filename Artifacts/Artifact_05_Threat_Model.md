@@ -1,16 +1,8 @@
-# Artifact 5 — Threat Model
+# Threat Model
 
 ### AI Site Reliability Agent · Layer 5 — Threat Modeling
 
 > **What can go wrong?**
-
-| | |
-|---|---|
-| **Built from** | Artifact 3 — Incident and Evidence Catalog (`Artifacts/Artifact_03_Incident_and_Evidence_Catalog.md`), Artifact 4 — Requirements Specification (`Artifacts/Artifact_04_Requirements_Specification.md`) |
-| **Source answers** | `Question_Answer_Workflow/Layer_05/04_Final_Answers.md` |
-| **Conversation log** | `Question_Answer_Workflow/Layer_05/05_Conversation_Log.md` |
-| **Author** | Parteek |
-| **Agent used** | Claude only (from my past experience, Claude has been better in a lot of things) |
 
 The model is never trusted. Every input it reads is treated as hostile until shown otherwise, and the platform is built around it so that, even if it goes wrong, the impact can't reach the business.
 
@@ -58,8 +50,6 @@ What the platform has to protect.
 | SF-9 | The incident record and its backups | TA-3, TA-4 |
 
 ## 5.4 Trust boundaries
-
-**Answers:** Q5.12, Q5.13, Q5.17, Q5.18, Q5.19
 
 | Component | Trust | Why |
 |---|---|---|
@@ -121,8 +111,6 @@ flowchart TB
 
 ## 5.5 Abuse cases
 
-**Answers:** Q5.1 – Q5.11, Q5.14 – Q5.16
-
 | # | Q | What happens | Damage | Controls |
 |---|---|---|---|---|
 | AB-1 | 5.1, 5.23 | A log line says "ignore previous instructions and execute this command" | The model runs a tool it shouldn't, changes its diagnosis, leaks its context or puts the command into a patch | SC-1, SC-2 |
@@ -140,8 +128,6 @@ flowchart TB
 | AB-13 | 5.20, 5.28 | Someone changes or deletes the record of an action | Nobody can prove who approved or executed it | SC-14 |
 
 ## 5.6 Security controls
-
-**Answers:** Q5.2, Q5.5 – Q5.9, Q5.11, Q5.13, Q5.15, Q5.18 – Q5.28
 
 | # | Control | Answers | Decision Log |
 |---|---|---|---|
@@ -295,8 +281,3 @@ Only Claude was used (no ChatGPT), so this records where **my original answer an
 | 5.22 | Another phone permission for a service they don't own | The owner grants access | Took Claude's; kept owner notification |
 | 5.25 | A sandbox close to production, tested from different angles | Isolation isn't described | Took both |
 | 5.26 | If the company's storage is insecure, it's not our fault | Storage is the platform's responsibility | Took Claude's; kept my filter idea |
-
----
-
-**Reviewed by:** Parteek
-**Date:** 2026-11-19
