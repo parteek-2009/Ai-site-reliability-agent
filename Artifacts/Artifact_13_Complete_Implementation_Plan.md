@@ -1,16 +1,8 @@
-# Artifact 13 — Complete Implementation Plan
+# Complete Implementation Plan
 
 ### AI Site Reliability Agent · Layer 13 — Implementation Planning and Delivery
 
 > **How do we build it?**
-
-| | |
-|---|---|
-| **Built from** | Artifacts 1 to 12 (`Artifacts/Artifact_01_Product_Requirements_Document.md` … `Artifacts/Artifact_12_Reliability_and_Evaluation_Specification.md`) |
-| **Source answers** | `Question_Answer_Workflow/Layer_13/04_Final_Answers.md` |
-| **Conversation log** | `Question_Answer_Workflow/Layer_13/05_Conversation_Log.md` |
-| **Author** | Parteek |
-| **Agent used** | Claude only (from my past experience, Claude has been better in a lot of things) |
 
 The architecture is complete, so this artifact turns it into a plan that can be built step by step. **Every milestone ends in something that can be watched working on Incident A**, not in a list of ticked tasks.
 
@@ -42,8 +34,6 @@ flowchart LR
 ---
 
 ## 13.1 Repository structure
-
-**Answers:** Q13.1 – Q13.9, Q13.11, Q13.12
 
 One codebase, a modular monolith (D-57). **One folder per component** from D-58, with **one file per job** and a small public interface. Folders follow components, not pipeline stages, because masking, connectors and the model gateway are used by several stages (R-133).
 
@@ -144,8 +134,6 @@ Every prompt and skill file has a version ID, recorded with every incident and m
 
 ## 13.2 Dependency graph
 
-**Answers:** Q13.49, Q13.50
-
 Each milestone needs the one before it, and each dependency has its reason.
 
 ```mermaid
@@ -200,8 +188,6 @@ flowchart TB
 
 ## 13.3 Technology versions to verify
 
-**Answers:** Q13.13 – Q13.17, Q13.19 – Q13.21
-
 The exact versions are pinned at M0 in `uv.lock` and the Compose file, and checked against what each decision depends on.
 
 | Technology | Decision | What to verify | Verified at |
@@ -237,8 +223,6 @@ A new engineer runs the whole platform with one command, with no real accounts, 
 ---
 
 ## 13.4 Milestones M0-M5
-
-**Answers:** Q13.10, Q13.38 – Q13.47
 
 The milestones replace the provisional M1–M5 of D-50 (D-107). Each ends in one observable outcome on Incident A.
 
@@ -283,8 +267,6 @@ The maths is deterministic code, not the model (R-81). That's why M2 first runs 
 
 ## 13.5 Task breakdown
 
-**Answers:** Q13.10, Q13.50
-
 Tasks marked **∥** can run in parallel once the task they need is done.
 
 | Milestone | Task | Needs | Parallel |
@@ -327,8 +309,6 @@ Tasks marked **∥** can run in parallel once the task they need is done.
 
 ## 13.6 File ownership
 
-**Answers:** Q13.53, Q13.57
-
 No person owns a file; each folder is owned by **one component and one process**, and has a review level. "Safety" folders are never merged on a green CI alone (R-141).
 
 | Folder | Owning component | Process | Review level |
@@ -356,8 +336,6 @@ No person owns a file; each folder is owned by **one component and one process**
 ---
 
 ## 13.7 Testing commands
-
-**Answers:** Q13.18, Q13.21, Q13.22, Q13.24 – Q13.29, Q13.31 – Q13.36
 
 ### The CI pipeline (R-136)
 
@@ -403,8 +381,6 @@ Cheap checks first, so most problems are caught in seconds. Merging is blocked u
 
 ## 13.8 Acceptance criteria
 
-**Answers:** Q13.37, Q13.54
-
 ### Completion criteria, written before each milestone starts (R-139)
 
 | ① Outcome | ② Criteria | ③ Proof | ④ Demo |
@@ -438,8 +414,6 @@ A test can be wrong or test the wrong thing, so the demo is there too.
 
 ## 13.9 Manual demos
 
-**Answers:** Q13.30, Q13.55
-
 ### Before release
 
 Some behaviours need a human to judge them, or involve the real outside world. Seven demos are recorded once before release (D-112):
@@ -466,8 +440,6 @@ Revenue and burnout numbers aren't shown, because without a real company they'd 
 ---
 
 ## 13.10 Deliverables
-
-**Answers:** Q13.39, Q13.56
 
 ### Per milestone
 
@@ -497,8 +469,6 @@ For another engineer to understand the decisions and the limitations:
 ---
 
 ## 13.11 Risks and unresolved dependencies
-
-**Answers:** Q13.48, Q13.51, Q13.52
 
 ### Decided before M0
 
@@ -552,8 +522,6 @@ First the core thing, then the improvements: like learning the form of the bench
 ---
 
 ## 13.12 Human approval gates
-
-**Answers:** Q13.23, Q13.53, Q13.57, Q13.58
 
 ### Gates while building
 
@@ -694,8 +662,3 @@ Only Claude was used (no ChatGPT), so this records where **my original answer an
 | 13.51 | Every assumption validated and every unknown resolved before coding | That can't be a gate; only the expensive-to-change decisions | Both: my stakeholder and adoption checks kept |
 | 13.55 | Show revenue, burnout and money saved for each milestone | No real company; the comparison is measured at M5 | Both: my manual comparison kept |
 | 13.58 | "The model lies" and "components stopping" block the release | Unsupported claims are a quality metric; a stop blocks only if it fails open | Both: my dangerous failures kept as blockers |
-
----
-
-**Reviewed by:** Parteek
-**Date:** 2026-11-28
