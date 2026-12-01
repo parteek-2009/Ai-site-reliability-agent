@@ -1,16 +1,8 @@
-# Artifact 8 — Workflow Specification
+# Workflow Specification
 
 ### AI Site Reliability Agent · Layer 8 — Distributed Workflows and State Machines
 
 > **How does long-running work survive failure?**
-
-| | |
-|---|---|
-| **Built from** | Artifact 6 — System Architecture Document (`Artifacts/Artifact_06_System_Architecture_Document.md`), Artifact 7 — Data and Interface Specification (`Artifacts/Artifact_07_Data_and_Interface_Specification.md`) |
-| **Source answers** | `Question_Answer_Workflow/Layer_08/04_Final_Answers.md` |
-| **Conversation log** | `Question_Answer_Workflow/Layer_08/05_Conversation_Log.md` |
-| **Author** | Parteek |
-| **Agent used** | Claude only (from my past experience, Claude has been better in a lot of things) |
 
 An investigation takes minutes or hours, and a worker can crash, a deploy can restart everything, and an external system can time out halfway through a change. So the investigation isn't one function held in memory. It's a **Temporal workflow**: a series of steps whose results are saved side by side, so any worker can continue from the last saved step.
 
@@ -19,8 +11,6 @@ Every state the incident and each action can be in is named, and every move betw
 ---
 
 ## 8.1 Temporal workflow definition
-
-**Answers:** Q8.1, Q8.2, Q8.3, Q8.10, Q8.12, Q8.16, Q8.24, Q8.39
 
 ### Why ordinary application code isn't enough
 
@@ -95,8 +85,6 @@ flowchart TD
 
 ## 8.2 Activity inventory
 
-**Answers:** Q8.10, Q8.11, Q8.14, Q8.15, Q8.16
-
 The workflow only coordinates. Every operation that talks to something outside it, whether a database, a model provider, a connector or production, is an **activity**. External systems are things the platform doesn't control; it only sees what they produce, so each activity has its own timeout, retry policy and backup.
 
 ### Workers and task queues
@@ -138,8 +126,6 @@ So production work can only ever reach the executor. The incident ID identifies 
 ---
 
 ## 8.3 State machine diagram
-
-**Answers:** Q8.25, Q8.26, Q8.36
 
 The states stay **high level only**: the engineer needs to know whether it's investigating or doing something else, and more would be over-engineering. The details of each step are in the timeline, not in the state.
 
@@ -214,8 +200,6 @@ flowchart LR
 ---
 
 ## 8.4 State transition table
-
-**Answers:** Q8.27, Q8.28, Q8.29, Q8.30, Q8.31, Q8.35, Q8.36, Q8.38, Q8.39
 
 ### How invalid moves are stopped (Q8.38, Q8.39)
 - **A state checker:** a very simple deterministic layer of if/else rules that knows only the supported states and the moves in the tables below. Any other move is rejected; the checker then reads where the incident actually is and the workflow decides again.
@@ -294,8 +278,6 @@ The patch must **fix the actual error** and must **not cause other problems or e
 
 ## 8.5 Retry and timeout policies
 
-**Answers:** Q8.17, Q8.18, Q8.40, Q8.41, Q8.42, Q8.43, Q8.44
-
 ### One retry owner (Q8.43, Q8.44)
 Retries at different layers multiply. If the API, the workflow and the SDK each try 3 times, one failing request becomes 3 × 3 × 3 = **27 calls** on a provider that's already struggling: a **retry storm**.
 
@@ -343,8 +325,6 @@ The investigation's overall time budget per incident class (R-44) sits above all
 ---
 
 ## 8.6 Approval wait design
-
-**Answers:** Q8.19, Q8.20, Q8.21, Q8.29, Q8.30, Q8.31
 
 The workflow waits for the human **without holding a Python process**:
 - **A durable timer:** the workflow says "wake me at this time, or when a signal comes", then stops running. Temporal remembers the timer and wakes it, even after restarts.
@@ -405,8 +385,6 @@ Everything is saved, the tests passed (or the exceptional case was accepted), an
 
 ## 8.7 Cancellation behavior
 
-**Answers:** Q8.22, Q8.36, Q8.37
-
 Cancelling **never deletes anything** (R-36, D-73). It needs permission and a reason, and it's recorded. The cancel request reaches the workflow, which responds depending on where it is:
 
 | Where it is | What happens | Ends in |
@@ -427,8 +405,6 @@ Cancelling **never deletes anything** (R-36, D-73). It needs permission and a re
 ---
 
 ## 8.8 Replay strategy
-
-**Answers:** Q8.4, Q8.5, Q8.6, Q8.7, Q8.8, Q8.9, Q8.13, Q8.23, Q8.24
 
 ### What a crash loses and what it keeps (Q8.4, Q8.5)
 - **Lost:** the worker's local variables and in-memory state, including the model's current context.
@@ -479,8 +455,6 @@ The workflow's **first step checks the incident ID**: is there a record and save
 ---
 
 ## 8.9 Reconciliation strategy
-
-**Answers:** Q8.11, Q8.32, Q8.33, Q8.34, Q8.45, Q8.48
 
 When the platform can't tell whether an external operation happened, after a crash or a timeout, it **never repeats it blindly** (R-50). The attempt and the action are marked **unknown**, and a deterministic checker, the reconciliation activity, establishes the real state by asking the **external system**, not the part that timed out.
 
@@ -537,8 +511,6 @@ Testing is used too. Time isn't wasted: the quickest reliable check runs first, 
 ---
 
 ## 8.10 Failure scenarios
-
-**Answers:** Q8.3, Q8.4, Q8.14, Q8.32, Q8.33, Q8.35, Q8.43, Q8.46, Q8.47
 
 | # | Failure | What happens | What's kept | Incident state |
 |---|---|---|---|---|
@@ -623,8 +595,3 @@ Only Claude was used (no ChatGPT), so this records where **my original answer an
 | 8.41 | At least once, or exactly once | At-most-once | Took Claude's |
 | 8.44 | Second idea: components check whether another has already retried | One retry owner; coordination between components is fragile | Took Claude's; dropped my second idea, kept my first |
 | 8.46 | Steps that depend on the evidence stop | Collection continues into the local buffer (R-39); writes and stage changes stop | Took Claude's |
-
----
-
-**Reviewed by:** Parteek
-**Date:** 2026-11-20
