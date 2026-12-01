@@ -176,7 +176,7 @@ The engineer shouldn't sit blank for 10 minutes while the platform investigates.
 10. Once the cause is known, mitigate/recover the service if it hasn't already been recovered → human approves → apply → check.
 11. Determine the permanent fix → write it → test it in a safe copy → repeat until the tests pass.
 12. Human approves the exact change (seeing everything the platform did, with reasoning and sources) → apply it to production.
-13. Independent check on production → is the problem actually gone and the service stable? If not, or if it can't tell, hand it to the on-call.
+13. Independent check on production → is the problem actually gone and the service stable?
 14. Close the incident with the full record: timeline, cause, actions and follow-up items. The record is kept from step 1, not written at the end.
 
 **Throughout steps 5–10:** hand off to a human when the evidence isn't enough, when another team's service is involved, or when it's a new kind of failure.
@@ -207,9 +207,8 @@ flowchart TB
     R2 --> G11["⑪ Determine the permanent fix, write it,<br/>test it in a safe copy,<br/>repeat until the tests pass"]:::check
     G11 --> G12{"⑫ Human approves the exact change,<br/>seeing everything the platform did,<br/>with reasoning and sources"}:::human
     G12 --> G12A["Apply it to production"]:::agent
-    G12A --> G13{"⑬ Independent check on production:<br/>problem actually gone,<br/>service stable?"}:::check
-    G13 -- "No, or can't tell" --> H1["Hand it to the on-call"]:::human
-    G13 -- "Yes" --> G14(["⑭ Close the incident with the full record:<br/>timeline, cause, actions, follow-up items"]):::good
+    G12A --> G13["⑬ Independent check on production:<br/>problem actually gone,<br/>service stable?"]:::check
+    G13 --> G14(["⑭ Close the incident with the full record:<br/>timeline, cause, actions, follow-up items"]):::good
 
     HAND["Hand off to a human any time in ⑤–⑩:<br/>evidence isn't enough, another team's<br/>service, or a new kind of failure"]:::side
     G5 -.- HAND
