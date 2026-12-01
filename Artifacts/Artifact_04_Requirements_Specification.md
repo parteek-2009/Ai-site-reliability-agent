@@ -1,16 +1,8 @@
-# Artifact 4 — Requirements Specification
+# Requirements Specification
 
 ### AI Site Reliability Agent · Layer 4 — Functional and Non-Functional Requirements
 
 > **What must the system do, and how well must it do it?**
-
-| | |
-|---|---|
-| **Built from** | Artifact 1 — Product Requirements Document (`Artifacts/Artifact_01_Product_Requirements_Document.md`), Artifact 2 — Scope and Constraints Document (`Artifacts/Artifact_02_Scope_and_Constraints_Document.md`), Artifact 3 — Incident and Evidence Catalog (`Artifacts/Artifact_03_Incident_and_Evidence_Catalog.md`) |
-| **Source answers** | `Question_Answer_Workflow/Layer_04/04_Final_Answers.md` |
-| **Conversation log** | `Question_Answer_Workflow/Layer_04/05_Conversation_Log.md` |
-| **Author** | Parteek |
-| **Agent used** | Claude only (from my past experience, Claude has been better in a lot of things) |
 
 ---
 
@@ -52,8 +44,6 @@ Provisional milestones. The full plan is built in Layer 13.
 ---
 
 ## 4.1 Functional requirements
-
-**Answers:** Q4.1, Q4.2, Q4.3, Q4.4, Q4.5, Q4.6, Q4.7, Q4.8, Q4.9, Q4.10, Q4.11, Q4.12, Q4.13, Q4.14, Q4.15
 
 ### What happens after an incident is submitted
 
@@ -180,8 +170,6 @@ flowchart TB
 
 ## 4.2 Non-functional requirements
 
-**Answers:** Q4.16, Q4.17, Q4.18, Q4.19, Q4.20, Q4.21, Q4.22, Q4.23, Q4.24, Q4.25, Q4.26, Q4.27
-
 ### Many incidents at once
 
 ```mermaid
@@ -236,8 +224,6 @@ flowchart TB
 ---
 
 ## 4.3 Quantified values
-
-**Answers:** Q4.28, Q4.29, Q4.30, Q4.31, Q4.32, Q4.33, Q4.34
 
 Every value in this section is **provisional**. None of them has been measured yet.
 
@@ -348,8 +334,3 @@ Only Claude was used (no ChatGPT), so this records where **my original answer an
 | 4.26 | Early / ideal / late time bands per class and step | A list of components to measure | Kept my bands, defined with p50/p95, over the whole journey |
 | 4.28 | 5–10 s, the response gives a direction | The direction is the initial message; intake ≤ 500 ms | Took Claude's |
 | 4.34 | 50 | 10 for a small v1 | Took Claude's |
-
----
-
-**Reviewed by:** Parteek
-**Date:** 2026-11-19
