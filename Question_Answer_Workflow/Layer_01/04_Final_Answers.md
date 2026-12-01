@@ -49,6 +49,7 @@ Assumptions are marked *provisional*, with a validation condition. By my decisio
 | 1.10, 1.17, 1.20 (second pass) | Replaced with my new 14-step general platform sequence and its reference scenario: safe immediate mitigation with approval at step 6, hypothesis tested in a safe copy, mitigate later only if not already recovered, independent check, close with the full record |
 | 1.16 (second pass) | "runbooks" replaced by traces and documentation |
 | 1.4, 1.10, 1.17, 1.20 (third pass) | Steps 7 and 8 swapped: check previous/similar incidents first, then investigate |
+| 1.10 (third pass) | Step 13: "if not, or if it can't tell, hand it to the on-call" removed |
 
 ---
 
@@ -168,7 +169,7 @@ The general workflow, from the alert to the close:
 10. Once the cause is known, mitigate/recover the service if it hasn't already been recovered → human approves → apply → check.
 11. Determine the permanent fix → write it → test it in a safe copy → repeat until the tests pass.
 12. Human approves the exact change (seeing everything the platform did, with reasoning and sources) → apply it to production.
-13. Independent check on production → is the problem actually gone and the service stable? If not, or if it can't tell, hand it to the on-call.
+13. Independent check on production → is the problem actually gone and the service stable?
 14. Close the incident with the full record: timeline, cause, actions and follow-up items. The record is kept from step 1, not written at the end.
 
 **Throughout steps 5–10:** hand off to a human when the evidence isn't enough, when another team's service is involved, or when it's a new kind of failure.
