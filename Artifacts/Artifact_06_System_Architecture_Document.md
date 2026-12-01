@@ -1,16 +1,8 @@
-# Artifact 6 — System Architecture Document
+# System Architecture Document
 
 ### AI Site Reliability Agent · Layer 6 — System Architecture
 
 > **What components do we need?**
-
-| | |
-|---|---|
-| **Built from** | Artifact 4 — Requirements Specification (`Artifacts/Artifact_04_Requirements_Specification.md`), Artifact 5 — Threat Model (`Artifacts/Artifact_05_Threat_Model.md`) |
-| **Source answers** | `Question_Answer_Workflow/Layer_06/04_Final_Answers.md` |
-| **Conversation log** | `Question_Answer_Workflow/Layer_06/05_Conversation_Log.md` |
-| **Author** | Parteek |
-| **Agent used** | Claude only (from my past experience, Claude has been better in a lot of things) |
 
 The architecture comes from the responsibilities first and the technologies second. The API only receives and passes the work on; a background worker does the actual stuff; only the executor can touch production. Everything is one codebase, a modular monolith, with no microservices.
 
@@ -19,8 +11,6 @@ The views go from top to bottom like a story: the context (6.1), the processes t
 ---
 
 ## 6.1 Context diagram
-
-**Answers:** Q6.34, Q6.9
 
 The platform and everything around it.
 
@@ -65,8 +55,6 @@ flowchart TB
 ---
 
 ## 6.2 Container/process diagram
-
-**Answers:** Q6.1, Q6.2, Q6.3, Q6.4, Q6.5, Q6.6, Q6.7, Q6.8, Q6.35, Q6.38
 
 ### The work leaves the request (Q6.1, Q6.2)
 
@@ -140,8 +128,6 @@ Every box is a process and every arrow is labelled with what it does. Temporal i
 ---
 
 ## 6.3 Component diagram
-
-**Answers:** Q6.9, Q6.10, Q6.11, Q6.12, Q6.13, Q6.14, Q6.15, Q6.16, Q6.17, Q6.18, Q6.19, Q6.20, Q6.21, Q6.22, Q6.36, Q6.38
 
 Every component is named by its responsibility, not by a product. Processes are the large boxes; the logical modules are the smaller boxes inside them (Q6.38).
 
@@ -249,8 +235,6 @@ flowchart TB
 
 ## 6.4 Technology selection
 
-**Answers:** Q6.23, Q6.24, Q6.25, Q6.26, Q6.27, Q6.28, Q6.29, Q6.30, Q6.31, Q6.32, Q6.33
-
 Each technology is chosen against a responsibility already identified in 6.2 and 6.3.
 
 | Responsibility (component) | Technology | Q |
@@ -286,8 +270,6 @@ Each technology is chosen against a responsibility already identified in 6.2 and
 
 ## 6.5 Architecture Decision Records (ADRs)
 
-**Answers:** the candidate stack; Q6.23 – Q6.32
-
 | ADR | Responsibility | Candidate | Decision | Why | Trade-off | Log |
 |---|---|---|---|---|---|---|
 | ADR-1 | Backend API | FastAPI | **Accept** | Async, validation built in, automatic API documentation | Async code needs care | D-59 |
@@ -308,8 +290,6 @@ Each technology is chosen against a responsibility already identified in 6.2 and
 ---
 
 ## 6.6 Component ownership
-
-**Answers:** Q6.3, Q6.4, Q6.9 – Q6.22
 
 Ownership here means which component owns which data and which actions. Each piece of data has exactly one writer.
 
@@ -334,8 +314,6 @@ Ownership here means which component owns which data and which actions. Each pie
 ---
 
 ## 6.7 Trust boundaries
-
-**Answers:** Q6.37, Q6.39
 
 This keeps D-56: the model and its outputs, incoming data, generated code and the inside of the sandbox are untrusted; deterministic platform code and the append-only record are trusted; production is the protected asset, reached only by the executor.
 
@@ -393,8 +371,6 @@ The agent itself works inside boundaries: read-only tools, no credentials, no po
 ---
 
 ## 6.8 Alternatives and trade-offs
-
-**Answers:** Q6.5, Q6.7, Q6.26, Q6.27, Q6.29, Q6.30, Q6.33
 
 | Decision | Alternative considered | Why not now | Trade-off accepted |
 |---|---|---|---|
@@ -473,8 +449,3 @@ Only Claude was used (no ChatGPT), so this records where **my original answer an
 | 6.35 | Temporal is the arrows; the API is a dot | Temporal is a box; arrows labelled | Took Claude's |
 | 6.36 | The gateway is MCP | Same drawing, not MCP | Kept my drawing, dropped "MCP" |
 | 6.38 | Logical modules are the company's data | Logical modules are code folders | Took Claude's; kept my different shapes and short notes |
-
----
-
-**Reviewed by:** Parteek
-**Date:** 2026-11-20
