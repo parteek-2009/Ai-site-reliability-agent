@@ -179,9 +179,6 @@ The engineer shouldn't sit blank for 10 minutes while the platform investigates.
 13. Independent check on production → is the problem actually gone and the service stable?
 14. Close the incident with the full record: timeline, cause, actions and follow-up items. The record is kept from step 1, not written at the end.
 
-**Throughout steps 5–10:** hand off to a human when the evidence isn't enough, when another team's service is involved, or when it's a new kind of failure.
-**If additional alerts arrive:** handled in step 2. They're grouped into the existing incident.
-
 ```mermaid
 %%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
 flowchart TB
