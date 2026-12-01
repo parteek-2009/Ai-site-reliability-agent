@@ -1,28 +1,18 @@
-# Artifact 1 — Product Requirements Document
+# Product Requirements Document
 
 ### AI Site Reliability Agent · Layer 1 — Problem Discovery
 
 > **What problem are we actually solving?**
 
-| | |
-|---|---|
-| **Built from** | None. This layer begins the worksheet. |
-| **Source answers** | `Question_Answer_Workflow/Layer_01/04_Final_Answers.md` |
-| **Conversation log** | `Question_Answer_Workflow/Layer_01/05_Conversation_Log.md` |
-| **Author** | Parteek |
-| **Agent used** | Claude only (from my past experience, Claude has been better in a lot of things) |
-
 ---
 
 ## 1.1 Problem statement
-
-**Answers:** Q1.1, Q1.3, Q1.4, Q1.7, Q1.8
 
 The organisation runs many services and engineers keep getting alerts. The real problem is not one alert. It's how alerts are handled today:
 
 - many alerts are just **noise**
 - the information needed is **scattered in many places** (logs, metrics, code, deployments and configuration changes, dependencies, environment differences, past incidents)
-- it's **not clear who owns what**
+- if it's not clear who should handle an alert, people either wait for someone else to act or several jump in at once
 - the **same failures keep coming back**
 - most of the time goes into **collecting information and jumping between places, not actually thinking**
 
@@ -37,7 +27,7 @@ flowchart LR
         direction TB
         P1["Many alerts are just noise"]:::step
         P2["Information scattered in many places"]:::step
-        P3["Not clear who owns what"]:::step
+        P3["Not clear who should handle it"]:::step
         P4["Same failures keep coming back"]:::step
         P5["Time goes into collecting, not deciding"]:::step
     end
@@ -57,8 +47,8 @@ flowchart LR
 
 | Who | What happens |
 |---|---|
-| **Business** | Money and reputation (credibility) loss. Depends on what broke: payment failing is worse than cart failing. If a shared dependency goes down, everything using it breaks. Contract penalties and support load from users complaining. |
-| **Users** | They can't use the service. How much it hurts depends on how often they use it and how critical it is for them. 2 AM for us can be peak hours for users in another region. |
+| **Business** | Money and reputation (credibility) loss. Depends on what broke: payment failing is worse than cart failing. If a shared dependency goes down, every service using it breaks at once, so the loss is much bigger. Contract penalties (money paid back to customers when the company breaks its promise of how long the service stays up) and support load from users complaining. On an e-commerce platform: if payment fails, customers can't buy and will go to another platform to buy that same thing, so the company loses sales directly and may users in future prefer that platform more just due to one purchase because they got good experience or if they like something from platform so its about that thing as well so long term thing is also getting compromised. If only the cart fails, people can still browse and come back later because we can assure them that come back after this time or suggest them an alternative method like direct buy without adding to cart if it supports, so the loss is there but it is smaller. If the shared database goes down, search, cart and payment all stop together and no one can buy anything. Customers flood support with complaints, and sellers on the platform can ask for penalties if the contract promised them a set uptime. |
+| **Users** | They can't use the service. How much it hurts depends on how often they use it and how critical it is for them. 2 AM for us can be peak hours for users in another region. On an e-commerce platform: a user can't place an order, or gets charged but the order doesn't show. During a big sale this hurts more, because users may lose the deal and buy from another site instead. If our 2 AM is daytime for users in another country, they are shopping right then and hit the error. |
 | **Engineering** | Someone has to wake up and fix it; there's no alternative. Fewer people are available, so escalation is slower. Tired engineers can misdiagnose, apply an unnecessary fix or create more problems, which means more time and more downtime. |
 
 ### Why a wrong fix is dangerous
@@ -68,16 +58,10 @@ flowchart LR
 - The engineering effort is wasted.
 - At worst it breaks something that was working, which is worse than not fixing at all.
 - It can damage or corrupt data.
-- It gets recorded as the "resolution", which spoils the history we depend on for future incidents.
-
-**Problem statement in one line:**
-> Engineers lose most of an incident collecting scattered information, under unclear ownership, often at night when they are tired. This slows recovery and leads to wrong fixes that cost money, users' trust, and more downtime.
 
 ---
 
 ## 1.2 Target users
-
-**Answers:** Q1.2, Q1.3, Q1.11, Q1.15, Q1.18
 
 ```mermaid
 %%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
@@ -87,16 +71,14 @@ flowchart LR
     ONCALL["On-call engineer"]:::human
     OWNER["Service / code owner"]:::human
     SENIOR["Senior engineer"]:::human
-    HELPER["People who made the change"]:::human
     MGMT["Management"]:::step
     USERS["End users"]:::step
 
-    PLAT -- "notify + initial message" --> ONCALL
-    PLAT -- "notify + approval request" --> OWNER
-    PLAT -- "escalate" --> SENIOR
-    PLAT -. "bring in as helpers" .-> HELPER
-    PLAT -- "money outcomes" --> MGMT
-    PLAT -. "faster recovery" .-> USERS
+    PLAT --> ONCALL
+    PLAT --> OWNER
+    PLAT --> SENIOR
+    PLAT --> MGMT
+    PLAT -.-> USERS
 
     classDef agent fill:#EEF2FF,stroke:#6366F1,stroke-width:2px,color:#312E81
     classDef human fill:#F0F9FF,stroke:#0284C7,stroke-width:1.5px,color:#0C4A6E
@@ -105,53 +87,62 @@ flowchart LR
 
 | User | What they need from the platform |
 |---|---|
-| **On-call engineer** | Be notified straight away and get an initial message about what the error is about and what the platform is going to do, then organised evidence instead of jumping between places. |
-| **Service / code owner** | Be notified straight away. Approve or reject the exact change, with the full traceable path of evidence in front of them. |
-| **Senior engineer** | Get escalations with everything collected so far, when the incident is new or beyond the on-call. |
-| **People who made the change** | Be brought in as helpers once evidence points to their change, not blamed. |
+| **On-call engineer** | Be notified straight away with an initial message (what the error is about and what the platform will do, from the alert alone, before investigation), then start working right away. |
+| **Service / code owner** | Be notified straight away. Approve or reject the exact change, seeing everything the platform did, with its reasoning and sources. |
+| **Senior engineer** | Get escalations with everything collected so far when the incident is new, or when only they have the authority to approve the change. |
 | **Management** | See in money terms (time, cost, revenue) whether the platform is worth investing in. |
 | **End users** | Not direct users. They benefit from less downtime and fewer "fixed but still broken" moments. |
 
-**How ownership is found:** keep an up-to-date record of who owns each service and who is on call. When an alert fires, notify the on-call person and the service owner straight away and investigate in parallel. Don't notify everyone (10–15 people). If no owner is recorded, send it to a fallback team and flag the gap.
+**How ownership is found:** keep an up-to-date record of who owns each service and who is on call. When an alert fires, notify the on-call person and the service owner straight away and investigate in parallel. Don't notify everyone (10–15 people). For now, we assume this record exists and is accurate.
 
 ---
 
 ## 1.3 User journey
 
-**Answers:** Q1.4, Q1.9, Q1.10, Q1.17, Q1.20, Q1.22
+### What the engineer does today
 
-### Today vs. with the platform
+1. Wake up → Acknowledge alert.
+2. Check if this alert is from an incident already being handled. If yes, treat it as part of that incident and don't start again.
+3. Quickly check the alert and the monitoring dashboard to see if it's noise or actionable.
+4. From the dashboard, check how serious the problem is (P0/P1/P2).
+5. Inform the team (for serious incidents).
+6. Check recent deployments, settings and dependencies.
+7. Dig into the logs and metrics in detail to look for the cause.
+8. Look for past solutions / Find someone who knows.
+9. Guess the cause → Check if it's really the cause → Repeat.
+10. Reduce the impact first (for example undo the change, restart, or turn off the feature).
+11. Write the proper fix, test it in a safe copy, then apply it.
+12. Check if everything is working again.
+13. Keep watching to make sure the problem doesn't return.
+
+**At step 6:** if a recent change looks guilty, undo it straight away (go to step 10), and find the exact cause afterwards.
+**At any point during steps 6–9:** ask for help if stuck, if the problem is in another team's service, or if it's too big for one person.
 
 ```mermaid
 %%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
-flowchart LR
-    subgraph TODAY["Today: engineer does everything"]
-        direction TB
-        T1["Woken up, acknowledge"]:::step --> T2["Noise or actionable?"]:::step
-        T2 --> T3["Impact + priority P0/P1/P2"]:::step
-        T3 --> T4["Open many places<br/>for logs and metrics"]:::step
-        T4 --> T5["Check deployments,<br/>config, dependencies"]:::step
-        T5 --> T6["Search past fixes,<br/>find people who know"]:::step
-        T6 --> T7["Guess, check, repeat"]:::step
-    end
+flowchart TB
+    T1["① Wake up,<br/>acknowledge alert"]:::step --> T2{"② From an incident<br/>already being handled?"}:::step
+    T2 -- "Yes" --> D1["Treat it as part of<br/>that incident, don't start again"]:::side
+    T2 -- "No" --> T3["③ Quick look at the alert and dashboard:<br/>noise or actionable?"]:::step
+    T3 --> T4["④ From the dashboard:<br/>how serious? P0 / P1 / P2"]:::step
+    T4 --> T5["⑤ Inform the team<br/>(serious incidents)"]:::step
+    T5 --> T6["⑥ Check recent deployments,<br/>settings and dependencies"]:::step
+    T6 --> T7["⑦ Dig into logs and metrics<br/>in detail for the cause"]:::step
+    T7 --> T8["⑧ Look for past solutions,<br/>find someone who knows"]:::step
+    T8 --> T9["⑨ Guess the cause, check if it's<br/>really the cause, repeat"]:::step
+    T9 --> T10["⑩ Reduce the impact first:<br/>undo the change, restart,<br/>or turn off the feature"]:::step
+    T10 --> T11["⑪ Write the proper fix,<br/>test it in a safe copy,<br/>then apply it"]:::step
+    T11 --> T12["⑫ Check if everything<br/>is working again"]:::step
+    T12 --> T13["⑬ Keep watching so the<br/>problem doesn't return"]:::step
 
-    subgraph WITH["With the platform"]
-        direction TB
-        W1["Noise vs actionable,<br/>group duplicates"]:::agent --> W2["Impact + priority,<br/>notify owner and on-call"]:::agent
-        W2 --> W3["Initial message to the engineer,<br/>snapshot evidence"]:::agent
-        W3 --> W4["Investigate,<br/>rank causes with evidence"]:::agent
-        W4 --> W5["Engineer judges,<br/>approves or rejects"]:::human
-        W5 --> W6(["Verified recovery"]):::good
-    end
+    T6 -. "recent change looks guilty:<br/>undo it straight away" .-> T10
 
-    TODAY ~~~ WITH
+    HELP["Ask for help any time in ⑥–⑨:<br/>stuck, another team's service,<br/>or too big for one person"]:::side
+    T6 -.- HELP
+    T9 -.- HELP
 
     classDef step fill:#F8FAFC,stroke:#94A3B8,stroke-width:1.5px,color:#0F172A
-    classDef agent fill:#EEF2FF,stroke:#6366F1,stroke-width:1.5px,color:#312E81
-    classDef human fill:#F0F9FF,stroke:#0284C7,stroke-width:1.5px,color:#0C4A6E
-    classDef good fill:#ECFDF5,stroke:#059669,stroke-width:1.5px,color:#064E3B
-    style TODAY fill:transparent,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:4 4
-    style WITH fill:transparent,stroke:#6366F1,stroke-width:1px,stroke-dasharray:4 4
+    classDef side fill:transparent,stroke:#94A3B8,stroke-width:1.5px,stroke-dasharray:4 4,color:#64748B
 ```
 
 ### The initial message to the engineer
@@ -160,33 +151,32 @@ The engineer shouldn't sit blank for 10 minutes while the platform investigates.
 - what the error is about
 - what the platform is going to do next
 
-There can be other things in it as well. Exactly what goes into this message is still to be decided.
-
-### The full journey, from alert to verified recovery
+### What the platform does: general version
 
 ```mermaid
 %%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
 flowchart TB
-    A(["Incident alert"]):::bad --> B{"Noise or<br/>actionable?"}:::check
-    B -- "Noise" --> B1["Log it and notify"]:::agent
-    B -- "Actionable" --> C["Impact + priority within 30–60 s<br/>affected users, cost, blast radius"]:::agent
-    C --> D["Notify owner + on-call,<br/>snapshot the evidence"]:::agent
-    D --> E["Initial message to the engineer:<br/>what the error is about,<br/>what the platform will do"]:::agent
-    E --> F["Investigate: collect evidence,<br/>rank causes using history"]:::agent
-    F --> G{"Enough evidence?"}:::check
-    G -- "No" --> H["Human: ask for missing evidence<br/>or hand off honestly"]:::human
-    H -. "evidence provided" .-> F
-    G -- "Yes" --> I["Diagnose and write the fix"]:::agent
-    I --> J["Test in a safe copy,<br/>never in production"]:::agent
-    J --> K{"Tests pass?"}:::check
-    K -- "No: loop back with the failure context<br/>what failed, how and why" --> F
-    K -- "Yes" --> L["Show everything cleanly:<br/>evidence, sources, ranking, tests"]:::agent
-    L --> M{"Human approves<br/>exact change?"}:::human
-    M -- "Reject: loop back<br/>with the human's instructions" --> F
-    M -- "Approve" --> N["Apply the change"]:::agent
-    N --> O{"Independent recovery check<br/>on the live service"}:::check
-    O -- "Recovered" --> P(["Close with full record"]):::good
-    O -- "Not recovered /<br/>can't tell" --> Q["Human: undo the change,<br/>escalate"]:::human
+    G1(["① Alert received"]):::bad
+    G1 --> G2{"② From an incident<br/>already open?"}:::check
+    G2 -- "Yes" --> DUP["Group it into that incident,<br/>don't start again"]:::agent
+    G2 -- "No" --> G3{"③ Noise or actionable?<br/>dashboard + noise history"}:::check
+    G3 -- "Noise" --> N1["Log it with the reason,<br/>notify the team, stop"]:::agent
+    G3 -- "Actionable" --> SNAP["Snapshot the evidence:<br/>save it as it is"]:::agent
+    SNAP --> G4["④ How serious?<br/>dashboard + how important<br/>the service is → priority"]:::agent
+    G4 --> G5["⑤ Notify the team, wake up the on-call,<br/>send the initial message"]:::agent
+    G5 --> G6["⑥ Check recent deployments,<br/>settings and dependencies"]:::agent
+    G6 --> G7["⑦ Investigate: logs, metrics,<br/>runbooks and past documents"]:::agent
+    G7 --> G8["⑧ Find the likely cause"]:::agent
+    G8 --> G9["⑨ Test the cause in a safe copy<br/>(P0 always, P1 where possible,<br/>human approval if needed)"]:::check
+    G9 --> G10{"⑩ Human approves<br/>reducing the damage"}:::human
+    G10 --> G11["Undo the change or roll back<br/>to stop the damage"]:::agent
+    G11 --> G12["⑪ Look at the history<br/>for how it was fixed before"]:::agent
+    G12 --> G13["⑫ Write the proper fix"]:::agent
+    G13 --> G14["⑬ Test the fix in a safe copy"]:::check
+    G14 --> G15{"⑭ Human approves<br/>applying the fix"}:::human
+    G15 --> G16["Fix applied<br/>to the live service"]:::agent
+    G16 --> G17["⑮ Check it's working:<br/>no sudden failures or errors"]:::check
+    G17 --> G18(["⑯ Keep monitoring for a set time,<br/>then close with the full record"]):::good
 
     classDef agent fill:#EEF2FF,stroke:#6366F1,stroke-width:1.5px,color:#312E81
     classDef human fill:#F0F9FF,stroke:#0284C7,stroke-width:1.5px,color:#0C4A6E
@@ -195,69 +185,61 @@ flowchart TB
     classDef bad fill:#FEF2F2,stroke:#DC2626,stroke-width:1.5px,color:#7F1D1D
 ```
 
-When the tests fail, the platform doesn't start again from zero. It loops back to the investigation **with the context of the failure**: what failed, how it failed, and why. That way the next attempt doesn't repeat the same mistake.
-
 ### Reference scenario: a configuration change causes HTTP 500 errors
 
 > A web application. An engineer deploys a new version. The deployment changes a configuration value. The application starts returning HTTP 500 (internal server) errors. The monitoring detects the incident.
 
 ```mermaid
-sequenceDiagram
-    autonumber
-    participant MON as Monitoring
-    participant AG as Agent
-    participant ENG as Owner / On-call
-    participant CHK as Independent checker
-    participant APP as Web application
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
+flowchart TB
+    S1(["① Alert: the web application<br/>is returning HTTP 500 errors"]):::bad
+    S1 --> S2{"② From an incident<br/>already open?"}:::check
+    S2 -- "Yes: more 500 alerts<br/>from the same application" --> DUP["Group them into<br/>this incident"]:::agent
+    S2 -- "No: first alert" --> S3{"③ Noise or actionable?<br/>dashboard + noise history"}:::check
+    S3 -- "Actionable" --> SNAP["Snapshot the evidence:<br/>logs, error rate, config values,<br/>last deployment"]:::agent
+    SNAP --> S4["④ How serious?<br/>dashboard + how important<br/>the application is → priority"]:::agent
+    S4 --> S5["⑤ Notify the team, wake up the on-call,<br/>send the initial message"]:::agent
+    S5 --> S6["⑥ Check recent deployments, settings,<br/>dependencies: a new version changed<br/>one configuration value just before"]:::agent
+    S6 --> S7["⑦ Investigate: logs link the errors<br/>to that value, check runbooks<br/>and past documents"]:::agent
+    S7 --> S8["⑧ Likely cause:<br/>the changed configuration value<br/>(timing is only a hint)"]:::agent
+    S8 --> S9["⑨ Test the cause in a safe copy:<br/>new value fails, old value works"]:::check
+    S9 --> S10{"⑩ Human approves<br/>restoring the previous value"}:::human
+    S10 --> S11["Previous value restored<br/>on the live application,<br/>errors stop for users"]:::agent
+    S11 --> S12["⑪ Look at the history<br/>for how similar mistakes<br/>were fixed before"]:::agent
+    S12 --> S13["⑫ Write the proper fix:<br/>correct value in the new version"]:::agent
+    S13 --> S14["⑬ Test the fix in a safe copy:<br/>failing request works,<br/>nothing else breaks"]:::check
+    S14 --> S15{"⑭ Human approves<br/>applying the fix"}:::human
+    S15 --> S16["Fix applied<br/>to the live application"]:::agent
+    S16 --> S17["⑮ Check it's working:<br/>error rate and response times<br/>normal, no new errors"]:::check
+    S17 --> S18(["⑯ Keep monitoring for a set time,<br/>then close with the full record"]):::good
 
-    Note over MON,APP: 1 · Detect and triage
-    MON->>AG: HTTP 500 errors detected
-    AG->>AG: Noise vs actionable, group duplicates, set priority
-    AG->>ENG: Notify with impact and priority
-    AG->>AG: Snapshot the evidence
-    AG->>ENG: Initial message - what the error is about, what it will do next
-
-    Note over MON,APP: 2 · Investigate and test
-    AG->>AG: Errors started right after a deployment that changed a config value
-    Note right of AG: Timing close to a deployment is a hint, not proof
-    AG->>AG: Note old and new config values
-    AG->>AG: Check error messages, list other possibilities, look for evidence against each
-    AG->>AG: Diagnose and propose restoring the previous value
-    AG->>CHK: Test in a safe copy
-    CHK-->>AG: Tests pass, no side effects
-
-    Note over MON,APP: 3 · Human approval
-    AG->>ENG: Show everything cleanly with evidence
-    ENG-->>AG: Approve exactly this change
-
-    Note over MON,APP: 4 · Apply and verify
-    AG->>APP: Apply the change
-    CHK->>APP: Watch error rate and response times for a set period
-    CHK-->>ENG: Recovered
-    AG->>AG: Close with the full record
-
-    Note over MON,APP: If recovery checks fail or evidence is unclear, escalate instead of trying again blindly
+    classDef agent fill:#EEF2FF,stroke:#6366F1,stroke-width:1.5px,color:#312E81
+    classDef human fill:#F0F9FF,stroke:#0284C7,stroke-width:1.5px,color:#0C4A6E
+    classDef check fill:#FFFBEB,stroke:#D97706,stroke-width:1.5px,color:#78350F
+    classDef good fill:#ECFDF5,stroke:#059669,stroke-width:1.5px,color:#064E3B
+    classDef bad fill:#FEF2F2,stroke:#DC2626,stroke-width:1.5px,color:#7F1D1D
 ```
 
 ---
 
 ## 1.4 Core use cases
 
-**Answers:** Q1.5, Q1.9, Q1.10, Q1.12, Q1.13, Q1.16, Q1.21
-
 | # | Use case | What the platform does |
 |---|---|---|
-| UC1 | **Sort the alert** | Decide noise vs. actionable; group duplicate alerts into one incident. |
-| UC2 | **Quick triage** | Within about 30–60 seconds estimate impact (affected users, cost, blast radius), set priority, notify the owner and on-call. |
-| UC3 | **Snapshot the evidence** | Save evidence right away, since logs and system state change or disappear. |
-| UC4 | **Initial message to the engineer** | Using the information available right now, tell the engineer what the error is about and what the platform is going to do, so they aren't sitting blank while it investigates. |
-| UC5 | **Bring scattered information together** | Collect and check logs, metrics and history; match the timeline of changes against when the errors started; find past documentation and fixes; combine it into a short summary. |
-| UC6 | **Rank likely causes** | Rank causes using history and frequency, each with its evidence and an honest confidence level. |
-| UC7 | **Propose and test a fix** | Write the fix and test it in a safe copy; replay the original failing case and similar ones; check side effects. If tests fail, loop back with the context of what failed, how and why. |
-| UC8 | **Get approval** | Show the human everything with sources and reasoning; take approval for exactly that change. |
-| UC9 | **Verify recovery** | An independent checker ignores the AI's claim and watches the live service: **recovered**, **not recovered** or **can't tell**. |
-| UC10 | **Handle incomplete evidence** | Don't guess. Show what was collected and what's missing, ask the human for it, propose no change, record the gap as a follow-up, stop within a time limit. |
-| UC11 | **Keep the incident record** | One organised record: what was found, where (link), when, why the agent acted, and who or what did each action. Never edited, only added to. Survives restarts. Like a memory layer. |
+| UC1 | **Sort the alert** | Decide noise vs. actionable, using the dashboard and the history of noise for that alert. If it's noise, log it with the reason, notify the team and stop. Group duplicate alerts into one incident. |
+| UC2 | **Snapshot the evidence** | As soon as the alert is actionable, save the evidence as it is (logs, metrics, settings, recent deployments), since it can change or disappear. |
+| UC3 | **Quick triage** | Quickly estimate the impact (affected users, cost, blast radius (how much else breaks along with it)), using the dashboard and how important the service is. Set the priority. |
+| UC4 | **Notify with the initial message** | Notify the owning team and wake up the on-call engineer, with an initial message: what the error is about and what the platform is going to do, using only what the alert shows before any investigation. |
+| UC5 | **Check recent changes** | Check recent deployments, settings and dependencies, and match when they changed against when the errors started. |
+| UC6 | **Bring scattered information together** | Investigate the logs, metrics, runbooks and past documents to look for the cause, and combine everything into a short summary. |
+| UC7 | **Find the likely cause** | Use the evidence and the history to find the most likely cause, with its evidence and an honest confidence level. |
+| UC8 | **Test the cause** | Check in a safe copy whether the chosen cause is really the cause. Mandatory for P0, and for P1 where possible. Ask for human approval when needed. |
+| UC9 | **Reduce the damage** | Once the cause is confirmed, undo the change or roll back to stop the damage, after human approval. |
+| UC10 | **Write and test the proper fix** | Use the history of past fixes, write the proper fix, and test it in a safe copy: replay the original failing case and check that nothing else breaks. |
+| UC11 | **Get approval** | Show the human everything the platform did, with reasoning and sources, and take approval for exactly that change. |
+| UC12 | **Apply and verify recovery** | Apply the approved fix. An independent checker ignores the AI's claim and watches the live service: recovered, not recovered or can't tell. Keep monitoring for a set time. If it's not recovered or can't tell, stop and hand it to the on-call engineer to undo the change and escalate, without trying again by itself. |
+| UC13 | **Handle incomplete evidence** | Don't guess. Show what was collected and what's missing, ask the human for it, propose no change, record the gap as a follow-up, and stop within a time limit. |
+| UC14 | **Keep the incident record** | One organised record: what was found, where (link), when, why the agent acted, and who or what did each action. Never edited, only added to. Survives restarts. Like a memory layer. |
 
 ### The MVP: smallest genuinely useful product (80/20)
 
@@ -266,19 +248,23 @@ sequenceDiagram
 flowchart LR
     subgraph MVP["MVP: 20% effort, 80% value"]
         direction TB
-        M1["① Receive alert,<br/>group duplicates"]:::agent
-        M2["② Bring scattered information<br/>together in one place"]:::agent
-        M3["③ Rank likely causes<br/>with evidence"]:::agent
-        M4["④ Notify the owner"]:::agent
-        M5["⑤ Keep a full<br/>incident record"]:::agent
-        M6["⑥ One narrow fix path:<br/>undo a recent change<br/>with approval + recovery checks"]:::agent
-        M1 --> M2 --> M3 --> M4 --> M5 --> M6
+        M0["① Sort the alert:<br/>noise vs actionable,<br/>group duplicates"]:::agent
+        M1["② Find the evidence<br/>from scattered information"]:::agent
+        M2["③ Find the cause<br/>and test it"]:::agent
+        M3["④ Write a small fix and test it:<br/>undo a recent change<br/>or put back an old setting"]:::agent
+        M4["⑤ Get it into production<br/>after human approval"]:::agent
+        M5["⑥ Monitor it"]:::agent
+        M0 --> M1 --> M2 --> M3 --> M4 --> M5
+        M6["Record and log everything:<br/>what, why, who"]:::agent
+        M7["Inform people at<br/>each stage when needed"]:::agent
+        M8["Hand off honestly when<br/>the evidence isn't enough"]:::agent
+        M5 ~~~ M6 ~~~ M7 ~~~ M8
     end
 
     subgraph LATER["Later: scale by business priority"]
         direction TB
-        L1["General code repair"]:::later
-        L2["Edge cases"]:::later
+        L1["Edge cases"]:::later
+        L2["General code repair"]:::later
     end
 
     MVP ==> LATER
@@ -289,11 +275,20 @@ flowchart LR
     style LATER fill:transparent,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:4 4
 ```
 
+- **Sort the alert first:** noise vs. actionable, and group duplicates.
+- **Find the evidence from scattered information:** recent changes, logs, metrics, runbooks and past incidents, brought together in one place.
+- **Find the cause** from that evidence, and test that it's really the cause.
+- **Write a small fix and test it properly** in a safe copy. In the MVP, the fix is only undoing a recent change or putting back an old setting. Replay the failing case and check that nothing else breaks.
+- **Get it into production,** only after human approval.
+- **Monitor it.** Check it's working, then keep watching for a set time.
+- **Record and log everything:** what was done, why it was done, and who or what did it, the same way an engineer writes it down.
+- **Inform people at different stages, when needed:** at the start (the initial message), when approval is needed, when it hands off, and when it's closed.
+- **Hand off honestly when the evidence isn't enough.** Don't guess; pass it to a human with what was found.
+- **Later (not in the MVP):** edge cases and general code repair.
+
 ---
 
 ## 1.5 Product boundaries
-
-**Answers:** Q1.6, Q1.11, Q1.14, Q1.15, Q1.22
 
 ### What the agent does vs. what the human decides
 
@@ -317,7 +312,7 @@ flowchart LR
         H5["Trade-off with no single right answer:<br/>fix now vs wait, partial fix vs revert"]:::human
     end
 
-    AGENT == "like a payment: system prepares,<br/>human presses the final button" ==> HUMAN
+    AGENT ==> HUMAN
 
     classDef agent fill:#EEF2FF,stroke:#6366F1,stroke-width:1.5px,color:#312E81
     classDef human fill:#F0F9FF,stroke:#0284C7,stroke-width:1.5px,color:#0C4A6E
@@ -327,24 +322,22 @@ flowchart LR
 
 ### Who authorises a production action
 
-A human who currently has authority over that specific service: the **service or code owner** (like a code review approval), or the **on-call person acting for them** when the owner isn't available, for example at 2 AM.
+A human who currently has authority over that specific service: the **service or code owner** (like a code review approval), or the **on-call person acting for them** when the owner isn't available, for example at 2 AM. When only a **senior engineer** has the authority for that change, the approval goes to them.
 - The system can **never approve its own action**.
 - An approval covers **only the exact change that was reviewed**.
 
-### The four exact points where a human comes in
+### The three exact points where a human comes in
 
 ```mermaid
 %%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
 flowchart LR
     H1["① Before deployment or any<br/>irreversible production change<br/>(undoing a change is also a change)"]:::human
     H2["② When the evidence<br/>isn't enough to diagnose"]:::human
-    H3["③ When the recovery checks fail<br/>after a change"]:::human
-    H4["④ When it's outside what the system<br/>may handle: high severity,<br/>new kind of failure, another service"]:::human
+    H4["③ When it's a new kind of failure"]:::human
     WHY(["Why? AI carries no accountability.<br/>Humans own the credibility<br/>and the consequences."]):::check
 
     H1 --> WHY
     H2 --> WHY
-    H3 --> WHY
     H4 --> WHY
 
     classDef human fill:#F0F9FF,stroke:#0284C7,stroke-width:1.5px,color:#0C4A6E
@@ -375,11 +368,23 @@ The assistant only suggests, so a wrong suggestion costs no one anything. The pl
 | **Guarantees** | No guessing. Shows evidence, states its uncertainty, hands off in time. Every step documented; automated test results shown. |
 | **Track record and proof** | Before going live, run it on past incidents and measure accuracy and other metrics. Show engineers proof: the reference scenario end to end, plus a second run where evidence is insufficient and the system escalates instead of guessing. |
 
+### Why it works
+- **It follows how things really happen.** The platform goes through the same steps an engineer already goes through.
+- **Nothing new to learn.** Engineers are already familiar with the workflow, so it doesn't change how they work.
+- **It brings the scattered information together,** which is the part that takes the most time today.
+- **It does it the way the engineer actually does it:** check what changed, look at the logs, look at the history, test the guess.
+- **Quality isn't compromised,** because engineers are there to look at each step and judge it.
+- **It doesn't get tired at 2 AM,** so steps aren't skipped or rushed when the engineer is half asleep.
+- **It does the same steps every time,** whoever is on call and however busy the night is.
+- **Every step comes with its sources,** so the engineer can check where each piece of information came from instead of just trusting it.
+- **The engineer starts from a summary, not from zero,** and spends their energy on judgment instead of collecting.
+- **Nothing changes in production without a human saying yes,** whether it's reducing the damage or applying the fix.
+- **It uses the history every time.** Past causes and fixes are checked on every incident, so repeat failures get solved faster.
+- **Noise is recorded with the reason,** so the team can later fix the alerts that keep being noise.
+
 ---
 
 ## 1.6 Success definition
-
-**Answers:** Q1.12, Q1.17, Q1.18
 
 ### 1. Recovery is verified, not claimed
 
@@ -407,7 +412,7 @@ Before release, the independent checker also replays the original failing case a
 
 ### 2. The demonstration works end to end
 
-Using the reference scenario: incident → triage and priority → initial message to the engineer → full investigation and finding the responsible people → fix and test (loop back with the failure context if tests fail) → show the human everything → approve or reject → apply → watch the live service until recovery checks pass → close with the full record.
+Using the reference scenario: alert → check if it's from an incident already open → noise or actionable → snapshot the evidence → how serious (priority) → notify the team and on-call with the initial message → check recent deployments, settings and dependencies → investigate → find the cause and test it in a safe copy → human approves reducing the damage → previous value restored → write the proper fix and test it in a safe copy → human approves the fix → apply it → check it's working → keep monitoring for a set time → close with the full record.
 
 Then a **second run where the evidence is insufficient and the system escalates instead of guessing**. Main path only, no edge cases.
 
@@ -435,8 +440,6 @@ Convert everything into money: cost saved plus revenue gained, with time turned 
 ---
 
 ## 1.7 Explicit non-goals
-
-**Answers:** Q1.16, Q1.19
 
 ### The platform must never
 
@@ -479,7 +482,7 @@ All assumptions are **provisional** until validated. By my decision, no owner na
 |---|---|---|---|
 | A1 | Incident history exists *and is complete and accurate enough to learn from*. (Q1.1) | Provisional | Past incident records are sampled and checked. |
 | A2 | Every service has an identifiable owner. (Q1.2) | Provisional | Confirmed with the organisation. |
-| A3 | Bringing scattered information together is the biggest pain point. (Q1.16) | Provisional | Engineers are asked where their time goes. |
+| A3 | The organisation keeps an up-to-date ownership record and on-call rotation for every service. (Q1.2) | Provisional | The record is checked against real services and teams. |
 
 ## Open unknowns
 
@@ -490,31 +493,4 @@ All assumptions are **provisional** until validated. By my decision, no owner na
 | U3 | How many incidents repeat | Q1.1 |
 | U4 | Whether the organisation keeps an ownership record and on-call rotation, and whether it's accurate | Q1.2 |
 | U5 | Blast radius, and whether the business has commitments on availability | Q1.3 |
-| U6 | Exactly what goes into the initial message to the engineer | Q1.9 |
-| U7 | The organisation's existing rules for approving changes, and whether high-risk changes need two approvers | Q1.11 |
-
----
-
-## Where Claude and I disagreed
-
-Only Claude was used (no ChatGPT), so this records where **my original answer and Claude's answer differed**, and how I resolved it.
-
-| Q | My original view | Claude's view | My resolution |
-|---|---|---|---|
-| 1.1 | Find the cause of the alert using logs and history | It's about the organisation's underlying problem, not one alert | Took Claude's framing; my method kept as how each alert gets handled |
-| 1.2 | Debate: notify first or find the issue first; narrow down to who made the change | Know ownership before investigating; people who made the change are helpers, not owners | Notify owner and on-call first, investigate in parallel |
-| 1.3 | Business, users, engineering impact | Added "impact grows with duration" | Rejected it; added tired engineers misdiagnosing → unnecessary fix → more downtime |
-| 1.8 | Problem continues, trust lost, effort wasted, may break other things | Added "hides symptoms" and "every extra change adds risk" | Rejected both; kept data corruption and spoiled history |
-| 1.9 | Give the engineer a direction | Two or three places to check first, labelled as leads | Changed to an initial message: what the error is about and what the platform will do, so the engineer isn't sitting blank |
-| 1.11 | The owner approves; on-call left out | Include on-call for when the owner isn't available | Owner, or on-call acting for them |
-| 1.12 | Test before deployment with an independent checker | Recovery is proven only by watching the live service after the change | Kept both checks |
-| 1.15 | Evidence, controls, guarantees | Also reject uncited claims, earn trust gradually, undo, override, track record | Kept undo, override/turn off, track record; added the proof demo; dropped the rest |
-| 1.16 | MVP by 80/20, no list | Name the capabilities; budget unknown | Took the list; removed the budget unknown |
-| 1.17 | The demo ends at human approval | Must end at verified recovery | Took Claude's |
-| 1.18 | Money framing, *assuming* quality stays the same | Measure quality; long metric list | Kept my money framing; *making sure* quality stays the same, to work with humans, not replace them; quality will improve |
-| 1.19 | Category only | Explicit list | Merged both |
-
----
-
-**Reviewed by:** Parteek
-**Date:** 2026-11-18
+| U6 | The organisation's existing rules for approving changes, and whether high-risk changes need two approvers | Q1.11 |
