@@ -149,6 +149,8 @@ flowchart TB
     classDef side fill:transparent,stroke:#94A3B8,stroke-width:1.5px,stroke-dasharray:4 4,color:#64748B
 ```
 
+**About the order:** in real incidents, some of these steps can be done in a different order. It's not a fixed rule. For example, an engineer may check the logs first. This is the order that usually happens, and it makes sense: it's the right approach for an SRE and the efficient one.
+
 ### The initial message to the engineer
 
 The engineer shouldn't sit blank for 10 minutes while the platform investigates. So right away, using the information we have at that moment (the incident information and whatever is already known), the platform sends the engineer an initial message:
