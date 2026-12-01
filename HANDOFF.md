@@ -2,7 +2,7 @@
 
 This file is for Claude (or anyone) picking up this project after the context resets. It holds the crux: how the work is done, the rules, the mistakes already made (don't repeat them), and where Layer 1 ended.
 
-**Last updated:** 2026-11-28 (after Layer 13 was completed; all 13 layers done)
+**Last updated:** 2026-12-01 (artifact revisions started on branch `artifact-revisions`: Artifact 1 reviewed, new artifact format for all 13)
 
 ---
 
@@ -82,10 +82,13 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
 ## 4. How artifacts must look
 
 - **Format:** Markdown (`.md`), in `Artifacts/`.
-- **Header table:** Built from, Source answers file, Conversation log file, Author (Parteek), Agent used (Claude only + reason). **No layer rule line.**
-- Each required section starts with **"Answers: Q…"**, and every question in the layer must be covered by at least one section.
+- **Title:** just the artifact's name, with no number: `# Product Requirements Document`, not `# Artifact 1 — Product Requirements Document`. The file names keep their numbers (`Artifact_01_…`).
+- **No header table** (no Built from, Source answers, Conversation log, Author or Agent used rows). **No layer rule line.**
+- **Don't mention the worksheet anywhere** in an artifact.
+- **No "Answers: Q…" lines** under the section headings. Every question in the layer must still be covered by the artifact; check it against the layer's 04 file.
 - **Don't include** the worksheet's **completion table** (section / questions / done) or the **acceptance checks checklist**. Parteek asked for both to be left out.
-- **Do include:** an Assumptions table (provisional, validated when, no owners), an Open unknowns table (no owners), a "Where Claude and I disagreed" table, and at the end **"Reviewed by: Parteek"** with the date.
+- **Do include:** an Assumptions table (provisional, validated when, no owners) and an Open unknowns table (no owners). The "Where Claude and I disagreed" table belongs in the layer's 05 conversation log; Artifact 1 no longer has it (removed in its review on 2026-12-01), and Artifacts 2–13 still do until they are revised.
+- **No "Reviewed by" or "Date" lines** at the end.
 - **Mermaid diagrams are wanted:** they should look good, with a **moderate** amount of colour. The look should be sleek and calm, not a rainbow.
   - **No colour key or legend table.** The reader shouldn't have to remember what each colour means.
   - **No coloured `rect` blocks in sequence diagrams**: they made the text unreadable in dark mode. Use `Note over A,B: 1 · Phase name` bars for the phases instead.
@@ -135,25 +138,27 @@ The question text can be extracted with `pdftotext -layout AI_SRE_Engineering_Wo
 
 **Files:**
 - `Question_Answer_Workflow/Layer_01/01_Questions.md` … `05_Conversation_Log.md`
-- `Artifacts/Artifact_01_Product_Requirements_Document.md`: sections 1.1 Problem statement, 1.2 Target users, 1.3 User journey, 1.4 Core use cases, 1.5 Product boundaries, 1.6 Success definition, 1.7 Explicit non-goals. Reviewed by Parteek, 2026-11-18.
+- `Artifacts/Artifact_01_Product_Requirements_Document.md`: sections 1.1 Problem statement, 1.2 Target users, 1.3 User journey, 1.4 Core use cases, 1.5 Product boundaries, 1.6 Success definition, 1.7 Explicit non-goals. Revised after Parteek's word-by-word review on 2026-12-01 (branch `artifact-revisions`).
 - `Transcripts/Layer_01.md`: the raw recording of the Layer 1 answers.
 
 **Decisions later layers must stay consistent with:**
-- **The underlying problem:** alerts are noisy, information is scattered, ownership is unclear, failures repeat, and time goes into collecting rather than deciding. At 2 AM tired engineers misdiagnose, which leads to unnecessary fixes and more downtime.
-- **Ownership:** keep a record of owners and on-call. Notify the owner and on-call first and investigate in parallel. People who made the change are helpers, not blamed. If there's no owner, use a fallback team.
-- **Right after an incident:** noise vs actionable, group duplicates, impact and priority within 30–60 s, notify, snapshot the evidence, then an **initial message to the engineer** saying what the error is about and what the platform will do, so the engineer isn't sitting blank. (Exactly what goes in it is still unknown. This replaced "give direction / 2–3 places to check".)
-- **Full chain:** investigate, then diagnose, then fix, then test in a **safe copy**. **If the tests fail, loop back with the context of the failure** (what failed, how and why). Then show the human everything cleanly with evidence, get human approval of the exact change, apply it, independently verify recovery on the live service (recovered / not recovered / can't tell), and undo if needed.
-- **Approver:** the service or code owner, or on-call acting for them. The system never approves itself, and an approval covers only the exact change.
-- **Humans come in at four points:** before any production change (including undo), when evidence isn't enough, when recovery checks fail, and when it's outside scope or high severity or a new kind of failure.
+- **The underlying problem:** alerts are noisy, information is scattered, it's not clear who should handle an alert (people wait for someone else or several jump in at once), failures repeat, and time goes into collecting rather than deciding. At 2 AM tired engineers misdiagnose, which leads to unnecessary fixes and more downtime.
+- **Ownership:** keep a record of owners and on-call. Notify the owner and on-call first and investigate in parallel. For now, assume the record exists and is accurate (A3 in Artifact 1, A-61). (Helpers and the fallback team were removed in the 2026-12-01 review.)
+- **What the engineer does today:** Parteek's 13 steps in Artifact 1 section 1.3, with the shortcut at step 6 (a guilty-looking change is undone straight away) and asking for help in steps 6–9.
+- **Right after an incident:** check for an incident already open, noise vs actionable (dashboard + noise history; noise is logged with the reason), snapshot the evidence, priority (dashboard + how important the service is; no 30–60 s), then notify the team and wake up the on-call with the **initial message**: what the error is about and what the platform will do, from the alert alone, before investigation (R-143; its content is decided).
+- **The platform's general workflow (D-114):** check recent deployments, settings and dependencies → investigate → find the likely cause → test the cause in a safe copy (P0 always, P1 where possible) → human approves reducing the damage → undo or roll back → look at the history → write the proper fix → test it in a safe copy → human approves → apply → check it's working → keep monitoring for a set time → close with the full record. If recovery isn't confirmed, stop and hand it to the on-call to undo and escalate. **Loop back when tests fail (R-4)** stays in the Decision Log, but Artifact 1 leaves it out for now; Parteek will add it later.
+- **Approver:** the service or code owner, or on-call acting for them, or a senior engineer when only they have the authority (R-142). The system never approves itself, and an approval covers only the exact change.
+- **Humans come in at three points (R-144):** before any production change (including undo), when evidence isn't enough, and when it's a new kind of failure.
 - **Incomplete evidence:** don't guess, ask for the specific missing evidence, propose no change, record the gap, stop within a time limit.
 - **Trust:** evidence with links; controls (no irreversible actions alone, every change can be undone, engineers can override and turn it off); no guessing; documented steps; a track record on past incidents; and a proof demo (the reference scenario plus a second run that escalates instead of guessing).
-- **MVP (80/20):** intake and dedupe, bring scattered info together, ranked causes with evidence, notify the owner, full record, and one narrow fix path (undo a recent change). Later: general code repair and edge cases.
+- **MVP (80/20, D-113):** sort the alert and group duplicates, find the evidence from scattered information, find the cause and test it, a small fix (undo a recent change or put back an old setting) tested in a safe copy, into production after human approval, monitor it, record everything, inform people at each stage, hand off honestly. Later: edge cases and general code repair.
+- **Why it works:** a new part in Artifact 1 section 1.5 (it follows the steps engineers already take, nothing new to learn, sources on every step, history used every time).
 - **Success:** verified recovery (not claimed), the end-to-end demo, and money (human-only cost vs AI + human, e.g. 5 days → 2), **making sure quality stays the same — work with humans, not replace them. Quality will improve.**
 - **Never:** a production change without approval, self-approval, deleting or overwriting data, changing access, permissions or secrets, turning off monitoring, editing its own tests or rules, acting outside scope, following instructions inside logs or data, exposing sensitive info, repeating a change whose outcome is unknown.
 - **Record:** one organised, never-edited record of what, where (link), when, why, and who or what. Keep copies of the original evidence. It survives restarts and works like a memory layer.
 
-**Assumptions (provisional):** A1: history is complete and accurate; A2: every service has an owner; A3: scattered information is the biggest pain point.
-**Open unknowns:** alert action rate, phase timings, repeat rate, whether an ownership record exists, blast radius and availability commitments, initial-message content, approval rules / two approvers.
+**Assumptions (provisional):** A1: history is complete and accurate; A2: every service has an owner; A3: the organisation keeps an up-to-date ownership record and on-call rotation (replaced "scattered information is the biggest pain point").
+**Open unknowns:** alert action rate, phase timings, repeat rate, whether an ownership record exists, blast radius and availability commitments, approval rules / two approvers. (The initial-message content is no longer open.)
 
 ---
 
