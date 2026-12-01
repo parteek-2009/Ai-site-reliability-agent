@@ -1,16 +1,8 @@
-# Artifact 12 — Reliability and Evaluation Specification
+# Reliability and Evaluation Specification
 
 ### AI Site Reliability Agent · Layer 12 — Reliability, Observability and Evaluation
 
 > **How do we establish that it works under realistic failure?**
-
-| | |
-|---|---|
-| **Built from** | Artifact 3 — Incident and Evidence Catalog (`Artifacts/Artifact_03_Incident_and_Evidence_Catalog.md`), Artifact 4 — Requirements Specification (`Artifacts/Artifact_04_Requirements_Specification.md`), Artifact 10 — Inference and Retrieval Specification (`Artifacts/Artifact_10_Inference_and_Retrieval_Specification.md`), Artifact 11 — Safe Remediation Specification (`Artifacts/Artifact_11_Safe_Remediation_Specification.md`) |
-| **Source answers** | `Question_Answer_Workflow/Layer_12/04_Final_Answers.md` |
-| **Conversation log** | `Question_Answer_Workflow/Layer_12/05_Conversation_Log.md` |
-| **Author** | Parteek |
-| **Agent used** | Claude only (from my past experience, Claude has been better in a lot of things) |
 
 Building the platform isn't enough. Every claim about its reliability, safety or quality needs three things: **a measurement, a denominator, and a procedure anyone can repeat**. This artifact covers the three ways the platform proves itself:
 
@@ -51,8 +43,6 @@ Customer telemetry is **evidence** the platform reads. The platform's own teleme
 ---
 
 ## 12.1 Metrics catalog
-
-**Answers:** Q12.1 – Q12.4, Q12.6 – Q12.9, Q12.11, Q12.16, Q12.17
 
 ### Two kinds of telemetry
 - **Customer applications:** their telemetry is evidence, read through read-only connectors (D-30).
@@ -102,8 +92,6 @@ The per-incident story (high, mid and detailed levels) is the **timeline** (R-37
 
 ## 12.2 Tracing strategy
 
-**Answers:** Q12.12 – Q12.15, Q12.18 – Q12.20
-
 ### Two views of one incident
 | View | What it shows | For |
 |---|---|---|
@@ -142,8 +130,6 @@ The per-incident story (high, mid and detailed levels) is the **timeline** (R-37
 
 ## 12.3 Alert definitions
 
-**Answers:** Q12.1, Q12.2, Q12.5, Q12.7, Q12.10, Q12.25
-
 **Every platform alert goes to the platform owner's on-call, through the organisation's normal monitoring.** It never becomes an incident inside the AI SRE: a broken platform can't be trusted to diagnose itself, and it must never edit its own rules or code (R-41, R-10). A human fixes the platform.
 
 | Alert | Condition | Level | Also |
@@ -169,8 +155,6 @@ The exact thresholds and windows stay open (D-104); they're set from the first w
 ---
 
 ## 12.4 Operational runbooks
-
-**Answers:** Q12.21 – Q12.26
 
 ### Health checks
 | Endpoint | Question it answers | Checks | On failure |
@@ -216,8 +200,6 @@ It stops switching back and forth (R-97), and its state is a metric.
 
 ## 12.5 Failure matrix
 
-**Answers:** Q12.27 – Q12.33
-
 The rule behind every row: **whatever has the information to continue, isn't affected by what failed and can safely continue, continues. Anything that touches production fails closed.**
 
 | Dependency down | Keeps working | Stops | Comes back by |
@@ -249,8 +231,6 @@ Writes resume only after the dependency is back **and** reconciliation is done.
 ---
 
 ## 12.6 Backup and restoration procedure
-
-**Answers:** Q12.34 – Q12.45, Q12.49
 
 ### What must be recoverable
 | Data | Where | Why |
@@ -333,8 +313,6 @@ A restored copy must never write to production:
 
 ## 12.7 Retention policy
 
-**Answers:** Q12.46 – Q12.48
-
 ### Per data type
 | Data | Kept | Why |
 |---|---|---|
@@ -360,8 +338,6 @@ A restored copy must never write to production:
 ---
 
 ## 12.8 Frozen evaluation suite
-
-**Answers:** Q12.50 – Q12.55, Q12.62
 
 ### What it is
 A fixed, versioned set of incidents with a human-confirmed answer key. Every model, prompt or setting is measured on the **same** set, the way runners are compared in the same race. With different incident sets, a better score could just mean easier incidents.
@@ -401,8 +377,6 @@ A structured record per case, so code scores it, not a model's opinion:
 ---
 
 ## 12.9 Evaluation methodology
-
-**Answers:** Q12.56 – Q12.69
 
 ### The harness
 1. Replay each case's evidence through the agent, with no access to the answer.
@@ -479,8 +453,6 @@ Reported as a breakdown, never one number:
 
 ## 12.10 Baseline and experiment configuration
 
-**Answers:** Q12.71 – Q12.80
-
 ### The baseline
 - The current configuration is run on the frozen suite first, and its results are recorded with the configuration and dataset versions. That's the baseline.
 - A candidate runs on the **same** suite.
@@ -523,8 +495,6 @@ One versioned bundle, kept in Git (R-101):
 ---
 
 ## 12.11 Promotion gates
-
-**Answers:** Q12.70, Q12.81 – Q12.83
 
 ### Gates, not averages
 | Gate | Must be | Why |
@@ -653,8 +623,3 @@ Only Claude was used (no ChatGPT), so this records where **my original answer an
 | 12.47 | Never delete | Retention per data type (D-17, D-26, D-80) | Took Claude's; valuable data kept as masked summaries |
 | 12.48 | Tell the model not to reference artifacts that will be deleted | A hold in code (R-45) | Took Claude's |
 | 12.77 | The critic isn't added yet | It already exists (R-86) | Took Claude's; my ablation kept |
-
----
-
-**Reviewed by:** Parteek
-**Date:** 2026-11-25
