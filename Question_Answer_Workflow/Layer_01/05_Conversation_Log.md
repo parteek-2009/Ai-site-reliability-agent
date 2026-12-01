@@ -57,10 +57,12 @@ I reviewed Artifact 1 word by word and changed these points. The log rows above 
 | No owner recorded | Send to a fallback team | Removed; assumed the ownership record exists and is accurate (new assumption A3) |
 | Business and users impact | Short rows | Shared dependency, contract penalties explained, e-commerce examples |
 | Wrong fix | Also spoils the history | Removed |
-| What the engineer does today | Short "today vs. with the platform" diagram | My 13 steps, with the shortcut at step 6 and asking for help in steps 6–9 |
+| What the engineer does today | Short "today vs. with the platform" diagram | My 14 steps: safe immediate mitigation at step 6 (replacing the "recent change looks guilty" shortcut), asking for help in steps 5–10, extra alerts handled as part of the existing incident |
 | Triage timing | Within 30–60 seconds | Quickly, using the dashboard and how important the service is |
 | Initial message | Content still to be decided (U6) | From the alert alone, before investigation: what the error is about and what the platform will do; U6 removed |
-| Platform workflow | Diagnose, fix, test, loop back if tests fail, approve, apply, verify | Test the cause, reduce the damage after approval, use the history, write and test the proper fix, approve, apply, check, keep monitoring |
+| Platform workflow | Diagnose, fix, test, loop back if tests fail, approve, apply, verify | My 14 steps: real / noise / existing incident, snapshot, severity, notify, recent changes, safe immediate mitigation with approval, investigate, previous incidents, hypothesis tested in a safe copy, mitigate if not already recovered, permanent fix tested until it passes, approve the exact change, independent check, close with the full record |
+| Severity | P0 / P1 / P2 | High / Mid / Low for now, mainly by customer/business impact; the exact levels are decided later |
+| Undo check | Undo straight away when a recent change looks guilty, nothing after | I asked what happens if the undone change wasn't guilty; settled by the new step 6: apply the safe mitigation and check whether the impact decreases |
 | Use cases | UC1–UC11 | UC1–UC14 |
 | MVP | Intake, information together, ranked causes, notify, record, undo path | Sort, evidence, cause and test, small fix and test, approval, monitor, record, inform, hand off honestly |
 | Approver | Owner, or on-call acting for them | Also a senior engineer when only they have the authority |
