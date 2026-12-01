@@ -1,22 +1,12 @@
-# Artifact 2 — Scope and Constraints Document
+# Scope and Constraints Document
 
 ### AI Site Reliability Agent · Layer 2 — Scope and Constraints
 
 > **What are we allowed to build?**
 
-| | |
-|---|---|
-| **Built from** | Artifact 1 — Product Requirements Document (`Artifacts/Artifact_01_Product_Requirements_Document.md`) |
-| **Source answers** | `Question_Answer_Workflow/Layer_02/04_Final_Answers.md` |
-| **Conversation log** | `Question_Answer_Workflow/Layer_02/05_Conversation_Log.md` |
-| **Author** | Parteek |
-| **Agent used** | Claude only (from my past experience, Claude has been better in a lot of things) |
-
 ---
 
 ## 2.1 Supported environments
-
-**Answers:** Q2.1, Q2.3, Q2.4, Q2.5, Q2.6
 
 ### Who it serves
 v1 serves **one engineering organisation**: one company with many teams. First make it work, customised, for that company, prove the results, then extend it into a product for many organisations. Even in v1, every piece of data is marked with which organisation it belongs to, so nothing has to be rebuilt later.
@@ -106,8 +96,6 @@ flowchart TB
 
 ## 2.2 Supported application types
 
-**Answers:** Q2.2
-
 v1 supports **web applications written in one language: Python**, the reference scenario's language. The next languages come by one rule: **the applications sending the most regular and biggest alerts, not just noise, come first.**
 
 ```mermaid
@@ -142,8 +130,6 @@ Only reading the errors and understanding the code depend on the language. Those
 ---
 
 ## 2.3 Deployment boundaries
-
-**Answers:** Q2.7, Q2.8, Q2.9, Q2.10, Q2.14, Q2.17, Q2.18
 
 ### What v1 is, and what it is not
 
@@ -240,8 +226,6 @@ flowchart LR
 
 ## 2.4 Budget constraints
 
-**Answers:** Q2.12, Q2.15, Q2.16
-
 ### Infrastructure spending
 There will be a **hard limit** on infrastructure spending, for example 50,000 rupees per 30 days (the exact budget is still unknown). It gives a **warning at 50% and 80%**, not only when the limit is reached. Spending is **tracked by part** (servers, storage, model) so I can see what is growing, and evidence is kept only as long as it's needed.
 
@@ -280,8 +264,6 @@ Owned GPUs only save money when they're busy most of the time. Incidents come in
 ---
 
 ## 2.5 Provider assumptions
-
-**Answers:** Q2.11, Q2.12, Q2.19, Q2.22
 
 ### Which model
 v1 uses an **existing general model** from a provider. A custom model is justified only when an existing model, even with better instructions and context, can't reach the accuracy threshold on past incidents, **and** there is enough good incident data to train on, **and** the long-term money works out. It's also justified when the data can't legally leave the company. Fine-tuning is tried before training from scratch.
@@ -352,8 +334,6 @@ flowchart LR
 
 ## 2.6 Explicit non-goals
 
-**Answers:** Q2.1, Q2.8, Q2.9, Q2.10, Q2.11, Q2.12, Q2.13
-
 Not in v1:
 - **Many organisations.** v1 serves one. When it does come, multi-organisation needs **full separation between companies**: separate data, records, settings, past-incident history, access keys and budgets; one company's outage can't slow another's investigation; company A can never see company B's data, not even through the AI's memory; protection against prompt injection; and every access recorded per company.
 - **A dashboard.** CLI and HTTP API only.
@@ -369,8 +349,6 @@ Not in v1:
 ---
 
 ## 2.7 Unresolved dependencies
-
-**Answers:** Q2.20, Q2.21, Q2.22, Q2.23
 
 ### Requirements vs assumptions
 - A **fixed requirement** has a **source**: something I decided, a rule from Artifact 1, or a hard fact. Some are about safety ("never change the data"); some are targets I chose ("investigation at most one-third of human time").
@@ -470,8 +448,3 @@ Only Claude was used (no ChatGPT), so this records where **my original answer an
 | 2.20 | Requirements stop the AI harming the company | Some are targets I chose; add a test | Took Claude's, kept my "design breaks / company breaks" line |
 | 2.22 | Replaceable vs design-breaking (analogy) | Named list | Merged both |
 | 2.23 | Decision log, owner is me | Format with columns and statuses | Took Claude's format; owner column left out |
-
----
-
-**Reviewed by:** Parteek
-**Date:** 2026-11-18
