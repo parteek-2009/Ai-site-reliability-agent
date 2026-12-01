@@ -44,6 +44,10 @@ Assumptions are marked *provisional*, with a validation condition. By my decisio
 | 1.16 | New MVP list; the "biggest pain point" assumption removed |
 | 1.17, 1.20 | Replaced with the new general workflow and its reference-scenario version |
 | 1.22 | Four points became three: "recovery checks fail" and "outside what the system may handle" removed; the third point is a new kind of failure |
+| 1.4 (second pass) | Replaced with my new 14 steps: safe immediate mitigation at step 6 replaces the "recent change looks guilty" shortcut; severity is High/Mid/Low (exact levels decided later) |
+| 1.9 (second pass) | Real / noise / existing incident from the alert and dashboards; severity High/Mid/Low, mainly by customer/business impact |
+| 1.10, 1.17, 1.20 (second pass) | Replaced with my new 14-step general platform sequence and its reference scenario: safe immediate mitigation with approval at step 6, hypothesis tested in a safe copy, mitigate later only if not already recovered, independent check, close with the full record |
+| 1.16 (second pass) | "runbooks" replaced by traces and documentation |
 
 ---
 
@@ -75,22 +79,25 @@ Keep an up-to-date record of who owns each service and who is on call. When an a
 - **Unknown:** blast radius (how much of the service and how many users are affected), and whether the business has commitments on availability.
 
 ### Q1.4 Walk through everything an engineer currently has to do before identifying the cause.
-1. Wake up → Acknowledge alert.
-2. Check if this alert is from an incident already being handled. If yes, treat it as part of that incident and don't start again.
-3. Quickly check the alert and the monitoring dashboard to see if it's noise or actionable.
-4. From the dashboard, check how serious the problem is (P0/P1/P2).
-5. Inform the team (for serious incidents).
-6. Check recent deployments, settings and dependencies.
-7. Dig into the logs and metrics in detail to look for the cause.
-8. Look for past solutions / Find someone who knows.
-9. Guess the cause → Check if it's really the cause → Repeat.
-10. Reduce the impact first (for example undo the change, restart, or turn off the feature).
-11. Write the proper fix, test it in a safe copy, then apply it.
-12. Check if everything is working again.
-13. Keep watching to make sure the problem doesn't return.
+1. Wake up → Acknowledge the alert.
+2. Quickly check the alert and dashboards → Is it real, noise, or already part of an existing incident?
+3. Assess the impact and severity → High/Mid/Low, based mainly on customer/business impact.
+4. Inform the team / escalate if necessary.
+5. Check recent changes → deployments, configuration, feature flags, infrastructure, dependencies, etc.
+6. Look for a safe immediate mitigation.
+   - If a safe mitigation is obvious → apply it and check whether the impact decreases.
+   - If no safe mitigation is available → continue investigating.
+7. Investigate using logs, metrics, traces, dashboards, documentation, and dependencies.
+8. Check previous/similar incidents for clues.
+9. Form a hypothesis → test it → confirm/reject it → repeat.
+10. Once enough is understood, mitigate/recover the service if it hasn't already been recovered before because it can only be mitigated by knowing the cause first.
+11. Determine the permanent fix → develop it → test it in a non-production environment.
+12. Deploy the fix to production using the appropriate change/release process.
+13. Monitor production → verify that the problem is actually gone and the service is stable.
+14. Resolve/close the incident → document the important timeline, cause, actions, and follow-up items.
 
-**At step 6:** if a recent change looks guilty, undo it straight away (go to step 10), and find the exact cause afterwards.
-**At any point during steps 6–9:** ask for help if stuck, if the problem is in another team's service, or if it's too big for one person.
+**Throughout steps 5–10:** ask for help/escalate when stuck, when another team's service is involved, or when the incident is too large for one person.
+**If additional alerts arrive:** first determine whether they're symptoms of the same incident; if so, handle them as part of the existing incident rather than starting a separate investigation.
 
 Most of this is collecting information and jumping between places, not actually thinking. That's the main reason for building this product.
 
@@ -135,26 +142,36 @@ The human also judges whether the agent's steps and fix make sense, whether they
 
 ### Q1.9 What capabilities should a system provide immediately after an incident occurs?
 - Check if the alert is from an incident already open. If yes, group it into that incident and don't start again.
-- Decide noise vs. actionable, using the dashboard and the history of noise for that alert. If it's noise, log it with the reason, notify the team and stop.
-- As soon as it's actionable, save a snapshot of the evidence as it is, because logs and system state change or disappear over time.
-- Quickly estimate the impact (affected users, cost, blast radius) using the dashboard and how important the service is, and set the priority. This decides who gets woken up and how urgently.
+- Check the alert and dashboards (and the history of noise for that alert): real or noise? If it's noise, log it with the reason, notify the team and stop.
+- As soon as it's real, save a snapshot of the evidence as it is, because logs and system state change or disappear over time.
+- Quickly estimate the impact (affected users, cost, blast radius) using the dashboard and how important the service is, and set the severity (High/Mid/Low), based mainly on customer/business impact. This decides who gets woken up and how urgently.
 - Notify the team and wake up the on-call engineer with an initial message, so they aren't sitting blank for 10 minutes while the investigation runs. Using only what the alert shows, before any investigation, it says what the error is about and what the platform is going to do next.
 - Hand off to the engineer while the investigation continues, and escalate to a senior engineer if needed.
 
 ### Q1.10 What additional capabilities would be required to move from explanation to remediation?
-1. Check recent deployments, settings and dependencies.
-2. Investigate the logs, metrics, runbooks and past documents.
-3. Find the likely cause.
-4. Test the cause in a safe copy: always for P0, for P1 where possible, with human approval if needed.
-5. With human approval, reduce the damage: undo the change or roll back.
-6. Look at the history for how it was fixed before.
-7. Write the proper fix.
-8. Test it in a safe copy, never in production: replay the original failing case and check that nothing else breaks.
-9. Show the human everything the platform did, with the reasoning and sources.
-10. Human approval of exactly that change.
-11. Apply the fix.
-12. Check that the service has actually recovered, then keep monitoring for a set time.
-13. Have a way to undo the change if it makes things worse.
+The general workflow, from the alert to the close:
+1. Alert received.
+2. Check the alert and dashboards → is it real, noise, or already part of an existing incident?
+   - Part of an existing incident → group it into that incident.
+   - Noise → log it with the reason, notify the team, stop.
+   - Real → snapshot the evidence (logs, metrics, settings, recent deployments, saved as they are).
+3. Assess the impact and severity → High/Mid/Low, based mainly on customer/business impact.
+4. Inform the team → wake up the on-call and send the initial message (what the error is about and what the platform will do). Escalate if necessary.
+5. Check recent changes → deployments, configuration, feature flags, infrastructure, dependencies.
+6. Look for a safe immediate mitigation.
+   - If a safe mitigation is obvious → human approves → apply it → check whether the impact decreases.
+   - If not → continue investigating.
+7. Investigate using logs, metrics, traces, dashboards, documentation and dependencies.
+8. Check previous/similar incidents for clues.
+9. Form a hypothesis → test it in a safe copy → confirm/reject it → repeat.
+10. Once the cause is known, mitigate/recover the service if it hasn't already been recovered → human approves → apply → check.
+11. Determine the permanent fix → write it → test it in a safe copy → repeat until the tests pass.
+12. Human approves the exact change (seeing everything the platform did, with reasoning and sources) → apply it to production.
+13. Independent check on production → is the problem actually gone and the service stable? If not, or if it can't tell, hand it to the on-call.
+14. Close the incident with the full record: timeline, cause, actions and follow-up items. The record is kept from step 1, not written at the end.
+
+**Throughout steps 5–10:** hand off to a human when the evidence isn't enough, when another team's service is involved, or when it's a new kind of failure.
+**If additional alerts arrive:** handled in step 2. They're grouped into the existing incident.
 
 ### Q1.11 Who should be responsible for authorizing that action?
 A human who currently has authority over that specific service: the service or code owner (like a code review approval), or the on-call person acting for them when the owner isn't available, for example at 2 AM. When only a senior engineer has the authority for that change, the approval goes to them. The system can never approve its own action, and an approval covers only the exact change that was reviewed.
@@ -217,7 +234,7 @@ The assistant only suggests, so a wrong suggestion costs no one anything. The pl
 ### Q1.16 Which capabilities would constitute the smallest genuinely useful product?
 An MVP following 80/20: 20% of the effort for 80% of the value. Solve the biggest pain points first, prove it works, then scale by business priority. Leave the edge cases for later. The capabilities:
 1. Sort the alert first: noise vs. actionable, and group duplicates.
-2. Find the evidence from scattered information: recent changes, logs, metrics, runbooks and past incidents, brought together in one place.
+2. Find the evidence from scattered information: recent changes, logs, metrics, traces, documentation and past incidents, brought together in one place.
 3. Find the cause from that evidence, and test that it's really the cause.
 4. Write a small fix and test it properly in a safe copy. In the MVP, the fix is only undoing a recent change or putting back an old setting. Replay the failing case and check that nothing else breaks.
 5. Get it into production, only after human approval.
@@ -229,7 +246,7 @@ An MVP following 80/20: 20% of the effort for 80% of the value. Solve the bigges
 Later (not in the MVP): edge cases and general code repair.
 
 ### Q1.17 Design a demonstration that begins with an incident and ends with a verified recovery.
-Use the reference scenario: alert → check if it's from an incident already open → noise or actionable → snapshot the evidence → how serious (priority) → notify the team and on-call with the initial message → check recent deployments, settings and dependencies → investigate → find the cause and test it in a safe copy → human approves reducing the damage → previous value restored → write the proper fix and test it in a safe copy → human approves the fix → apply it → check it's working → keep monitoring for a set time → close with the full record.
+Use the reference scenario: alert → real, noise, or existing incident → snapshot the evidence → impact and severity → notify the team, wake up the on-call, send the initial message → check recent changes → safe immediate mitigation: human approves the rollback, errors stop → investigate → check previous incidents → form a hypothesis and test it in a safe copy → confirmed → write the permanent fix and test it in a safe copy → human approves the exact change → deploy to production → independent check → close the incident with the full record.
 
 Then do one second run where the evidence is insufficient and the system escalates instead of guessing. Main path only; no edge cases.
 
@@ -255,22 +272,20 @@ Anything risky, irreversible, high-cost if wrong, or needing human judgment. Spe
 
 ### Q1.20 Design the complete sequence of actions, from receiving the alert until the service recovers.
 The same general workflow, made concrete for this scenario. HTTP 500 means an internal server error.
-1. Alert: the web application is returning HTTP 500 errors.
-2. Check if it's from an incident already open. If more 500 alerts come from the same application, group them into this incident.
-3. Noise or actionable, using the dashboard and the noise history. It's actionable.
-4. Snapshot the evidence: logs, error rate, config values, last deployment.
-5. How serious? The dashboard and how important the application is give the priority.
-6. Notify the team, wake up the on-call and send the initial message.
-7. Check recent deployments, settings and dependencies: a new version changed one configuration value just before.
-8. Investigate: the logs link the errors to that value; check runbooks and past documents.
-9. Likely cause: the changed configuration value. Timing close to a deployment is only a hint, not proof.
-10. Test the cause in a safe copy: the new value fails, the old value works.
-11. The human approves restoring the previous value. It's restored on the live application and the errors stop for users.
-12. Look at the history for how similar mistakes were fixed before.
-13. Write the proper fix: the correct value in the new version.
-14. Test the fix in a safe copy: the failing request works and nothing else breaks.
-15. The human approves applying the fix, and it's applied to the live application.
-16. Check it's working: error rate and response times normal, no new errors. Keep monitoring for a set time, then close with the full record.
+1. Alert received: the web application is returning HTTP 500 errors.
+2. Real, noise, or existing incident? The dashboard shows the errors are real and continuing, and it's not part of an open incident. → Snapshot the evidence: logs, error rate, configuration values, last deployment.
+3. Impact and severity: many requests are failing on the main application users depend on → severity set (for example Mid).
+4. Notify the team, wake up the on-call, send the initial message.
+5. Recent changes: a new version was deployed just before the errors started, and it changed one configuration value.
+6. Safe immediate mitigation: the change clearly matches the error → human approves → roll back to the previous version → the errors stop.
+7. Investigate: the logs link the errors to the changed configuration value.
+8. Previous incidents: check for similar configuration mistakes before.
+9. Hypothesis: the new configuration value is wrong → test it in a safe copy: the new value fails and the old value works → confirmed.
+10. Mitigate: already done by the rollback in step 6, so skipped.
+11. Permanent fix: put the correct value into the new version → test it in a safe copy → the failing request works and nothing else breaks.
+12. Human approves the exact change → the fixed new version is deployed to production.
+13. Independent check: error rate and response times are back to normal, with no new errors.
+14. Close the incident with the full record.
 
 ### Q1.21 How should the platform preserve that information throughout the incident lifecycle?
 - Keep one well-organised record. For each piece of information, store what was found, where (with a link), when, and why the agent acted. This makes everything traceable, reusable for diagnosis, and prevents hallucination.
