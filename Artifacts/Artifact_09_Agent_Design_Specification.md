@@ -1,16 +1,8 @@
-# Artifact 9 — Agent Design Specification
+# Agent Design Specification
 
 ### AI Site Reliability Agent · Layer 9 — Agent Architecture and Engineering Reasoning
 
 > **How does the system investigate like an engineer?**
-
-| | |
-|---|---|
-| **Built from** | Artifact 3 — Incident and Evidence Catalog (`Artifacts/Artifact_03_Incident_and_Evidence_Catalog.md`), Artifact 7 — Data and Interface Specification (`Artifacts/Artifact_07_Data_and_Interface_Specification.md`), Artifact 8 — Workflow Specification (`Artifacts/Artifact_08_Workflow_Specification.md`) |
-| **Source answers** | `Question_Answer_Workflow/Layer_09/04_Final_Answers.md` |
-| **Conversation log** | `Question_Answer_Workflow/Layer_09/05_Conversation_Log.md` |
-| **Author** | Parteek |
-| **Agent used** | Claude only (from my past experience, Claude has been better in a lot of things) |
 
 An LLM (or SLM) has the power of reasoning, but it can't perform an action. So the platform splits the work in two: **the LLM is the instructor**, which plans what to do and how and requests tools, and **the harness is the doer**, which actually performs the task. The harness (the loop, the tools, retrieval, memory and the checks around the model) is what turns the LLM into an **agent**.
 
@@ -19,8 +11,6 @@ The agent **reasons and proposes**. The application **decides and enforces**: th
 ---
 
 ## 9.1 Coordinator
-
-**Answers:** Q9.1 – Q9.8, Q9.11, Q9.12, Q9.19
 
 ### What the agent is made of
 
@@ -109,8 +99,6 @@ The model has no path to production, so the policy never depends on the model be
 
 ## 9.2 Skill definitions
 
-**Answers:** Q9.12, Q9.13, Q9.15 – Q9.18
-
 A skill is a **skill file** with deterministic steps (the sequence and what each step returns), a structured output so it doesn't produce jargon, and very, very detailed instructions: what to do, how to do it, and the edge cases. The same skills are reused by every investigation.
 
 | Skill | Model size (D-62) | Does | Never does | Tools |
@@ -132,8 +120,6 @@ A skill is a **skill file** with deterministic steps (the sequence and what each
 
 ## 9.3 Typed contracts
 
-**Answers:** Q9.6, Q9.13, Q9.14, Q9.41
-
 Each skill and each tool has a **typed input contract** and a **typed output contract**. The skill file explains them in detail, because without it the agent doesn't know which output to give or how to act in edge cases. And code checks them, because a prompt tells the model what to do but only a check guarantees it was done.
 
 | Check | When | On failure |
@@ -147,8 +133,6 @@ Each skill and each tool has a **typed input contract** and a **typed output con
 ---
 
 ## 9.4 Tool registry
-
-**Answers:** Q9.5, Q9.9, Q9.10, Q9.39 – Q9.47
 
 The model can't invoke any Python function. It can call only the tools in the **tool registry**, an allowlist, and each skill sees only its own subset. Anything else is refused.
 
@@ -194,8 +178,6 @@ The main model's first job is never to read and write out the instructions: read
 
 ## 9.5 Evidence schema
 
-**Answers:** Q9.15, Q9.20 – Q9.22, Q9.27 – Q9.29
-
 A fact must never come without evidence. If the agent can't say where something came from, it has a big problem. Every piece of evidence is its own record (R-62), append-only (R-63).
 
 | Field | Meaning |
@@ -222,8 +204,6 @@ A fact must never come without evidence. If the agent can't say where something 
 ---
 
 ## 9.6 Hypothesis schema
-
-**Answers:** Q9.16, Q9.23 – Q9.26
 
 ### How the hypotheses are formed
 
@@ -260,8 +240,6 @@ The link between a hypothesis and a piece of evidence is the `hypothesis_evidenc
 
 ## 9.7 Diagnosis schema
 
-**Answers:** Q9.17, Q9.20, Q9.28, Q9.29
-
 The diagnosis skill takes the hypothesis that crossed the threshold and writes the diagnosis. It doesn't choose fixes and doesn't decide the threshold.
 
 | Field | Meaning |
@@ -281,8 +259,6 @@ Before it's saved, code checks every cited evidence ID exists and belongs to thi
 ---
 
 ## 9.8 Critic schema
-
-**Answers:** Q9.30 – Q9.34, Q9.36, Q9.37
 
 The **critic** is the diagnosis reviewer (R-58): separate from the diagnosis skill, with its own instructions and no power. Code does the mechanical checks first (the evidence IDs exist and belong to this incident); then the critic reviews the meaning.
 
@@ -322,8 +298,6 @@ It's asked again, only for the missing parts or what's needed, not for what it a
 ---
 
 ## 9.9 Revision policy
-
-**Answers:** Q9.32 – Q9.35
 
 ```mermaid
 %%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
@@ -381,8 +355,6 @@ flowchart TD
 ---
 
 ## 9.10 Loop termination policy
-
-**Answers:** Q9.27, Q9.38, Q9.51
 
 ### Missing evidence
 
@@ -444,8 +416,6 @@ While monitoring is down, the agent continues on the other sources at lower conf
 ---
 
 ## 9.11 Agent evaluation metrics
-
-**Answers:** Q9.48 – Q9.53
 
 All are measured on fixtures with a known right answer (the reference incidents and planted cases) and, later, on human-confirmed incidents.
 
@@ -521,8 +491,3 @@ Only Claude was used (no ChatGPT), so this records where **my original answer an
 | 9.44 | Masking answers it | Credentials scoped per service and incident, only in connectors (R-49) | Both |
 | 9.46 | The main model writes the instructions first; a small model cuts them out | A scanner first; the small model has no power; labelled, not cut out | Took Claude's changes; kept my detector idea |
 | 9.49 | Not possible; coverage is the probability | Coverage measured separately | Both |
-
----
-
-**Reviewed by:** Parteek
-**Date:** 2026-11-21
