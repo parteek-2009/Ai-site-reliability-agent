@@ -101,45 +101,49 @@ flowchart LR
 
 ### What the engineer does today
 
-1. Wake up → Acknowledge alert.
-2. Check if this alert is from an incident already being handled. If yes, treat it as part of that incident and don't start again.
-3. Quickly check the alert and the monitoring dashboard to see if it's noise or actionable.
-4. From the dashboard, check how serious the problem is (P0/P1/P2).
-5. Inform the team (for serious incidents).
-6. Check recent deployments, settings and dependencies.
-7. Dig into the logs and metrics in detail to look for the cause.
-8. Look for past solutions / Find someone who knows.
-9. Guess the cause → Check if it's really the cause → Repeat.
-10. Reduce the impact first (for example undo the change, restart, or turn off the feature).
-11. Write the proper fix, test it in a safe copy, then apply it.
-12. Check if everything is working again.
-13. Keep watching to make sure the problem doesn't return.
+1. Wake up → Acknowledge the alert.
+2. Quickly check the alert and dashboards → Is it real, noise, or already part of an existing incident?
+3. Assess the impact and severity → High/Mid/Low, based mainly on customer/business impact.
+4. Inform the team / escalate if necessary.
+5. Check recent changes → deployments, configuration, feature flags, infrastructure, dependencies, etc.
+6. Look for a safe immediate mitigation.
+   - If a safe mitigation is obvious → apply it and check whether the impact decreases.
+   - If no safe mitigation is available → continue investigating.
+7. Investigate using logs, metrics, traces, dashboards, documentation, and dependencies.
+8. Check previous/similar incidents for clues.
+9. Form a hypothesis → test it → confirm/reject it → repeat.
+10. Once enough is understood, mitigate/recover the service if it hasn't already been recovered before because it can only be mitigated by knowing the cause first.
+11. Determine the permanent fix → develop it → test it in a non-production environment.
+12. Deploy the fix to production using the appropriate change/release process.
+13. Monitor production → verify that the problem is actually gone and the service is stable.
+14. Resolve/close the incident → document the important timeline, cause, actions, and follow-up items.
 
-**At step 6:** if a recent change looks guilty, undo it straight away (go to step 10), and find the exact cause afterwards.
-**At any point during steps 6–9:** ask for help if stuck, if the problem is in another team's service, or if it's too big for one person.
+**Throughout steps 5–10:** ask for help/escalate when stuck, when another team's service is involved, or when the incident is too large for one person.
+**If additional alerts arrive:** first determine whether they're symptoms of the same incident; if so, handle them as part of the existing incident rather than starting a separate investigation.
 
 ```mermaid
 %%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
 flowchart TB
-    T1["① Wake up,<br/>acknowledge alert"]:::step --> T2{"② From an incident<br/>already being handled?"}:::step
-    T2 -- "Yes" --> D1["Treat it as part of<br/>that incident, don't start again"]:::side
-    T2 -- "No" --> T3["③ Quick look at the alert and dashboard:<br/>noise or actionable?"]:::step
-    T3 --> T4["④ From the dashboard:<br/>how serious? P0 / P1 / P2"]:::step
-    T4 --> T5["⑤ Inform the team<br/>(serious incidents)"]:::step
-    T5 --> T6["⑥ Check recent deployments,<br/>settings and dependencies"]:::step
-    T6 --> T7["⑦ Dig into logs and metrics<br/>in detail for the cause"]:::step
-    T7 --> T8["⑧ Look for past solutions,<br/>find someone who knows"]:::step
-    T8 --> T9["⑨ Guess the cause, check if it's<br/>really the cause, repeat"]:::step
-    T9 --> T10["⑩ Reduce the impact first:<br/>undo the change, restart,<br/>or turn off the feature"]:::step
-    T10 --> T11["⑪ Write the proper fix,<br/>test it in a safe copy,<br/>then apply it"]:::step
-    T11 --> T12["⑫ Check if everything<br/>is working again"]:::step
-    T12 --> T13["⑬ Keep watching so the<br/>problem doesn't return"]:::step
+    T1["① Wake up,<br/>acknowledge the alert"]:::step --> T2{"② Quickly check the alert<br/>and dashboards: real, noise,<br/>or part of an existing incident?"}:::step
+    T2 -- "Part of an existing incident" --> D1["Handle it as part of that<br/>incident, don't start a<br/>separate investigation"]:::side
+    T2 -- "Real" --> T3["③ Assess the impact and severity:<br/>High / Mid / Low, mainly by<br/>customer / business impact"]:::step
+    T3 --> T4["④ Inform the team /<br/>escalate if necessary"]:::step
+    T4 --> T5["⑤ Check recent changes: deployments,<br/>configuration, feature flags,<br/>infrastructure, dependencies"]:::step
+    T5 --> T6{"⑥ Is a safe immediate<br/>mitigation obvious?"}:::step
+    T6 -- "Yes" --> M1["Apply it and check whether<br/>the impact decreases"]:::step
+    T6 -- "No" --> T7
+    M1 --> T7["⑦ Investigate: logs, metrics, traces,<br/>dashboards, documentation,<br/>dependencies"]:::step
+    T7 --> T8["⑧ Check previous / similar<br/>incidents for clues"]:::step
+    T8 --> T9["⑨ Form a hypothesis, test it,<br/>confirm or reject it, repeat"]:::step
+    T9 --> T10["⑩ Once enough is understood:<br/>mitigate / recover the service<br/>if not already recovered"]:::step
+    T10 --> T11["⑪ Determine the permanent fix,<br/>develop it, test it in a<br/>non-production environment"]:::step
+    T11 --> T12["⑫ Deploy the fix to production<br/>using the change / release process"]:::step
+    T12 --> T13["⑬ Monitor production: problem<br/>actually gone, service stable"]:::step
+    T13 --> T14["⑭ Resolve / close the incident:<br/>document timeline, cause,<br/>actions, follow-up items"]:::step
 
-    T6 -. "recent change looks guilty:<br/>undo it straight away" .-> T10
-
-    HELP["Ask for help any time in ⑥–⑨:<br/>stuck, another team's service,<br/>or too big for one person"]:::side
-    T6 -.- HELP
-    T9 -.- HELP
+    HELP["Ask for help / escalate any time in ⑤–⑩:<br/>stuck, another team's service,<br/>or too large for one person"]:::side
+    T5 -.- HELP
+    T10 -.- HELP
 
     classDef step fill:#F8FAFC,stroke:#94A3B8,stroke-width:1.5px,color:#0F172A
     classDef side fill:transparent,stroke:#94A3B8,stroke-width:1.5px,stroke-dasharray:4 4,color:#64748B
@@ -153,71 +157,116 @@ The engineer shouldn't sit blank for 10 minutes while the platform investigates.
 
 ### What the platform does: general version
 
+1. Alert received.
+2. Check the alert and dashboards → is it real, noise, or already part of an existing incident?
+   - Part of an existing incident → group it into that incident.
+   - Noise → log it with the reason, notify the team, stop.
+   - Real → snapshot the evidence (logs, metrics, settings, recent deployments, saved as they are).
+3. Assess the impact and severity → High/Mid/Low, based mainly on customer/business impact.
+4. Inform the team → wake up the on-call and send the initial message (what the error is about and what the platform will do). Escalate if necessary.
+5. Check recent changes → deployments, configuration, feature flags, infrastructure, dependencies.
+6. Look for a safe immediate mitigation.
+   - If a safe mitigation is obvious → human approves → apply it → check whether the impact decreases.
+   - If not → continue investigating.
+7. Investigate using logs, metrics, traces, dashboards, documentation and dependencies.
+8. Check previous/similar incidents for clues.
+9. Form a hypothesis → test it in a safe copy → confirm/reject it → repeat.
+10. Once the cause is known, mitigate/recover the service if it hasn't already been recovered → human approves → apply → check.
+11. Determine the permanent fix → write it → test it in a safe copy → repeat until the tests pass.
+12. Human approves the exact change (seeing everything the platform did, with reasoning and sources) → apply it to production.
+13. Independent check on production → is the problem actually gone and the service stable? If not, or if it can't tell, hand it to the on-call.
+14. Close the incident with the full record: timeline, cause, actions and follow-up items. The record is kept from step 1, not written at the end.
+
+**Throughout steps 5–10:** hand off to a human when the evidence isn't enough, when another team's service is involved, or when it's a new kind of failure.
+**If additional alerts arrive:** handled in step 2. They're grouped into the existing incident.
+
 ```mermaid
 %%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
 flowchart TB
     G1(["① Alert received"]):::bad
-    G1 --> G2{"② From an incident<br/>already open?"}:::check
-    G2 -- "Yes" --> DUP["Group it into that incident,<br/>don't start again"]:::agent
-    G2 -- "No" --> G3{"③ Noise or actionable?<br/>dashboard + noise history"}:::check
-    G3 -- "Noise" --> N1["Log it with the reason,<br/>notify the team, stop"]:::agent
-    G3 -- "Actionable" --> SNAP["Snapshot the evidence:<br/>save it as it is"]:::agent
-    SNAP --> G4["④ How serious?<br/>dashboard + how important<br/>the service is → priority"]:::agent
-    G4 --> G5["⑤ Notify the team, wake up the on-call,<br/>send the initial message"]:::agent
-    G5 --> G6["⑥ Check recent deployments,<br/>settings and dependencies"]:::agent
-    G6 --> G7["⑦ Investigate: logs, metrics,<br/>runbooks and past documents"]:::agent
-    G7 --> G8["⑧ Find the likely cause"]:::agent
-    G8 --> G9["⑨ Test the cause in a safe copy<br/>(P0 always, P1 where possible,<br/>human approval if needed)"]:::check
-    G9 --> G10{"⑩ Human approves<br/>reducing the damage"}:::human
-    G10 --> G11["Undo the change or roll back<br/>to stop the damage"]:::agent
-    G11 --> G12["⑪ Look at the history<br/>for how it was fixed before"]:::agent
-    G12 --> G13["⑫ Write the proper fix"]:::agent
-    G13 --> G14["⑬ Test the fix in a safe copy"]:::check
-    G14 --> G15{"⑭ Human approves<br/>applying the fix"}:::human
-    G15 --> G16["Fix applied<br/>to the live service"]:::agent
-    G16 --> G17["⑮ Check it's working:<br/>no sudden failures or errors"]:::check
-    G17 --> G18(["⑯ Keep monitoring for a set time,<br/>then close with the full record"]):::good
+    G1 --> G2{"② Check the alert and dashboards:<br/>real, noise, or part of<br/>an existing incident?"}:::check
+    G2 -- "Existing incident" --> DUP["Group it into<br/>that incident"]:::agent
+    G2 -- "Noise" --> N1["Log it with the reason,<br/>notify the team, stop"]:::agent
+    G2 -- "Real" --> SNAP["Snapshot the evidence:<br/>logs, metrics, settings,<br/>recent deployments, as they are"]:::agent
+    SNAP --> G3["③ Assess the impact and severity:<br/>High / Mid / Low, mainly by<br/>customer / business impact"]:::agent
+    G3 --> G4["④ Inform the team, wake up the on-call,<br/>send the initial message,<br/>escalate if necessary"]:::agent
+    G4 --> G5["⑤ Check recent changes: deployments,<br/>configuration, feature flags,<br/>infrastructure, dependencies"]:::agent
+    G5 --> G6{"⑥ Is a safe immediate<br/>mitigation obvious?"}:::check
+    G6 -- "Yes" --> M1{"Human approves"}:::human
+    M1 --> M2["Apply it, check whether<br/>the impact decreases"]:::agent
+    G6 -- "No" --> G7
+    M2 --> G7["⑦ Investigate: logs, metrics, traces,<br/>dashboards, documentation,<br/>dependencies"]:::agent
+    G7 --> G8["⑧ Check previous / similar<br/>incidents for clues"]:::agent
+    G8 --> G9["⑨ Form a hypothesis, test it in a<br/>safe copy, confirm or reject it, repeat"]:::check
+    G9 --> G10{"⑩ Cause known:<br/>service already recovered?"}:::check
+    G10 -- "No" --> R1{"Human approves"}:::human
+    R1 --> R2["Mitigate / recover the service,<br/>then check"]:::agent
+    G10 -- "Yes" --> G11
+    R2 --> G11["⑪ Determine the permanent fix, write it,<br/>test it in a safe copy,<br/>repeat until the tests pass"]:::check
+    G11 --> G12{"⑫ Human approves the exact change,<br/>seeing everything the platform did,<br/>with reasoning and sources"}:::human
+    G12 --> G12A["Apply it to production"]:::agent
+    G12A --> G13{"⑬ Independent check on production:<br/>problem actually gone,<br/>service stable?"}:::check
+    G13 -- "No, or can't tell" --> H1["Hand it to the on-call"]:::human
+    G13 -- "Yes" --> G14(["⑭ Close the incident with the full record:<br/>timeline, cause, actions, follow-up items"]):::good
+
+    HAND["Hand off to a human any time in ⑤–⑩:<br/>evidence isn't enough, another team's<br/>service, or a new kind of failure"]:::side
+    G5 -.- HAND
+    G10 -.- HAND
 
     classDef agent fill:#EEF2FF,stroke:#6366F1,stroke-width:1.5px,color:#312E81
     classDef human fill:#F0F9FF,stroke:#0284C7,stroke-width:1.5px,color:#0C4A6E
     classDef check fill:#FFFBEB,stroke:#D97706,stroke-width:1.5px,color:#78350F
     classDef good fill:#ECFDF5,stroke:#059669,stroke-width:1.5px,color:#064E3B
     classDef bad fill:#FEF2F2,stroke:#DC2626,stroke-width:1.5px,color:#7F1D1D
+    classDef side fill:transparent,stroke:#94A3B8,stroke-width:1.5px,stroke-dasharray:4 4,color:#64748B
 ```
 
 ### Reference scenario: a configuration change causes HTTP 500 errors
 
 > A web application. An engineer deploys a new version. The deployment changes a configuration value. The application starts returning HTTP 500 (internal server) errors. The monitoring detects the incident.
 
+1. Alert received: the web application is returning HTTP 500 errors.
+2. Real, noise, or existing incident? The dashboard shows the errors are real and continuing, and it's not part of an open incident. → Snapshot the evidence: logs, error rate, configuration values, last deployment.
+3. Impact and severity: many requests are failing on the main application users depend on → severity set (for example Mid).
+4. Notify the team, wake up the on-call, send the initial message.
+5. Recent changes: a new version was deployed just before the errors started, and it changed one configuration value.
+6. Safe immediate mitigation: the change clearly matches the error → human approves → roll back to the previous version → the errors stop.
+7. Investigate: the logs link the errors to the changed configuration value.
+8. Previous incidents: check for similar configuration mistakes before.
+9. Hypothesis: the new configuration value is wrong → test it in a safe copy: the new value fails and the old value works → confirmed.
+10. Mitigate: already done by the rollback in step 6, so skipped.
+11. Permanent fix: put the correct value into the new version → test it in a safe copy → the failing request works and nothing else breaks.
+12. Human approves the exact change → the fixed new version is deployed to production.
+13. Independent check: error rate and response times are back to normal, with no new errors.
+14. Close the incident with the full record.
+
 ```mermaid
 %%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
 flowchart TB
     S1(["① Alert: the web application<br/>is returning HTTP 500 errors"]):::bad
-    S1 --> S2{"② From an incident<br/>already open?"}:::check
-    S2 -- "Yes: more 500 alerts<br/>from the same application" --> DUP["Group them into<br/>this incident"]:::agent
-    S2 -- "No: first alert" --> S3{"③ Noise or actionable?<br/>dashboard + noise history"}:::check
-    S3 -- "Actionable" --> SNAP["Snapshot the evidence:<br/>logs, error rate, config values,<br/>last deployment"]:::agent
-    SNAP --> S4["④ How serious?<br/>dashboard + how important<br/>the application is → priority"]:::agent
-    S4 --> S5["⑤ Notify the team, wake up the on-call,<br/>send the initial message"]:::agent
-    S5 --> S6["⑥ Check recent deployments, settings,<br/>dependencies: a new version changed<br/>one configuration value just before"]:::agent
-    S6 --> S7["⑦ Investigate: logs link the errors<br/>to that value, check runbooks<br/>and past documents"]:::agent
-    S7 --> S8["⑧ Likely cause:<br/>the changed configuration value<br/>(timing is only a hint)"]:::agent
-    S8 --> S9["⑨ Test the cause in a safe copy:<br/>new value fails, old value works"]:::check
-    S9 --> S10{"⑩ Human approves<br/>restoring the previous value"}:::human
-    S10 --> S11["Previous value restored<br/>on the live application,<br/>errors stop for users"]:::agent
-    S11 --> S12["⑪ Look at the history<br/>for how similar mistakes<br/>were fixed before"]:::agent
-    S12 --> S13["⑫ Write the proper fix:<br/>correct value in the new version"]:::agent
-    S13 --> S14["⑬ Test the fix in a safe copy:<br/>failing request works,<br/>nothing else breaks"]:::check
-    S14 --> S15{"⑭ Human approves<br/>applying the fix"}:::human
-    S15 --> S16["Fix applied<br/>to the live application"]:::agent
-    S16 --> S17["⑮ Check it's working:<br/>error rate and response times<br/>normal, no new errors"]:::check
-    S17 --> S18(["⑯ Keep monitoring for a set time,<br/>then close with the full record"]):::good
+    S1 --> S2["② Real, noise, or existing incident?<br/>Real: errors continuing,<br/>not part of an open incident"]:::check
+    S2 --> SNAP["Snapshot the evidence:<br/>logs, error rate, configuration<br/>values, last deployment"]:::agent
+    SNAP --> S3["③ Impact and severity: many requests<br/>failing on the main application<br/>→ severity set (for example Mid)"]:::agent
+    S3 --> S4["④ Notify the team, wake up the on-call,<br/>send the initial message"]:::agent
+    S4 --> S5["⑤ Recent changes: a new version deployed<br/>just before the errors started,<br/>it changed one configuration value"]:::agent
+    S5 --> S6{"⑥ Safe immediate mitigation:<br/>the change clearly matches the error.<br/>Human approves the rollback"}:::human
+    S6 --> S6A["Roll back to the previous version:<br/>the errors stop"]:::agent
+    S6A --> S7["⑦ Investigate: the logs link<br/>the errors to the changed<br/>configuration value"]:::agent
+    S7 --> S8["⑧ Previous incidents: check for<br/>similar configuration mistakes"]:::agent
+    S8 --> S9["⑨ Hypothesis: the new value is wrong.<br/>Safe copy: new value fails,<br/>old value works → confirmed"]:::check
+    S9 --> S10["⑩ Mitigate: already done by<br/>the rollback in ⑥, so skipped"]:::side
+    S10 --> S11["⑪ Permanent fix: correct value in the<br/>new version. Safe copy: failing request<br/>works, nothing else breaks"]:::check
+    S11 --> S12{"⑫ Human approves<br/>the exact change"}:::human
+    S12 --> S12A["Fixed new version<br/>deployed to production"]:::agent
+    S12A --> S13["⑬ Independent check: error rate and<br/>response times back to normal,<br/>no new errors"]:::check
+    S13 --> S14(["⑭ Close the incident<br/>with the full record"]):::good
 
     classDef agent fill:#EEF2FF,stroke:#6366F1,stroke-width:1.5px,color:#312E81
     classDef human fill:#F0F9FF,stroke:#0284C7,stroke-width:1.5px,color:#0C4A6E
     classDef check fill:#FFFBEB,stroke:#D97706,stroke-width:1.5px,color:#78350F
     classDef good fill:#ECFDF5,stroke:#059669,stroke-width:1.5px,color:#064E3B
     classDef bad fill:#FEF2F2,stroke:#DC2626,stroke-width:1.5px,color:#7F1D1D
+    classDef side fill:transparent,stroke:#94A3B8,stroke-width:1.5px,stroke-dasharray:4 4,color:#64748B
 ```
 
 ---
