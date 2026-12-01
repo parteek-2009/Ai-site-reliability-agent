@@ -1,16 +1,8 @@
-# Artifact 7 — Data and Interface Specification
+# Data and Interface Specification
 
 ### AI Site Reliability Agent · Layer 7 — Data Architecture, APIs and Event Design
 
 > **How is the incident lifecycle represented as data?**
-
-| | |
-|---|---|
-| **Built from** | Artifact 4 — Requirements Specification (`Artifacts/Artifact_04_Requirements_Specification.md`), Artifact 6 — System Architecture Document (`Artifacts/Artifact_06_System_Architecture_Document.md`) |
-| **Source answers** | `Question_Answer_Workflow/Layer_07/04_Final_Answers.md` |
-| **Conversation log** | `Question_Answer_Workflow/Layer_07/05_Conversation_Log.md` |
-| **Author** | Parteek |
-| **Agent used** | Claude only (from my past experience, Claude has been better in a lot of things) |
 
 Every incident gets one **master ID** when it's accepted, and everything inside that incident links to it: evidence, hypotheses, the diagnosis, the proposed fixes, approvals, attempts and the verification. Each of those is its own record with its own ID, saved once and never edited. Every change is written as an **event**, so the whole investigation can be rebuilt step by step, at different levels of detail.
 
@@ -19,8 +11,6 @@ The API and the workflow never get out of step: the incident and the "start the 
 ---
 
 ## 7.1 Entity relationship diagram
-
-**Answers:** Q7.1, Q7.2, Q7.3, Q7.7, Q7.18, Q7.19, Q7.22
 
 The incident is the centre; every other record points back to it. The diagnosis explains the cause, and the actions are the proposed changes that come from it.
 
@@ -55,8 +45,6 @@ erDiagram
 ---
 
 ## 7.2 PostgreSQL schema
-
-**Answers:** Q7.2, Q7.4 – Q7.6, Q7.8 – Q7.15, Q7.17 – Q7.27
 
 ### Rules for every table
 - **Primary keys** are UUIDs (version 7, which sort by time), made by the platform. Outside IDs (the monitoring tool's alert ID, the pipeline run ID, the provider's request ID) are stored as plain columns, never as keys.
@@ -299,8 +287,6 @@ In one transaction: lock the incident row; the sum of `max_cost` of reserved row
 
 ## 7.3 Pydantic contracts
 
-**Answers:** Q7.26, Q7.28, Q7.38, Q7.45
-
 A contract is the form the data has to fit before the platform accepts it. Every request and every JSON payload is checked by its Pydantic contract before it's saved.
 
 **Rules for every contract:**
@@ -354,8 +340,6 @@ The exact code for these contracts is written when the platform is built; the fi
 ---
 
 ## 7.4 API specification
-
-**Answers:** Q7.28 – Q7.41
 
 ### Endpoints
 
@@ -416,8 +400,6 @@ Every error is a `Problem` (RFC 9457), with `Content-Type: application/problem+j
 
 ## 7.5 Event schemas
 
-**Answers:** Q7.16, Q7.42 – Q7.46
-
 Every event uses the **CloudEvents** envelope (7.3 `Event`). The payload (`data`) holds what changed and why: the 5 W's and 1 H, the evidence sources, the reasoning.
 
 An example, for incident A moving from Investigating to Diagnosed:
@@ -465,8 +447,6 @@ An example, for incident A moving from Investigating to Diagnosed:
 
 ## 7.6 Event sequencing rules
 
-**Answers:** Q7.24, Q7.25, Q7.47 – Q7.50, Q7.53
-
 1. **One event per change, written in the same transaction as the change**, so the record and its event can never disagree.
 2. **The ID is a random UUID given once at creation.** Two events with identical payloads still have different IDs; a redelivered event keeps its ID.
 3. **Sequence numbers are per incident.** In the same transaction, the incident row is locked and `last_sequence` is increased by 1; the new number goes on the event. `UNIQUE (incident_id, sequence)` stops any duplicate number.
@@ -480,8 +460,6 @@ An example, for incident A moving from Investigating to Diagnosed:
 ---
 
 ## 7.7 Outbox design
-
-**Answers:** Q7.43, Q7.54 – Q7.59, Q7.63, Q7.64
 
 PostgreSQL and Temporal are two separate systems. A PostgreSQL transaction covers only PostgreSQL: a call to Temporal can't be rolled back with it, and Temporal doesn't take part in a shared commit. So the API never calls Temporal directly. It saves the incident **and** an outbox row in one transaction, and a dispatcher delivers the row.
 
@@ -541,8 +519,6 @@ v1 is the left column (A-9, D-67).
 
 ## 7.8 Idempotency rules
 
-**Answers:** Q7.11, Q7.20, Q7.49, Q7.60 – Q7.63
-
 Repeating the same operation never produces a second effect. There are four places where it matters:
 
 | Where | The key | How it's enforced |
@@ -565,8 +541,6 @@ Three constraints stop duplicate incidents even without a key: `UNIQUE (source, 
 ---
 
 ## 7.9 SSE timeline design
-
-**Answers:** Q7.30, Q7.42, Q7.51, Q7.52
 
 Live updates use **Server-Sent Events**: one-way from the server, plain HTTP, with built-in reconnect. In v1 the CLI follows the stream (D-8); a visual page can use the same stream later (D-55).
 
@@ -667,8 +641,3 @@ Only Claude was used (no ChatGPT), so this records where **my original answer an
 | 7.47, 7.50 | Order by time | A per-incident sequence number | Took Claude's |
 | 7.51 | Continue from the current time | Replay from the last sequence number | Took Claude's; my second idea (the timeline saved apart from the screen) is the base |
 | 7.52 | A separate visual page | SSE; the CLI in v1 (D-8) | Took Claude's; the visual page later |
-
----
-
-**Reviewed by:** Parteek
-**Date:** 2026-11-20
