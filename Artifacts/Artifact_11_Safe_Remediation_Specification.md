@@ -1,16 +1,8 @@
-# Artifact 11 — Safe Remediation Specification
+# Safe Remediation Specification
 
 ### AI Site Reliability Agent · Layer 11 — Patch Generation, Sandboxing, Approval and Execution
 
 > **How does a recommendation become a controlled, verified change?**
-
-| | |
-|---|---|
-| **Built from** | Artifact 5 — Threat Model (`Artifacts/Artifact_05_Threat_Model.md`), Artifact 8 — Workflow Specification (`Artifacts/Artifact_08_Workflow_Specification.md`), Artifact 9 — Agent Design Specification (`Artifacts/Artifact_09_Agent_Design_Specification.md`) |
-| **Source answers** | `Question_Answer_Workflow/Layer_11/04_Final_Answers.md` |
-| **Conversation log** | `Question_Answer_Workflow/Layer_11/05_Conversation_Log.md` |
-| **Author** | Parteek |
-| **Agent used** | Claude only (from my past experience, Claude has been better in a lot of things) |
 
 This is the safety layer. A fix goes through six separate steps, each owned by a separate component, and **no component both proposes and authorizes a change**:
 
@@ -54,8 +46,6 @@ Users still come first: **restore** (rollback, config revert, feature flag off, 
 ---
 
 ## 11.1 Patch schema
-
-**Answers:** Q11.1, Q11.4, Q11.7, Q11.10 – Q11.12
 
 ### The patch record
 
@@ -116,8 +106,6 @@ The platform never deploys a patch that hasn't passed.
 
 ## 11.2 Diff and hashing strategy
 
-**Answers:** Q11.2, Q11.3, Q11.5, Q11.8, Q11.9
-
 ### Stored as hunks, shown two ways
 
 - **Stored** as a **structured diff**: a list of **hunks**. A hunk is one changed block: the file, the line numbers, the removed lines and the added lines.
@@ -153,8 +141,6 @@ The investigation and everything done earlier are kept. Checking what the other 
 ---
 
 ## 11.3 Sandbox threat model
-
-**Answers:** Q11.13, Q11.14, Q11.21 – Q11.23, Q11.31 – Q11.34
 
 ### Why never on production
 
@@ -197,8 +183,6 @@ The model may only **request** what its tests need from a **fixed menu** (for ex
 ---
 
 ## 11.4 Resource isolation
-
-**Answers:** Q11.15 – Q11.20, Q11.24 – Q11.30
 
 Simple words used here:
 - **Host:** the real machine the sandbox runs on.
@@ -280,8 +264,6 @@ flowchart LR
 
 ## 11.5 Trusted test harness
 
-**Answers:** Q11.6, Q11.35 – Q11.48
-
 ### What's trusted
 
 - The **trusted tests** are the application's existing test suite plus the platform's own fixed checks. **No model writes them.**
@@ -353,8 +335,6 @@ Every run gets its own **run ID**, stored with the fingerprint, base commit and 
 
 ## 11.6 Approval API
 
-**Answers:** Q11.53, Q11.54, Q11.57, Q11.58, Q11.61 – Q11.63
-
 ### The review package
 
 The approver sees the whole journey (R-33), in this order:
@@ -419,8 +399,6 @@ On expiry an expired row is added, evidence and production are re-checked, and i
 
 ## 11.7 Authorization matrix
 
-**Answers:** Q11.49 – Q11.52, Q11.55, Q11.56, Q11.59, Q11.60, Q11.64
-
 ### Why the proposer never approves
 
 It trusts its own reasoning, so it will always say yes, like the writer of an essay who can't find its mistakes while a second reader finds many. A human has practical experience the AI doesn't. And if the model is ever manipulated (for example by injected text in a log), self-approval would let the attacker approve their own change (R-2, R-48).
@@ -475,8 +453,6 @@ Passwords and codes are never stored.
 
 ## 11.8 Immutable action schema
 
-**Answers:** Q11.65 – Q11.67, Q11.70
-
 ### No write tools for the model
 
 The model's tool list **has no write tools at all**. A deterministic layer checks every tool call: does this tool exist for this component, and does it have authority for it? If not, it's rejected (R-82). Write tools belong only to the dispatcher, which runs only with a valid approval and a matching fingerprint (R-52, R-60). A model "calling" production has nothing to call.
@@ -520,8 +496,6 @@ Each action is one particular change at one particular time. Several actions on 
 ---
 
 ## 11.9 Dispatcher contract
-
-**Answers:** Q11.68, Q11.69, Q11.73
 
 The **dispatcher** (also called the executor) is the only component allowed to write to production (R-52).
 
@@ -573,8 +547,6 @@ flowchart TB
 
 ## 11.10 Idempotency ledger
 
-**Answers:** Q11.71, Q11.72, Q11.77
-
 ### The key
 
 - Each action's **idempotency key** is derived from the action ID plus the attempt, by a fixed rule, so it's stable: a retry of the same attempt always carries the **same key** (R-115).
@@ -603,8 +575,6 @@ When a response is lost, the platform can't tell "it ran" from "it didn't". Retr
 ---
 
 ## 11.11 Reconciliation strategy
-
-**Answers:** Q11.74 – Q11.76, Q11.78
 
 ### A timeout isn't a failure
 
@@ -637,8 +607,6 @@ A retry is allowed only after reconciliation confirms **not started**, and then 
 ---
 
 ## 11.12 Verification predicates
-
-**Answers:** Q11.79 – Q11.88, Q11.92
 
 ### Execution success isn't recovery
 
@@ -697,8 +665,6 @@ The window is sized from **how often the error came**: look back from when the e
 ---
 
 ## 11.13 Rollback strategy
-
-**Answers:** Q11.89 – Q11.91
 
 ### When verification fails
 
@@ -794,8 +760,3 @@ Only Claude was used (no ChatGPT), so this records where **my original answer an
 | 11.78 | If things go smoothly, it passed | Only reconciliation and the verifier decide (R-5, R-77) | Took Claude's; kept "don't retry, don't assume" |
 | 11.86 | Watch the same length as the look-back period, 24–72 h | 15 min minimum for Resolved (D-49) | Both: 15 min for Resolved, plus my 24–72 h watch before Closed |
 | 11.89 | Roll back first | Rollback is proposed with its own approval (R-80) | Took Claude's; urgent for a P0 |
-
----
-
-**Reviewed by:** Parteek
-**Date:** 2026-11-24
