@@ -1,6 +1,6 @@
 # Scope and Constraints Document
 
-### AI Site Reliability Agent · Layer 2 — Scope and Constraints
+### AI Site Reliability Agent
 
 > **What are we allowed to build?**
 
@@ -393,7 +393,7 @@ Not in v1:
 ## 2.7 Unresolved unknowns
 
 ### Requirements vs assumptions
-- A **fixed requirement** has a **source**: something I decided, a rule from Artifact 1, or a hard fact. Some are about safety ("never change the data"); some are targets I chose ("investigation at most one-third of human time").
+- A **fixed requirement** has a **source**: something I decided, a rule from the Product Requirements Document, or a hard fact. Some are about safety ("never change the data"); some are targets I chose ("investigation at most one-third of human time").
 - An **assumption** has **no proof yet**: something I take as true so I can proceed with the design. It needs a "validated when".
 - In a funny way: **if an assumption turns out false, my design breaks; if a requirement is ignored, the company breaks.**
 
@@ -413,21 +413,21 @@ flowchart LR
     classDef bad fill:#FEF2F2,stroke:#DC2626,stroke-width:1.5px,color:#7F1D1D
 ```
 
-One decision log for the whole project, carried across all design and separate from each layer's conversation log. One row per item:
+One decision log for the whole project, carried across all design. One row per item:
 
 | Column | What goes in it |
 |---|---|
-| ID | D-1, A-1, R-1 (decision / assumption / requirement) |
+| ID | D2-1, A2-1, R2-1 (decision / assumption / requirement) |
 | Item | the decision, assumption or requirement itself |
 | Type | Decision / Assumption / Requirement |
 | Rationale | why |
 | Depends on | linked assumption IDs |
 | Status | Open / Provisional / Confirmed / Changed |
 | Validated when | the condition (blank for fixed requirements) |
-| Source | layer and question (e.g. Q2.21) |
+| Source | the section it came from (e.g. 2.3) |
 | Date | when it was recorded or last changed |
 
-Entries are **never deleted**. When a decision changes, it's marked "Changed" and a new entry is added. There's no owner column, the same as Layer 1.
+Entries are **never deleted**. When a decision changes, it's marked "Changed" and a new entry is added. There's no owner column.
 
 ### Unknowns still open
 
