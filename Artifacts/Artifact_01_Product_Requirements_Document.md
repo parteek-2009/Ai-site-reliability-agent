@@ -106,13 +106,13 @@ flowchart LR
 3. Assess the impact and severity → High/Mid/Low, based mainly on customer/business impact.
 4. Inform the team / escalate if necessary.
 5. Check recent changes → deployments, configuration, feature flags, infrastructure, dependencies, etc. To see whether a change is the likely cause, look not only at the timing but also at the logs, metrics by version, which services are failing, and traces.
-6. Look for a safe immediate mitigation.
-   - If a safe mitigation is obvious → apply it and check whether the impact decreases.
-   - If no safe mitigation is available → continue investigating.
+6. Look for an immediate mitigation (e.g. roll back). Decide between rolling back now or keeping it running and fixing forward, based on four factors: severity / damage, how easy and safe the rollback is, how quick the fix could be, and what else was in the deploy.
+   - If rolling back → apply it and check whether the impact decreases.
+   - If fixing forward, or no mitigation is available → continue investigating.
 7. Check previous/similar incidents for clues.
 8. Investigate using logs, metrics, traces, dashboards, documentation, and dependencies. These were already looked at in step 5, but they answer a different question: step 5 asks "is the change the likely cause?", step 8 asks "what exactly is wrong?"
 9. Form a hypothesis → test it → confirm/reject it → repeat.
-10. Once enough is understood, mitigate/recover the service if it hasn't already been recovered before because it can only be mitigated by knowing the cause first.
+10. Once enough is understood, mitigate/recover the service if it hasn't already been recovered because it can only be mitigated by knowing the cause first. Decide between rolling back or fixing forward using the four factors (severity / damage, how easy and safe the rollback is, how quick the fix could be, what else was in the deploy). Skip this if fix forward was already chosen in step 6.
 11. Determine the permanent fix → develop it → test it in a non-production environment.
 12. Deploy the fix to production using the appropriate change/release process.
 13. Monitor production → verify that the problem is actually gone and the service is stable.
@@ -129,9 +129,9 @@ flowchart TB
     T2 -- "Real" --> T3["③ Assess the impact and severity:<br/>High / Mid / Low, mainly by<br/>customer / business impact"]:::step
     T3 --> T4["④ Inform the team /<br/>escalate if necessary"]:::step
     T4 --> T5["⑤ Check recent changes: deployments,<br/>configuration, feature flags,<br/>infrastructure, dependencies.<br/>Likely cause? Timing, logs, metrics<br/>by version, failing services, traces"]:::step
-    T5 --> T6{"⑥ Is a safe immediate<br/>mitigation obvious?"}:::step
-    T6 -- "Yes" --> M1["Apply it and check whether<br/>the impact decreases"]:::step
-    T6 -- "No" --> T7
+    T5 --> T6{"⑥ Roll back or fix forward?<br/>Severity, rollback safety,<br/>fix speed, what else in the deploy"}:::step
+    T6 -- "Roll back" --> M1["Apply it and check whether<br/>the impact decreases"]:::step
+    T6 -- "Fix forward / none" --> T7
     M1 --> T7["⑦ Check previous / similar<br/>incidents for clues"]:::step
     T7 --> T8["⑧ Investigate: logs, metrics, traces,<br/>dashboards, documentation,<br/>dependencies"]:::step
     T8 --> T9["⑨ Form a hypothesis, test it,<br/>confirm or reject it, repeat"]:::step
@@ -167,13 +167,13 @@ The engineer shouldn't sit blank for 10 minutes while the platform investigates.
 3. Assess the impact and severity → High/Mid/Low, based mainly on customer/business impact.
 4. Inform the team → wake up the on-call and send the initial message (what the error is about and what the platform will do). Escalate if necessary.
 5. Check recent changes → deployments, configuration, feature flags, infrastructure, dependencies. To see whether a change is the likely cause, look not only at the timing but also at the logs, metrics by version, which services are failing, and traces.
-6. Look for a safe immediate mitigation.
-   - If a safe mitigation is obvious → human approves → apply it → check whether the impact decreases.
-   - If not → continue investigating.
+6. Look for an immediate mitigation (e.g. roll back). The platform shows the human the facts for this incident on four factors: severity / damage, how easy and safe the rollback is, how quick the fix could be, and what else was in the deploy, and suggests rolling back or fixing forward. The human decides.
+   - If rolling back → apply it → check whether the impact decreases.
+   - If fixing forward, or no mitigation is available → continue investigating.
 7. Check previous/similar incidents for clues.
 8. Investigate using logs, metrics, traces, dashboards, documentation and dependencies. These were already looked at in step 5, but they answer a different question: step 5 asks "is the change the likely cause?", step 8 asks "what exactly is wrong?"
 9. Form a hypothesis → test it in a safe copy → confirm/reject it → repeat.
-10. Once the cause is known, mitigate/recover the service if it hasn't already been recovered → human approves → apply → check.
+10. Once the cause is known, if the service hasn't already been recovered and fix forward wasn't chosen in step 6: the platform shows the four factors, suggests rolling back or fixing forward, and the human decides → if mitigating: apply → check.
 11. Determine the permanent fix → write it → test it in a safe copy → repeat until the tests pass.
 12. Human approves the exact change (seeing everything the platform did, with reasoning and sources) → apply it to production.
 13. Independent check on production → is the problem actually gone and the service stable?
@@ -190,16 +190,19 @@ flowchart TB
     SNAP --> G3["③ Assess the impact and severity:<br/>High / Mid / Low, mainly by<br/>customer / business impact"]:::agent
     G3 --> G4["④ Inform the team, wake up the on-call,<br/>send the initial message,<br/>escalate if necessary"]:::agent
     G4 --> G5["⑤ Check recent changes: deployments,<br/>configuration, feature flags,<br/>infrastructure, dependencies.<br/>Likely cause? Timing, logs, metrics<br/>by version, failing services, traces"]:::agent
-    G5 --> G6{"⑥ Is a safe immediate<br/>mitigation obvious?"}:::check
-    G6 -- "Yes" --> M1{"Human approves"}:::human
-    M1 --> M2["Apply it, check whether<br/>the impact decreases"]:::agent
+    G5 --> G6{"⑥ Immediate mitigation<br/>(e.g. roll back) available?"}:::check
+    G6 -- "Yes" --> F6["Platform shows the 4 factors:<br/>severity, rollback safety,<br/>fix speed, what else in the deploy.<br/>Suggests roll back or fix forward"]:::agent
+    F6 --> M1{"Human decides"}:::human
+    M1 -- "Roll back" --> M2["Apply it, check whether<br/>the impact decreases"]:::agent
+    M1 -- "Fix forward" --> G7
     G6 -- "No" --> G7
     M2 --> G7["⑦ Check previous / similar<br/>incidents for clues"]:::agent
     G7 --> G8["⑧ Investigate: logs, metrics, traces,<br/>dashboards, documentation,<br/>dependencies"]:::agent
     G8 --> G9["⑨ Form a hypothesis, test it in a<br/>safe copy, confirm or reject it, repeat"]:::check
-    G9 --> G10{"⑩ Cause known:<br/>service already recovered?"}:::check
-    G10 -- "No" --> R1{"Human approves"}:::human
-    R1 --> R2["Mitigate / recover the service,<br/>then check"]:::agent
+    G9 --> G10{"⑩ Cause known:<br/>already recovered, or<br/>fix forward chosen in ⑥?"}:::check
+    G10 -- "No" --> R1{"Platform shows the 4 factors,<br/>human decides"}:::human
+    R1 -- "Mitigate" --> R2["Mitigate / recover the service,<br/>then check"]:::agent
+    R1 -- "Fix forward" --> G11
     G10 -- "Yes" --> G11
     R2 --> G11["⑪ Determine the permanent fix, write it,<br/>test it in a safe copy,<br/>repeat until the tests pass"]:::check
     G11 --> G12{"⑫ Human approves the exact change,<br/>seeing everything the platform did,<br/>with reasoning and sources"}:::human
@@ -224,7 +227,7 @@ flowchart TB
 3. Impact and severity: many requests are failing on the main application users depend on → severity set (for example Mid).
 4. Notify the team, wake up the on-call, send the initial message.
 5. Recent changes: a new version was deployed just before the errors started, and it changed one configuration value. The logs show the errors come only from the new version, and only this service is failing.
-6. Safe immediate mitigation: the change clearly matches the error → human approves → roll back to the previous version → the errors stop.
+6. Immediate mitigation: the change clearly matches the error. The platform shows the four factors: severity Mid, rollback is safe (no database changes), fix time unclear (cause not confirmed yet), nothing urgent in the deploy → suggests rolling back → human decides to roll back → roll back to the previous version → the errors stop.
 7. Previous incidents: check for similar configuration mistakes before.
 8. Investigate: the logs link the errors to the changed configuration value.
 9. Hypothesis: the new configuration value is wrong → test it in a safe copy: the new value fails and the old value works → confirmed.
@@ -243,7 +246,7 @@ flowchart TB
     SNAP --> S3["③ Impact and severity: many requests<br/>failing on the main application<br/>→ severity set (for example Mid)"]:::agent
     S3 --> S4["④ Notify the team, wake up the on-call,<br/>send the initial message"]:::agent
     S4 --> S5["⑤ Recent changes: a new version deployed<br/>just before the errors started,<br/>it changed one configuration value.<br/>Errors only from the new version"]:::agent
-    S5 --> S6{"⑥ Safe immediate mitigation:<br/>the change clearly matches the error.<br/>Human approves the rollback"}:::human
+    S5 --> S6{"⑥ Mid severity, rollback safe,<br/>fix time unclear, nothing urgent<br/>in the deploy. Human decides:<br/>roll back"}:::human
     S6 --> S6A["Roll back to the previous version:<br/>the errors stop"]:::agent
     S6A --> S7["⑦ Previous incidents: check for<br/>similar configuration mistakes"]:::agent
     S7 --> S8["⑧ Investigate: the logs link<br/>the errors to the changed<br/>configuration value"]:::agent
@@ -277,7 +280,7 @@ flowchart TB
 | UC6 | **Bring scattered information together** | Check previous/similar incidents for clues, then investigate the logs, metrics, traces, dashboards, documentation and dependencies. Combine everything into a short summary. The same data was used in UC5 to find the likely cause; here it is used to find what exactly is wrong. |
 | UC7 | **Form a hypothesis** | Use the evidence and the history to form the most likely cause, with its evidence and an honest confidence level. |
 | UC8 | **Test the hypothesis** | Test it in a safe copy, confirm or reject it, and repeat until the cause is known. |
-| UC9 | **Reduce the damage** | Right after checking recent changes, look for a safe immediate mitigation. If one is obvious, apply it after human approval and check whether the impact decreases. If not, keep investigating, and once the cause is known, mitigate/recover the service (if it isn't already recovered) after human approval, then check. |
+| UC9 | **Reduce the damage** | Right after checking recent changes, look for an immediate mitigation (e.g. roll back). Show the human the facts on four factors (severity / damage, how easy and safe the rollback is, how quick the fix could be, what else was in the deploy) and suggest rolling back or fixing forward. The human decides. If rolling back, apply it and check whether the impact decreases. If not, keep investigating, and once the cause is known, if the service isn't already recovered and fix forward wasn't chosen earlier, show the four factors again and let the human decide; if mitigating, apply it after human approval, then check. |
 | UC10 | **Write and test the permanent fix** | Determine the permanent fix, write it, and test it in a safe copy: replay the original failing case and check that nothing else breaks. Repeat until the tests pass. |
 | UC11 | **Get approval** | Show the human everything the platform did, with reasoning and sources, and take approval for exactly that change. |
 | UC12 | **Apply and verify recovery** | Apply the approved fix to production. An independent checker ignores the AI's claim and watches the live service: recovered, not recovered or can't tell. Keep monitoring for a set time. |
