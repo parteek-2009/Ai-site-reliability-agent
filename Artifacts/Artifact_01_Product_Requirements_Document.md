@@ -1,6 +1,6 @@
 # Product Requirements Document
 
-### AI Site Reliability Agent · Layer 1 — Problem Discovery
+### AI Site Reliability Agent
 
 > **What problem are we actually solving?**
 
@@ -526,16 +526,16 @@ All assumptions are **provisional** until validated. By my decision, no owner na
 
 | # | Assumption | Status | Validated when |
 |---|---|---|---|
-| A1 | Incident history exists *and is complete and accurate enough to learn from*. (Q1.1) | Provisional | Past incident records are sampled and checked. |
-| A2 | Every service has an identifiable owner. (Q1.2) | Provisional | Confirmed with the organisation. |
-| A3 | The organisation keeps an up-to-date ownership record and on-call rotation for every service. (Q1.2) | Provisional | The record is checked against real services and teams. |
+| A1 | Incident history exists *and is complete and accurate enough to learn from*. | Provisional | Past incident records are sampled and checked. |
+| A2 | Every service has an identifiable owner. | Provisional | Confirmed with the organisation. |
+| A3 | The organisation keeps an up-to-date ownership record and on-call rotation for every service. | Provisional | The record is checked against real services and teams. |
 
 ## Open unknowns
 
-| # | Unknown | From |
-|---|---|---|
-| U1 | How many alerts actually need action | Q1.1 |
-| U2 | How long each part of an investigation takes | Q1.1 |
-| U3 | How many incidents repeat | Q1.1 |
-| U4 | Blast radius, and whether the business has commitments on availability | Q1.3 |
-| U5 | The organisation's existing rules for approving changes, and whether high-risk changes need two approvers | Q1.11 |
+| # | Unknown |
+|---|---|
+| U1 | How many alerts actually need action |
+| U2 | How long each part of an investigation takes |
+| U3 | How many incidents repeat |
+| U4 | Blast radius, and whether the business has commitments on availability |
+| U5 | The organisation's existing rules for approving changes, and whether high-risk changes need two approvers |
