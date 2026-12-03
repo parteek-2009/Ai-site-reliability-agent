@@ -22,41 +22,247 @@ All three happen in the same application: the reference scenario's **Python web 
 ## 3.1 Initial alert
 
 ### When it becomes an incident
-An incident is declared when **real users or money are being hurt, it needs action, and it won't fix itself**. It's decided by user impact, not by who caused it:
-- **Users are affected.** Even a small number counts if it hits a critical path, like payments, or a whole group, like one region.
-- **It doesn't fix itself soon**, and someone has to act on it.
-- **Something we did caused it**, so it's in our control and our responsibility.
-- **It's costing money.**
-- **An outside service caused it, but users can't use the app.** It's still our incident: track it, reduce the damage, tell people.
-
-### Naming what's happening
-| Situation | Name | The question to ask |
-|---|---|---|
-| 100% of requests fail | Complete outage | — |
-| Some requests fail (e.g. 40%) | **Partial outage** (degraded service) | **Which** 40%: all users some of the time or some users all of the time? One endpoint or all? One server copy or all? |
-| It works but is slow (100 ms → 8 s, 80 times slower) | **Latency degradation** | All requests slow, or only some? At 8 s, timeouts make it behave like errors. |
-
-**How urgent:** it depends on money and alternatives. If the broken or slow part drives revenue and users have no other way to do it in the app, so they have to go to another platform, it's urgent. In a payment app, checking the balance has alternatives; making a payment doesn't.
-
-**How severe:** measured by impact:
-- error rate and its trend
-- how many users and requests are affected (not only the percentage)
-- which endpoints
-- how long it has lasted
-- business numbers, like orders per minute
-
 The monitoring sends the alert, with proper rules about when to send it.
 
+An incident is declared when real users or money are being hurt, it needs action, and it won't fix itself. It's decided by user impact, not by who caused it.
+
+| Test | Meaning | Data needed | Source |
+|---|---|---|---|
+| **It's not part of an open incident** | If it's a symptom of an incident already being handled, it's grouped into that incident instead of becoming a new one. | The incidents open right now, other alerts firing at the same time, which service depends on which | Monitoring alerts, dependencies, the platform's own incident records |
+| **Users are affected** | Even a small number counts if it hits a critical path, like payments, or a whole group, like one region. | Error rate now compared to normal, how many requests are failing, which endpoints and which copies | Logs, metrics, traces; dashboards (what normal looks like) |
+| **It's costing money** | Real orders or payments are being lost because of it. | Orders per minute (successful checkout requests) now compared to normal | Logs, metrics, traces |
+| **It doesn't fix itself soon** | It's still happening and someone has to act on it. | The error rate over the last few minutes: is it still happening, and is it increasing, decreasing or staying constant | Logs, metrics, traces |
+| **It's not known noise** | The noise history doesn't show this same alert, with the same pattern, being noise before. | How often this alert fired before, how many times it was noise, and the reason each time | Noise history |
+
+```mermaid
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
+flowchart TB
+    A(["Alert arrives"]):::bad
+
+    subgraph T1["It's not part of an open incident"]
+        direction TB
+        M1["Meaning: a symptom of an open<br/>incident is grouped into it"]:::step
+        D1["Data: open incidents, other alerts<br/>at the same time, which service<br/>depends on which"]:::agent
+        S1["Source: monitoring alerts,<br/>dependencies, the platform's<br/>own incident records"]:::check
+        M1 --> D1 --> S1
+    end
+
+    subgraph T2["Users are affected"]
+        direction TB
+        M2["Meaning: even a small number<br/>counts on a critical path<br/>or a whole group"]:::step
+        D2["Data: error rate vs normal,<br/>failing requests, which<br/>endpoints and copies"]:::agent
+        S2["Source: logs, metrics, traces;<br/>dashboards"]:::check
+        M2 --> D2 --> S2
+    end
+
+    subgraph T3["It's costing money"]
+        direction TB
+        M3["Meaning: real orders or<br/>payments are being lost"]:::step
+        D3["Data: successful checkout<br/>requests per minute vs normal"]:::agent
+        S3["Source: logs,<br/>metrics, traces"]:::check
+        M3 --> D3 --> S3
+    end
+
+    subgraph T4["It doesn't fix itself soon"]
+        direction TB
+        M4["Meaning: still happening,<br/>someone has to act"]:::step
+        D4["Data: error rate over the last<br/>few minutes: increasing,<br/>decreasing or constant"]:::agent
+        S4["Source: logs,<br/>metrics, traces"]:::check
+        M4 --> D4 --> S4
+    end
+
+    subgraph T5["It's not known noise"]
+        direction TB
+        M5["Meaning: not the same alert,<br/>same pattern, noise before"]:::step
+        D5["Data: how often it fired,<br/>how many times noise,<br/>the reason each time"]:::agent
+        S5["Source: noise history"]:::check
+        M5 --> D5 --> S5
+    end
+
+    A --> T1
+    A --> T2
+    A --> T3
+    A --> T4
+    A --> T5
+
+    classDef step fill:#F8FAFC,stroke:#94A3B8,stroke-width:1.5px,color:#0F172A
+    classDef agent fill:#EEF2FF,stroke:#6366F1,stroke-width:1.5px,color:#312E81
+    classDef check fill:#FFFBEB,stroke:#D97706,stroke-width:1.5px,color:#78350F
+    classDef bad fill:#FEF2F2,stroke:#DC2626,stroke-width:1.5px,color:#7F1D1D
+    style T1 fill:transparent,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:4 4
+    style T2 fill:transparent,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:4 4
+    style T3 fill:transparent,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:4 4
+    style T4 fill:transparent,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:4 4
+    style T5 fill:transparent,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:4 4
+```
+
+The exact rule for which answers make an alert an incident or noise will be set later. That rule will also say what to do when some data is missing. Data can go missing during an incident, for example when logs stop arriving (Incident C), and the platform must still decide. Calling a real incident noise is the costliest mistake: users keep getting hurt and nobody is told.
+
+### Naming what's happening
+Once an alert is declared an incident, the platform first finds which situation it is, then answers the questions. The answers decide the severity: High, Mid or Low.
+
+| Situation | Name | How it's recognised | Questions to ask | Data needed | Source |
+|---|---|---|---|---|---|
+| 100% of requests fail | **Complete outage** | Error rate about 100%: no request succeeds | One service or several? If several, is it a shared dependency (like the database) that they all use? | Failed vs total requests for each service; which service depends on which | Logs, metrics, traces; dependencies |
+| Some requests fail (e.g. 40%) | **Partial outage** (degraded service) | Error rate above normal, but below 100% | **Which** 40%: all users some of the time, or some users all of the time? One endpoint or all? One server copy or all? One region or all? | Failed vs total requests, split by endpoint, server copy and region; the error rate before the problem (normal) | Logs, metrics, traces; dashboards (what normal looks like) |
+| It works but is slow (100 ms → 8 s, 80 times slower) | **Latency degradation** | Error rate near normal, but response time well above normal | How much slower than normal? All requests slow, or only some? At 8 s, timeouts make it behave like errors: are requests starting to fail? | Response time per endpoint (p50, p95, p99) now and before; timed-out requests | Logs, metrics, traces; dashboards (what normal looks like) |
+
+Questions asked for every situation:
+
+| Question | Data needed | Source |
+|---|---|---|
+| **Error rate:** is it increasing, decreasing or staying constant? | The error rate over the last few minutes | Logs, metrics, traces |
+| **How many** requests are affected (not only the percentage)? | The number of failing requests | Logs, metrics, traces |
+| **Which endpoints**, and is it a critical path, like checkout or payment? | Failures split by endpoint; which endpoints are critical | Logs, metrics, traces; service importance |
+| **How long** has it lasted: from when it started (not when the alert fired) until now? | The time the error rate first went above normal | Logs, metrics, traces; dashboards (what normal looks like) |
+| **Business numbers:** orders per minute compared to normal | Successful checkout requests per minute now and before | Logs, metrics, traces |
+| **How important is the service**, for example payment more than cart? | The importance recorded for each service | Service importance |
+
+```mermaid
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
+flowchart TB
+    I(["Incident declared"]):::bad
+
+    subgraph S1["Complete outage: 100% of requests fail"]
+        direction TB
+        R1["Recognised: error rate<br/>about 100%"]:::step
+        Q1["Questions: one service or several?<br/>shared dependency?"]:::step
+        D1["Data: failed vs total requests<br/>per service; which service<br/>depends on which"]:::agent
+        C1["Source: logs, metrics, traces;<br/>dependencies"]:::check
+        R1 --> Q1 --> D1 --> C1
+    end
+
+    subgraph S2["Partial outage: some requests fail"]
+        direction TB
+        R2["Recognised: error rate above<br/>normal, below 100%"]:::step
+        Q2["Questions: which users, which<br/>endpoint, which copy, which region?"]:::step
+        D2["Data: failed vs total requests split<br/>by endpoint, copy and region;<br/>normal error rate"]:::agent
+        C2["Source: logs, metrics, traces;<br/>dashboards"]:::check
+        R2 --> Q2 --> D2 --> C2
+    end
+
+    subgraph S3["Latency degradation: works but slow"]
+        direction TB
+        R3["Recognised: error rate near normal,<br/>response time well above normal"]:::step
+        Q3["Questions: how much slower?<br/>all or some? timeouts failing?"]:::step
+        D3["Data: response time p50, p95, p99<br/>now and before; timed-out requests"]:::agent
+        C3["Source: logs, metrics, traces;<br/>dashboards"]:::check
+        R3 --> Q3 --> D3 --> C3
+    end
+
+    subgraph SH["Questions asked for every situation"]
+        direction TB
+        H1["Error rate: increasing, decreasing<br/>or constant? · logs, metrics, traces"]:::step
+        H2["How many requests?<br/>· logs, metrics, traces"]:::step
+        H3["Which endpoints, critical path?<br/>· logs, metrics, traces; service importance"]:::step
+        H4["How long since it started?<br/>· logs, metrics, traces; dashboards"]:::step
+        H5["Business numbers: orders per minute<br/>vs normal · logs, metrics, traces"]:::step
+        H6["How important is the service?<br/>· service importance"]:::step
+        H1 --> H2 --> H3 --> H4 --> H5 --> H6
+    end
+
+    SEV(["Severity: High / Mid / Low"]):::good
+
+    I --> S1
+    I --> S2
+    I --> S3
+    S1 --> SH
+    S2 --> SH
+    S3 --> SH
+    SH --> SEV
+
+    classDef step fill:#F8FAFC,stroke:#94A3B8,stroke-width:1.5px,color:#0F172A
+    classDef agent fill:#EEF2FF,stroke:#6366F1,stroke-width:1.5px,color:#312E81
+    classDef check fill:#FFFBEB,stroke:#D97706,stroke-width:1.5px,color:#78350F
+    classDef good fill:#ECFDF5,stroke:#059669,stroke-width:1.5px,color:#064E3B
+    classDef bad fill:#FEF2F2,stroke:#DC2626,stroke-width:1.5px,color:#7F1D1D
+    style S1 fill:transparent,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:4 4
+    style S2 fill:transparent,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:4 4
+    style S3 fill:transparent,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:4 4
+    style SH fill:transparent,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:4 4
+```
+
+The exact rule for which answers mean High, Mid or Low will be set later. That rule will also say what to do when some data is missing. Without the data, the platform can't measure the real damage, and setting the severity too low means the incident gets less attention than it needs.
+
 ### The alert for each incident
+The tables below run the three incidents (the reference scenario and its variations) through the two general tables above: first deciding whether the alert is an incident, then setting how severe it is. The alerts, times and numbers are modelled values.
+
+Assumption: the exact rules aren't set yet. Here we assume that a rule exists which decides whether an alert is an incident, and a rule exists which sets the severity. Both rules also cover the cases where some data is missing, or where the severity can't be determined. So the answers below ("Declared an incident?" and "Severity") are expected values. They can change once the exact rules are set, for all three incidents. The data that's missing is listed in each table, and is handled when the investigation reaches it.
+
+#### Is it an incident?
+
 | | Incident A | Incident B | Incident C |
 |---|---|---|---|
 | **Alert** | "HTTP 5xx error rate above 5% for 2 minutes" | "Error rate on `/cart/discount` above 5% for 2 minutes" | "Load balancer 502 rate above 5% for 2 minutes" |
 | **Fired at** | 14:05 | 10:18 | 02:42 |
-| **Error rate** | `/checkout`: 0.2% → **100%**; whole app: about 18% | `/cart/discount`: 0% → about **70%** of discount requests (rollout still in progress); whole app: about 4% | About **25%** of all requests, across every endpoint |
-| **Latency** | Normal (it fails fast) | Normal | Rising on the requests that do succeed |
-| **Business impact** | Orders per minute drop to **zero** | Discounted orders drop; others continue | Unclear: some page loads fail everywhere |
-| **Severity** | High: the main revenue path is fully down, and users have no alternative | Medium: one feature broken; users can still buy without a code | High until the scope is known: all pages are affected |
+| **It's not part of an open incident** | No open incident | No open incident | No open incident |
+| **Users are affected** | Yes: `/checkout` 0.2% → **100%** failing; whole app about 18% | Yes: `/cart/discount` 0% → about **70%** failing | Yes: about **25%** of all requests failing, normal is near 0% |
+| **It's costing money** | Yes: orders per minute drop to **zero** | Yes: discounted orders drop; others continue | Unclear: app metrics are missing from 02:30 |
+| **It doesn't fix itself soon** | Yes: still happening | Yes: still happening | Yes: still happening |
+| **It's not known noise** | Never noise before | Never noise before | Never noise before |
+| **Data missing** | None | None | App logs and app metrics from 02:30 (only the load balancer's view is left), so "It's costing money" can't be answered |
 | **Declared an incident?** | Yes | Yes | Yes |
+
+#### How severe?
+
+| | Incident A | Incident B | Incident C |
+|---|---|---|---|
+| **Situation** | Complete outage of `/checkout`; for the whole app, a partial outage | Partial outage of `/cart/discount` | Partial outage **and** latency degradation |
+| **Questions for the situation** | 1. One service or several?<br>2. If several, is it a shared dependency? | 1. Which 70%: all users some of the time, or some users all of the time?<br>2. One endpoint or all?<br>3. One server copy or all?<br>4. One region or all? | 1. Which 25%: all users some of the time, or some users all of the time?<br>2. One endpoint or all?<br>3. One server copy or all?<br>4. How much slower than normal?<br>5. Are requests starting to fail from timeouts? |
+| **Answers** | 1. One: only `/checkout`<br>2. No: the rest of the app works | 1. Some users all of the time: only orders with a discount code<br>2. One: `/cart/discount`<br>3. Only the 3 new copies (v1.9.0), not the old one<br>4. All regions | 1. All users some of the time<br>2. All endpoints<br>3. Unknown: app data is missing<br>4. Slower on the requests that succeed (load balancer view only)<br>5. Can't tell: app data is missing |
+| **Error rate: increasing, decreasing or staying constant?** | Staying constant | Increasing: the rollout reaches more copies (3 of 4 by 10:20) | Staying constant |
+| **How many requests are affected?** | Every checkout request | Every discount request on the 3 new copies | About 1 in 4 requests |
+| **Which endpoints, and is it a critical path?** | `/checkout`; yes, payment | `/cart/discount`; no, users can still buy without a code | All endpoints; yes, everything is affected |
+| **How long has it lasted?** | Since 14:03 | Since 10:16 | Since 02:40 |
+| **Business numbers** | Orders per minute at **zero**: every order lost | Discounted orders near zero; other orders normal | Unknown: app metrics are missing |
+| **How important is the service?** | Highest: payment | Lower: discounts | Highest: the whole app |
+| **Data missing** | The money lost (only the orders lost are known) | The money lost (only the orders lost are known) | App logs and app metrics from 02:30, host metrics and traces, so which copies, timeouts and business numbers are unknown |
+| **Severity** | **High:** critical path fully down, every order lost | **Mid:** one feature broken, other orders still go through | **High until the scope is known:** all pages affected |
+
+```mermaid
+%%{init: {"htmlLabels": false, "flowchart": {"htmlLabels": false}}}%%
+flowchart TB
+    subgraph EA["Incident A"]
+        direction TB
+        A1(["Alert: HTTP 5xx error rate<br/>above 5% for 2 minutes"]):::bad
+        A2["Tests: no open incident, users affected,<br/>orders at zero, still happening,<br/>never noise before"]:::check
+        A3["Incident declared"]:::agent
+        A4["Situation: complete outage<br/>of /checkout"]:::step
+        A5["Answers: only /checkout, not shared,<br/>staying constant, every checkout,<br/>critical path, payment"]:::step
+        A6(["High"]):::bad
+        A1 --> A2 --> A3 --> A4 --> A5 --> A6
+    end
+
+    subgraph EB["Incident B"]
+        direction TB
+        B1(["Alert: error rate on /cart/discount<br/>above 5% for 2 minutes"]):::bad
+        B2["Tests: no open incident, users affected,<br/>discounted orders drop, still happening,<br/>never noise before"]:::check
+        B3["Incident declared"]:::agent
+        B4["Situation: partial outage<br/>of /cart/discount"]:::step
+        B5["Answers: only orders with a code,<br/>only the 3 new copies, increasing,<br/>not critical path, discounts"]:::step
+        B6(["Mid"]):::check
+        B1 --> B2 --> B3 --> B4 --> B5 --> B6
+    end
+
+    subgraph EC["Incident C"]
+        direction TB
+        C1(["Alert: load balancer 502 rate<br/>above 5% for 2 minutes"]):::bad
+        C2["Tests: no open incident, users affected,<br/>money unclear, still happening,<br/>never noise before"]:::check
+        C3["Incident declared"]:::agent
+        C4["Situation: partial outage<br/>and latency degradation"]:::step
+        C5["Answers: all endpoints, copies unknown,<br/>staying constant, 1 in 4 requests,<br/>app data missing"]:::step
+        C6(["High until the<br/>scope is known"]):::bad
+        C1 --> C2 --> C3 --> C4 --> C5 --> C6
+    end
+
+    classDef step fill:#F8FAFC,stroke:#94A3B8,stroke-width:1.5px,color:#0F172A
+    classDef agent fill:#EEF2FF,stroke:#6366F1,stroke-width:1.5px,color:#312E81
+    classDef check fill:#FFFBEB,stroke:#D97706,stroke-width:1.5px,color:#78350F
+    classDef bad fill:#FEF2F2,stroke:#DC2626,stroke-width:1.5px,color:#7F1D1D
+    style EA fill:transparent,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:4 4
+    style EB fill:transparent,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:4 4
+    style EC fill:transparent,stroke:#94A3B8,stroke-width:1px,stroke-dasharray:4 4
+```
 
 ---
 
@@ -89,7 +295,7 @@ flowchart LR
 - **Handling thousands of requests at once:**
   - the load balancer spreads them across copies
   - many workers handle them in parallel
-  - each request is checked
+  - each request is checked (is the user allowed, is the input valid)
   - a fixed pool of database connections is shared
   - caching, timeouts and rate limits protect the app
   - heavy work goes to background jobs
@@ -98,56 +304,48 @@ flowchart LR
 - **The API layer** (HTTP endpoints, maybe behind an API gateway) receives outside requests. The **database** keeps customer information across restarts, with backups.
 
 ### Where the evidence comes from
-The organisation's tools hold the evidence. Each one is reached through a **connector** that talks to the tool's public API, **read-only**, and translates what it gives into one common format: alert, log, metric, trace, deployment, error event. The platform only needs the result each tool produces, never its internals; changing a tool means changing only its connector. An external error-tracking platform is read the same way: notifications (webhooks) for new errors with no delay, and the API for the details, reusing its own grouping.
+The organisation's tools hold the evidence. Each one is reached through a connector, which is part of the fetch layer: it talks to the tool's public API, read-only, picks only the data needed for the incident, and makes a copy. The cleaning layer then removes any prohibited sensitive information, and only the cleaned copy reaches the AI agent. The connector also translates what each tool gives into one common format (alert, log, metric, trace, deployment, error event, and so on for the other sources). The platform only needs the result each tool produces, never its internals; changing a tool means changing only its connector.
 
-### Context for each incident
-| | Incident A | Incident B | Incident C |
-|---|---|---|---|
-| **Service** | Web application, `/checkout` | Web application, `/cart/discount` | Web application, all endpoints |
-| **Owner** | Service owner and on-call, from the ownership record | Service owner and on-call, from the ownership record | Service owner and on-call, from the ownership record |
-| **Critical path?** | Yes, payment | Partly: buying still works without a code | Yes, everything is affected |
-| **Dependencies involved** | Config, payment provider | Discount code, database | Unknown |
-| **Running copies** | 4, all on v1.8.0 | 4: 3 on v1.9.0, 1 still on v1.8.2 (gradual rollout) | 4, all on v1.9.1 since the previous day |
+If the organisation uses an external error-tracking platform, it's read as part of logs, metrics, traces, through the same fetch and cleaning layers: its notifications (webhooks) for new errors arrive with no delay, and its API gives the details, reusing its own grouping of errors.
 
 ---
 
 ## 3.3 Logs
 
-A log entry records one event with the **5 W's and 1 H**, in a **structured** format (fields, not free text), with no passwords, secrets or personal data:
+The organisation's application should write a log entry for each event, so the platform can read what happened. A log entry records one event with the 5 W's and 1 H, in a structured format (fields, not free text), with no passwords, secrets or personal data. If any still appear, the cleaning layer removes them before the AI agent sees the log.
 
 | W/H | Field |
 |---|---|
 | When | Timestamp |
-| What | Event message, severity level |
-| Where | Service, version, server, function |
-| Who | Request ID / trace ID, user ID (masked) |
+| What | Event message, log level (ERROR, WARNING, INFO), status code |
+| Where | Service, version, environment, server, function |
+| Who | Request ID |
 | Why | Error type, stack trace |
-| How | Endpoint, inputs, config version, duration |
+| How | Endpoint, duration |
 
-Logs show what failed and where, but they **can't tell how often**: they are single events, not counts; they rarely record every successful request; and they are often sampled or dropped under load. Frequency comes from metrics (3.4).
+Logs show what failed and where, but they **can't tell how often**: they are single events, not counts; they rarely record every successful request; and they are often sampled (only some lines are kept) or dropped under load. Frequency comes from metrics (3.4).
 
 | | Incident A | Incident B | Incident C |
 |---|---|---|---|
-| **What the logs show** | `ERROR` on every `/checkout` request: invalid URL in `PAYMENT_PROVIDER_URL`, version v1.8.0 | `ERROR` `TypeError` in the discount function, only on requests with a discount code, only from v1.9.0 copies | **Nothing from 02:30 to 03:05.** The log shipping stopped, so the app's own logs for the window are missing. |
-| **Error tracker** | One new error group, first seen 14:03, release v1.8.0 | One new error group, first seen 10:16, release v1.9.0 | No new error group (errors weren't reported) |
-| **What it tells us** | The error names the changed config key | The stack trace points to the function changed in v1.9.0 | A gap, not a clue |
+| **What the logs show** | `ERROR` on every `/checkout` request: invalid URL in `PAYMENT_PROVIDER_URL`, version v1.8.0 | `ERROR` `TypeError` in the discount function, only on `/cart/discount` requests, only from v1.9.0 copies | **Nothing from 02:30 to 03:05.** The log shipping stopped, so the app's own logs for the window are missing. |
+| **What it tells us** | The error names the config key `PAYMENT_PROVIDER_URL` | The stack trace points to the discount function, only in v1.9.0 | A gap, not a clue |
 
 ---
 
 ## 3.4 Metrics
 
-The numbers the application exposes, and what each one answers:
+The numbers the organisation's application should expose, and what each one answers:
 
 | Measurement | What it answers |
 |---|---|
-| **Total request count, failed request count** (by status code and endpoint), **error rate** = failed ÷ total | How many failed in the last hour, out of how many |
-| **Latency** as a distribution (p50, p95, p99), server side per endpoint and user side (click to response) | Is it slow, and for whom? An average hides the users waiting 8 seconds. |
+| **Total request count, failed request count** (by status code, endpoint, server copy and region), **error rate** = failed ÷ total | How many failed, out of how many, and where |
+| **Latency** as a distribution (p50, p95, p99), server side per endpoint, and **timed-out requests** | Is it slow, and for whom? An average hides the users waiting 8 seconds. |
 | **CPU utilisation** per copy and how often it touches 100%, **saturation** (work waiting for the CPU), **throttling**, time of day | Is the CPU the bottleneck? |
 | **Memory per process over time**, the memory limit, restarts and **out-of-memory kills**, garbage collection | Is memory leaking? |
-| **Queue depth**, **age of the oldest job**, jobs in vs jobs finished per minute, workers, failed and retried jobs, compared to a normal range (the highest normal number plus a bit) | Are background jobs piling up? |
-| **Business numbers:** orders and payments per minute | How bad is it for the business? |
 
-**The metrics system** collects accurately on a fixed interval, labels every number (service, endpoint, server, status code), stores it over time, answers queries over time windows, alerts on thresholds, and stays up during the incident it's supposed to show.
+Errors by version come from combining failed requests by server copy with the deployment history (which version runs on which copy). Orders per minute are counted as successful requests to the checkout endpoint per minute.
+
+**The organisation's metrics system** collects accurately on a fixed interval, labels every number (service, endpoint, server, region, status code), stores it over time, answers queries over time windows, alerts on thresholds, and stays up during the incident it's supposed to show.
 
 **The monitoring dashboard** shows each service's four key signals:
 - traffic
@@ -454,6 +652,7 @@ No owner names are recorded.
 | U4 | Whether feature flags exist | Q3.13 |
 | U5 | Whether the organisation uses an error-tracking platform, and which | Q3.31 |
 | U6 | The exact wait limit when monitoring is down (follows the investigation time limit) | Q3.36 |
+| U3-7 | How the money lost is calculated (average order value). | |
 
 ---
 
@@ -468,6 +667,7 @@ All assumptions are **provisional** until validated. No owner names are recorded
 | A3 | The monitoring exposes request counts, error counts and latency per endpoint. (Q3.18, Q3.21) | Provisional | The monitoring's available metrics are listed. |
 | A4 | Past incident records include the confirmed cause, so history can rank causes. (Q3.12, Q3.34) | Provisional | Past incident records are sampled and checked. |
 | A5 | A sandbox can run any mix of old and new code and config. (Q3.7, Q3.8) | Provisional | A sandbox copy of the reference application runs both combinations. |
+| A3-6 | A rule exists which decides whether an alert is an incident or noise, and which severity it gets, including when some data is missing or the severity can't be determined. | Provisional | The exact rules are set, and the three incidents are checked against them. |
 
 ---
 
